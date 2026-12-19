@@ -14,7 +14,7 @@ interface EmailConfig {
   fromName: string;
 }
 
-const EMPTY: EmailConfig = { enabled: false, url: 'https://cpaas.zoho.com/v1.1/email', token: '', fromAddress: '', fromName: 'Crossmaze website' };
+const EMPTY: EmailConfig = { enabled: false, url: 'https://cpaas.zoho.in/v1.1/email', token: '', fromAddress: '', fromName: 'Crossmaze website' };
 
 // The API hosts, one per data centre: cpaas.zoho.* (Canada: cpaas.zohocloud.ca), or api.zeptomail.* from
 // before ZeptoMail became Zoho CPaaS. Keep in step with API_HOST in functions/lib/zeptomail.js.
@@ -55,7 +55,7 @@ export function EmailAlertsPage() {
 
   const save = async () => {
     if (draft.enabled) {
-      if (!isApiUrl(draft.url)) return toast('error', 'The API address must be a Zoho CPaaS one, such as https://cpaas.zoho.com/v1.1/email');
+      if (!isApiUrl(draft.url)) return toast('error', 'The API address must be a Zoho CPaaS one, such as https://cpaas.zoho.in/v1.1/email');
       if (!draft.token.trim()) return toast('error', 'Paste the API key from Zoho CPaaS.');
       if (!EMAIL.test(draft.fromAddress)) return toast('error', 'Enter the From address, e.g. noreply@crossmaze.in');
     }
@@ -115,8 +115,8 @@ export function EmailAlertsPage() {
             <label htmlFor="zepto-url">API address</label>
             <input id="zepto-url" type="url" value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value.trim() })} />
             <p className="help">
-              In Zoho CPaaS (cpaas.zoho.com) → Agents → your agent → SMTP/API → API Setup. It is https://cpaas.zoho.com/v1.1/email for the US
-              data centre (cpaas.zoho.in for India, cpaas.zoho.eu for Europe). An older api.zeptomail.com address still works.
+              In Zoho CPaaS (cpaas.zoho.in) → Agents → your agent → SMTP/API → API Setup. The school's account is in the India data centre:
+              https://cpaas.zoho.in/v1.1/email (cpaas.zoho.com for the US, cpaas.zoho.eu for Europe). An older api.zeptomail.in address still works.
             </p>
           </div>
           <div className="field">
