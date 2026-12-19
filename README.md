@@ -169,6 +169,14 @@ The pictures are made by themselves each time the website is published, from the
 
 The overview and the age limit are not on the picture.
 
+### Sharing a centre
+
+Each centre's page has a **Share this centre** button, in the **Visit us** box beside the enquiry form. It works like Share this job: on a phone it opens the phone's own share menu with the centre's admissions picture and its link (`/branch/<slug>`); on a computer it offers **Send on WhatsApp**, **Copy the centre’s link** and **Download the picture**. Staff can post the picture in WhatsApp groups, or download it and print it as a flyer (1080 × 1350, a 4:5 portrait).
+
+The picture (`src/share/centre.ts`, served at `/share/centres/<slug>.png`) shows the logo, “Admissions open 2027–28” (the school year admissions are open for when the site is published; from November, the next one), the centre's name and area, each program the centre runs with its ages and its batch times there (batches at the same times are shown once; when a program has several, each line says which batch and, where they differ, its days), the address with the PIN code, the centre's phone, and a QR code with “Scan to book a visit” and the short link. It is made again every time the website is published, from the centre's details and batches (admin panel → Branches, or Your branch), so a change of timings or phone number reaches the picture on the next **Publish**. With many programs or batches the writing gets smaller to fit; a program without batches says “Call us for timings”.
+
+The QR code opens the centre's “Book a visit” form (`/branch/<slug>#enquire`) with the tags `utm_source=poster`, `utm_medium=qr` and `utm_campaign=<slug>`, so a visit that starts from a poster is told apart from other visits: the Calls page shows its taps as coming from `poster / qr / <slug>`, and an enquiry sent in that visit carries the same tags to LITMUS once the enquiry form passes the visit's source on (it doesn't yet).
+
 ### Colour themes
 
 The site has seven colour themes: **Pastel Glass**, **Sunny Meadow**, **Ocean Breeze**, **Crayon Box**, **Montessori Calm**, and two bright ones, **Candy Pop** and **Tropical Splash**. Each theme changes the page background, colours, fonts and the little doodles in the banners and page margins (clouds and kites in Pastel Glass, butterflies and bees in Sunny Meadow, whales and starfish in Ocean Breeze, paints and crayons in Crayon Box, wooden toys and leaves in Montessori Calm, sweets in Candy Pop, and fruit, palms, flamingos and toucans in Tropical Splash); the boxes on top (cards, the floating header, the footer, forms and pop-ups) are white frosted glass in every theme, or smoky dark glass in dark mode (below). In **Site settings → Look and feel**, choose which one visitors see:
