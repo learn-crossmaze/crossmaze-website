@@ -19,10 +19,10 @@ The URLs match the old site, so existing links and Google results keep working.
 
 | URL | Page |
 | --- | --- |
-| `/` | Home: hero, stats, about, core values, programs, a day at Crossmaze, day care, facilities, testimonials, latest blog posts, branches, admission enquiry (with how admission works beside the form); on phones the programs, testimonials and branches are swipe strips |
+| `/` | Home: hero, stats, about, core values, programs, a day at Crossmaze, day care, facilities, testimonials, latest blog posts, branches (with **Find the nearest centre**), admission enquiry (with how admission works beside the form); on phones the programs, testimonials and branches are swipe strips |
 | `/about` | Who we are, core values, approach, annual-day photos, and the founders once they are switched on in the admin panel |
-| `/our-programs` | Play Group, Nursery, Junior KG, Senior KG, Day Care, how we teach, a day at Crossmaze, extra-curriculars, FAQs |
-| `/branch` and `/branch/<slug>` | All branches, each with its area and short introduction, then one page per branch: photos, facts (including opening hours), programs with their batches and timings, about the centre with its amenities and centre head, gallery, then the visit details and map beside the enquiry form |
+| `/our-programs` | **Which class is right for my child?** (date of birth → class), Play Group, Nursery, Junior KG, Senior KG, Day Care, how we teach, a day at Crossmaze, extra-curriculars, FAQs |
+| `/branch` and `/branch/<slug>` | All branches (with **Find the nearest centre**), each with its area and short introduction, then one page per branch: photos, facts (including opening hours), programs with their batches and timings, about the centre with its amenities and centre head, gallery, then the visit details and map beside the enquiry form |
 | `/careers` | Why work with us, open roles, application form with resume upload; each role has **Share this job** |
 | `/careers/<slug>` | A role's own page, the link Share this job sends: the careers page with that role open, its own title and its own picture in chats |
 | `/contact` | Admission enquiry, phone / WhatsApp / email, how admission works, all branch addresses |
@@ -124,6 +124,28 @@ There is no school-wide WhatsApp number: each centre has its own (**Branches →
 
 **On phones** a bar at the bottom of every page keeps **Call**, **WhatsApp** and **Book a visit** in reach (it takes the round green button's place; `BaseLayout.astro`, `src/scripts/action-bar.ts`). On a centre's page Call and WhatsApp reach that centre; elsewhere they open the list of centres. Book a visit goes to the page's own enquiry form, or Contact's. The bar steps aside while the form is on screen, while typing and while the menu is open, and the Calls page records its taps as “Phone action bar”.
 
+### Which class, and the nearest centre
+
+**Which class is right for my child?** (Our Programs, just under the banner): a parent enters the date of birth and sees the class for the school year admissions are open for (from November, the next one), with a button to enquire for it. Classes go by the age on 1 June, read from each program's **Age group** (admin panel → Programs: “2 – 3 years” means 2 or older and under 3 on 1 June; keep the two numbers in it). Day care goes by the age today. A child too young for that year is told the first year a class fits; an older child is pointed to day care. The enquiry forms have the same help under **Child’s age** (“Work it out from the date of birth”): it fills in the age and, when no program is chosen yet, the program. The date of birth itself is not sent. The code is `src/scripts/classFinder.ts`.
+
+**Find the nearest centre** (Branches page and the home page's branches): with the visitor's permission the browser gives their location, and the centres are put in order of distance with “About 3.2 km away” on each. Distances are in a straight line from each centre's map position (**Branches → Google Maps location** when it is coordinates, as all five are now); a centre whose location is a link or a search is left where it is. The location never leaves the visitor's phone or computer (`src/components/NearestCentre.astro`).
+
+### Where enquiries come from
+
+Every enquiry and job application carries how the visitor found the website: **Google ads**, **Google search**, **Facebook or Instagram ads**, **Social media**, **Poster (QR code)**, **Online ads**, **A link the school shared**, **Another search engine**, **Another website**, or **Direct or unknown**, with the campaign name and the first page they saw. It is shown on the submission in the admin panel (Submissions, and its CSV), in the email to the admins when LITMUS can't be reached, and is sent to LITMUS with the enquiry, which shows it in the enquiry's notes and fills in **How did you hear about us?** from it (Google search or Social media) when that choice exists in LITMUS.
+
+How it works: the browser remembers, for 90 days, the visit that brought the visitor (`src/scripts/visit-source.ts`): the first page, the site they came from (its name only), the `utm_` tags on the link and whether an ad's click id was on it (never the id). A later visit from a link, an ad or another site replaces it; coming back by typing the address doesn't. The website checks it and gives it its label (`functions/lib/visit.js`). Nothing in it identifies the visitor.
+
+To see which posts and ads bring enquiries, add tags to the links you share, e.g. `https://www.crossmaze.in/branch/crossmaze-neotown?utm_source=instagram&utm_medium=social&utm_campaign=open-house-jan`. Google Ads links are recognised by themselves (auto-tagging); for Facebook and Instagram ads, add `?utm_source=facebook&utm_medium=paid&utm_campaign=<name>` to the ad's website link. For each centre's Google Business Profile, use `?utm_source=google&utm_medium=organic&utm_campaign=gbp-<centre>` as its website link to tell those visits apart.
+
+### Event banner
+
+**Site settings → Event banner**: an open house, an admission drive or a holiday notice, as a slim glass bar under the menu on every page, with an optional button (a page of the site such as `/branch/crossmaze-neotown#enquire`, or a web address). It shows from its **First day** to its **Last day** (India time), by itself: add it a few days ahead and publish. One shows at a time, the first in the list whose dates include today; a visitor who closes it doesn't see it again. Past events can be deleted. It sits under the festival greeting bar on a festival day (`src/components/EventBar.astro`).
+
+### For parents
+
+**Site settings → For parents at Crossmaze**: a **Parents** link in the menu and the footer opens LITMUS's parents' page (`https://litmus.crossmaze.in/parents`). Add the Crossmaze Care app's Google Play and App Store links there and the footer shows them too; empty links are left out.
+
 ### Calls
 
 A website can't see who phoned or whether the call got through: tapping a call button just hands the number to the phone's dialler. What the **Calls** page shows is every tap on a call or WhatsApp button, with:
@@ -146,6 +168,14 @@ The pictures are made by themselves each time the website is published, from the
 - **Where**: the centre or area, e.g. “Neotown, Electronic City”. Empty: Electronic City & Begur, Bengaluru.
 
 The overview and the age limit are not on the picture.
+
+### Sharing a centre
+
+Each centre's page has a **Share this centre** button, in the **Visit us** box beside the enquiry form. It works like Share this job: on a phone it opens the phone's own share menu with the centre's admissions picture and its link (`/branch/<slug>`); on a computer it offers **Send on WhatsApp**, **Copy the centre’s link** and **Download the picture**. Staff can post the picture in WhatsApp groups, or download it and print it as a flyer (1080 × 1350, a 4:5 portrait).
+
+The picture (`src/share/centre.ts`, served at `/share/centres/<slug>.png`) shows the logo, “Admissions open 2027–28” (the school year admissions are open for when the site is published; from November, the next one), the centre's name and area, each program the centre runs with its ages and its batch times there (batches at the same times are shown once; when a program has several, each line says which batch and, where they differ, its days), the address with the PIN code, the centre's phone, and a QR code with “Scan to book a visit” and the short link. It is made again every time the website is published, from the centre's details and batches (admin panel → Branches, or Your branch), so a change of timings or phone number reaches the picture on the next **Publish**. With many programs or batches the writing gets smaller to fit; a program without batches says “Call us for timings”.
+
+The QR code opens the centre's “Book a visit” form (`/branch/<slug>#enquire`) with the tags `utm_source=poster`, `utm_medium=qr` and `utm_campaign=<slug>`, so a visit that starts from a poster is told apart from other visits: the Calls page shows its taps as coming from `poster / qr / <slug>`, and an enquiry sent after it shows as **Poster (QR code)** with the centre as its campaign, in Submissions and in LITMUS (see [Where enquiries come from](#where-enquiries-come-from)).
 
 ### Colour themes
 
@@ -241,18 +271,18 @@ crossmaze.in is registered at **GoDaddy**, but its DNS (the records saying where
 1. **Evening 1: DNS moves to GoDaddy** (done 25 October 2026). The records the school uses, rebuilt at GoDaddy; the website still shows the old Wix site.
 2. **Evening 2 (2 days to 2 weeks later): the website moves** (done 26 October 2026: www.crossmaze.in served the new site with its own certificate about 30 minutes after the change, and crossmaze.in forwarded to it a few minutes later). Two records at GoDaddy change to the new site.
 
-The email is on **Zoho** (US data centre, zoho.com) and keeps working throughout: its records are copied exactly and never edited. **`www.crossmaze.in` is the main address**; `crossmaze.in` redirects to it, as it does today. The site, sitemap and LITMUS already use www, so no code changes at the switch. Old Wix addresses that people or search engines know are redirected in `firebase.json` (`/home`, the Wix sitemaps, `/admission`, `/transport`, `/onboarding`, `/onboarding-staff`, and the old photo gallery `/gallery/…`, which goes to About and its “Life at Crossmaze” photos), and the Google, Bing and Facebook verification tags from the Wix home page are in `BaseLayout.astro`, so those accounts stay verified. The old Wix parent feedback forms (`/feedback`, `/feedback/ptm`, `/feedback/sports-day`…) and transport requests go to LITMUS's parent portal, its staff forms (`/feedback/employee`, employee onboarding) to the staff portal, and its back-office pages (`/admin/…`, `/documents`, payments) to LITMUS's sign-in; `www.crossmaze.in/admin` itself becomes the website's admin panel.
+The email is on **Zoho** (US data centre, zoho.com, at the switch; India data centre, zoho.in, since December 2026) and keeps working throughout: its records are copied exactly and never edited. **`www.crossmaze.in` is the main address**; `crossmaze.in` redirects to it, as it does today. The site, sitemap and LITMUS already use www, so no code changes at the switch. Old Wix addresses that people or search engines know are redirected in `firebase.json` (`/home`, the Wix sitemaps, `/admission`, `/transport`, `/onboarding`, `/onboarding-staff`, and the old photo gallery `/gallery/…`, which goes to About and its “Life at Crossmaze” photos), and the Google, Bing and Facebook verification tags from the Wix home page are in `BaseLayout.astro`, so those accounts stay verified. The old Wix parent feedback forms (`/feedback`, `/feedback/ptm`, `/feedback/sports-day`…) and transport requests go to LITMUS's parent portal, its staff forms (`/feedback/employee`, employee onboarding) to the staff portal, and its back-office pages (`/admin/…`, `/documents`, payments) to LITMUS's sign-in; `www.crossmaze.in/admin` itself becomes the website's admin panel.
 
-**The records**: [`dns/crossmaze.in.zone`](dns/crossmaze.in.zone) is the master copy, 18 records checked against Wix's list and live DNS:
+**The records**: [`dns/crossmaze.in.zone`](dns/crossmaze.in.zone) is the master copy, checked against Wix's list and live DNS (last on 19 December 2026, after Zoho moved to its India data centre):
 
 | Records | What they are |
 | --- | --- |
 | A `@` → `185.230.63.107`, CNAME `www` → `pointing.wixdns.net` | The website: the old Wix site (Wix's values for DNS hosted elsewhere) until evening 2 |
-| MX `@` 10 `mx.zoho.com`, 20 `mx2.zoho.com`, 30 `mx3.zoho.com`; TXT `@` `v=spf1 include:zoho.com include:zohomail.com include:sender.zohobooks.com ~all` | Where email is delivered, and who may send as @crossmaze.in (the only `v=spf1` record) |
+| MX `@` 10 `mx.zoho.in`, 20 `mx2.zoho.in`, 30 `mx3.zoho.in`; TXT `@` `v=spf1 include:zohomail.in include:one.zoho.in ~all` | Where email is delivered, and who may send as @crossmaze.in (the only `v=spf1` record) |
 | TXT `zoho._domainkey`, `1522905413783._domainkey`, `1121755._domainkey` | Zoho Mail, Zoho Books and ZeptoMail (now Zoho CPaaS) signature (DKIM) keys |
-| CNAME `bounce-zem`, `zb15474756`, `mail`, `forms` | ZeptoMail (now Zoho CPaaS) bounces, Zoho's domain verification, Zoho webmail and Zoho Forms |
+| CNAME `bounce-zem`, `mail`, `forms` | ZeptoMail (now Zoho CPaaS) bounces, Zoho webmail and Zoho Forms |
 | TXT `_dmarc` `v=DMARC1; p=none;` | Email policy: no enforcement, as today |
-| CNAME `litmus`, `staging`; TXT `_acme-challenge.staging`, `_acme-challenge.app` | LITMUS |
+| CNAME `litmus`, `staging`; TXT `_acme-challenge.staging` | LITMUS |
 
 Wix's own email records are not copied: the CNAMEs `s1._domainkey`, `s2._domainkey`, `sel1._domainkey`, `sel2._domainkey` and `sg` only let Wix send newsletters and automatic replies as @crossmaze.in (Zoho uses none of them), and Wix's `_dmarc` CNAME (to `_dmarc.wixemails.com`, the same `p=none` but with reports going to Wix's supplier) is replaced by your own TXT.
 
@@ -331,10 +361,10 @@ The same settings send the **blog draft review emails** (see Blog above).
 
 When a submission can't be sent to LITMUS, every full admin (admin panel → Admins, not branch admins) gets one email with everything the visitor filled in, the page and a link to Submissions, so the school can call them back while the website keeps trying. It is sent once per submission, not on every retry (again only if that email failed), and the submission's LITMUS card in Submissions says whether the admins were emailed. Alerts go through [Zoho CPaaS](https://www.zoho.com/cpaas/), Zoho's service for emails sent by websites and apps, called ZeptoMail until 2026 (accounts, Agents, keys and verified domains carried over). The code is `functions/lib/zeptomail.js` and `functions/lib/alerts.js`.
 
-To set it up (the school's Zoho account is in the US data centre, so Zoho CPaaS is at cpaas.zoho.com):
+To set it up (the school's Zoho account is in the India data centre since December 2026, so Zoho CPaaS is at cpaas.zoho.in; the US account's key stopped working then, with “Sender address not verified”):
 
 1. In Zoho CPaaS → **Agents**, open the agent (or add one, e.g. `Crossmaze website`) and check that **crossmaze.in** shows as verified under **Domains**. crossmaze.in already has the records from its ZeptoMail days (the `bounce-zem` CNAME and a DKIM key, in `dns/crossmaze.in.zone`), so it should be. If Zoho CPaaS asks for a record that isn't there, add it at GoDaddy and to `dns/crossmaze.in.zone`, and don't change the existing email records.
-2. In the same agent → **SMTP/API** → **API Setup**, copy the **Agent key** (the API key; a ZeptoMail Send Mail token still works) and the API address (`https://cpaas.zoho.com/v1.1/email`; ZeptoMail's `https://api.zeptomail.com/v1.1/email` also still works).
+2. In the same agent → **SMTP/API** → **API Setup**, copy the **Agent key** (the API key; a ZeptoMail Send Mail token still works) and the API address (`https://cpaas.zoho.in/v1.1/email`; ZeptoMail's `https://api.zeptomail.in/v1.1/email` also still works).
 3. In the admin panel → **Connections → Email alerts**: tick **Email the admins…**, paste the key, enter the From address (on crossmaze.in, e.g. `noreply@crossmaze.in`) and press **Save**, then **Send me a test**. The test goes to the admin who presses it; check the inbox and the spam folder.
 
 The key is kept in Firestore at `private/zeptomail` (the name from before the rename), which only full admins can read (the website and branch admins can't). With Email alerts off, failures are only shown in Submissions.
@@ -486,6 +516,8 @@ On 27 October 2026 the school asked for:
   - **Joining mid-year**: which classes take children partway through the year; whether day care can start any time.
   - **Day care's visiting instructors** (art, craft, dance; "additional charges may apply") and **"qualified staff"** on Play Group: still offered, and do all teachers hold the early-childhood certificate the careers page asks for (NTT, Montessori, ECE or CIDTT)?
 - [x] **Leaving Wix** (26 October 2026): the domain was removed from Wix the evening of the switch, the old Wix site stays on its free Wix address with search engines turned off (SEO Settings → Hide Site), and its form submissions and contacts remain in its Wix dashboard. Moving the website back to Wix is no longer possible through GoDaddy alone.
+- [ ] **Crossmaze Care app links**: add the app's Google Play and App Store links in admin panel → Site settings → For parents at Crossmaze, so the footer shows them.
+- [ ] **Privacy policy and enquiry sources** (December 2026): the website now remembers in the visitor's browser how they found it (the first page, the site they came from and the campaign tags on the link, nothing that identifies them) and sends it with an enquiry. Decide whether the privacy policy (`src/pages/privacy-policy.md`) should say so.
 - [ ] **Firebase project ID**: `.firebaserc` and the workflow use `crossmaze-website`. If the console shows a different ID, update both.
 
 ## Credits

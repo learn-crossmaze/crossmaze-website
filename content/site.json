@@ -163,5 +163,11 @@
     "popupDelay": 5,
     "off": [],
     "picks": {}
+  },
+  "events": [],
+  "parents": {
+    "portal": "https://litmus.crossmaze.in/parents",
+    "appAndroid": "",
+    "appIos": ""
   }
 }

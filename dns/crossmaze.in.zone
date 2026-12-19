@@ -16,18 +16,20 @@ www                       1800  IN  CNAME  crossmaze-website.web.app.
 @                         3600  IN  TXT    "hosting-site=crossmaze-website"
 _acme-challenge           3600  IN  TXT    "_wO6LejjY873ANA5HERQW_GfI4-wbVnW3teBdlC1a-8"
 
-; Email: Zoho Mail, Zoho Books and ZeptoMail. Never change these.
-@                         3600  IN  MX     10 mx.zoho.com.
-@                         3600  IN  MX     20 mx2.zoho.com.
-@                         3600  IN  MX     30 mx3.zoho.com.
-@                         3600  IN  TXT    "v=spf1 include:zoho.com include:zohomail.com include:sender.zohobooks.com ~all"
-zoho._domainkey           3600  IN  TXT    "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCV1kEIYHW+wq8++FTsPHrAPUaevlTNQygNKXJx3aA8EVgXL0nRhXrnFVO1wyXQYGKUbPG/FB8wo/iRM1xoK+uqYKvfs1z64ySYi81bm3MICuhJwN5UAuDJqUhwnMCXJYWDkNzswY53vh3vZl72E7MHD315UelBXtDkmbQPe4zKMQIDAQAB"
+; Email: Zoho Mail, Zoho Books and Zoho CPaaS (ZeptoMail until 2026), in Zoho's India data centre (zoho.in)
+; since December 2026 (from the US one, zoho.com): the MX, SPF, zoho._domainkey key, bounce-zem, mail and forms
+; rows changed then and zb15474756 was removed (checked against live DNS on 19 December 2026). Never change
+; these except as Zoho asks.
+@                         3600  IN  MX     10 mx.zoho.in.
+@                         3600  IN  MX     20 mx2.zoho.in.
+@                         3600  IN  MX     30 mx3.zoho.in.
+@                         3600  IN  TXT    "v=spf1 include:zohomail.in include:one.zoho.in ~all"
+zoho._domainkey           3600  IN  TXT    "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC/+s/SHT51SOcHBGX8hsfJAgsJWBIptXaK2zDtAFXK3h0xb+EITT3/5Eleq+MWAmN8h8rLAzuV4RmEXrVqA6uo6ii/+bg6E0HIr++z46zTe79H9GWqEcZALPwngTIkxOl240ynsOjf3IKXS9QnE8rePBC58iGC7fk98aN7eErwkwIDAQAB"
 1522905413783._domainkey  3600  IN  TXT    "k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCr6KMgdxxgg7oT3ulMwPJs9RXgXDrI9UWU118pHEMohl3UbL3Jwp4oxp/9N3thh/3WCJnYV134zbEVolZwqaT3JsFEq/mQ/RpW/JnOZ3rnxqJPurb2bcfJol4SDxiWVObzHX31xnANzFcXnq1/5dMK5QvW4Jh7n0fm4+4ywqiy2QIDAQAB"
 1121755._domainkey        3600  IN  TXT    "k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDZ9jmeHIUDtxWTinyRDdRvZszNqeTOfRHpNmermpzyVow8Mw5Mc/LTXwRDMpGcxG0gnYdQHSPSihR9r9AaJ4BivT+eboXk8GJO+gu4owmRzASEYvPj0c18sY+BFeL1CrdZJxFKPeTCv59CpI8OpkyJqZ4ZoRxLyZ+YshInReoSAwIDAQAB"
-bounce-zem                3600  IN  CNAME  cluster89.zeptomail.com.
-zb15474756                3600  IN  CNAME  zmverify.zoho.com.
-mail                      3600  IN  CNAME  mail.cs.zohohost.com.
-forms                     3600  IN  CNAME  forms.cs.zohohost.com.
+bounce-zem                3600  IN  CNAME  cluster89.zeptomail.in.
+mail                      3600  IN  CNAME  mail.cs.zohohost.in.
+forms                     3600  IN  CNAME  forms.cs.zohohost.in.
 
 ; Email policy: no enforcement, as Wix's record had (that one also sent reports to Wix's supplier)
 _dmarc                    3600  IN  TXT    "v=DMARC1; p=none;"
@@ -39,7 +41,6 @@ _dmarc                    3600  IN  TXT    "v=DMARC1; p=none;"
 litmus                    3600  IN  CNAME  litmus-prod-crossmaze.web.app.
 staging                   3600  IN  CNAME  litmus-staging-37942.web.app.
 _acme-challenge.staging   3600  IN  TXT    "TEgQsUbU57mZeJL6lOn6PuYBkXDZgGcFasRp3cfIs7g"
-_acme-challenge.app       3600  IN  TXT    "YcFfbe_HSsFPk8u0FwxPib0lKAOixwf1wrJT69jywIQ"
 
 
 ; Not copied from Wix: CNAMEs s1._domainkey, s2._domainkey, sel1._domainkey, sel2._domainkey and sg

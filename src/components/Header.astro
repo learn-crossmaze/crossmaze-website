@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { nav, site } from '../data/site';
+import { nav, parents, site } from '../data/site';
 import { branches, shortName } from '../data/branches';
 import { cleanPath } from '../utils';
 import { themeSettings } from '../data/themes';
@@ -58,6 +58,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
                 </a>
               </li>
             ),
+          )
+        }
+        {
+          parents.portal && (
+            <li class="site-nav__item">
+              <a href={parents.portal}>Parents</a>
+            </li>
           )
         }
       </ul>

@@ -157,6 +157,7 @@ const normalize = {
     about: list(s.about),
     stats: list(s.stats),
     social: list(s.social),
+    events: list(s.events),
     founders: founders(s.founders),
     showFounders: s.showFounders === true,
     moments: list(s.moments).filter((m) => m.image),

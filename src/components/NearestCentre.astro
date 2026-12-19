@@ -1,0 +1,93 @@
+---
+// "Find the nearest centre": asks the browser for the visitor's location, then puts the branch cards in the
+// same section (BranchCard.astro, `data-lat`/`data-lng`) in order of distance, each with "About 3.2 km away". Distances are in a straight line from the centres' map positions
+// (Branches → Map search, when it is "latitude,longitude"). The location never leaves the visitor's device.
+// The button shows only where the browser can give a location.
+import Icon from './Icon.astro';
+---
+
+<div class="nearest" data-nearest hidden>
+  <button type="button" class="btn btn--sm btn--ghost" data-nearest-button>
+    <Icon name="LocateFixed" size={18} /> <span>Find the nearest centre</span>
+  </button>
+  <p class="nearest__status muted" role="status" data-nearest-status></p>
+</div>
+
+<script>
+  const km = (aLat: number, aLng: number, bLat: number, bLng: number) => {
+    const rad = Math.PI / 180;
+    const dLat = (bLat - aLat) * rad;
+    const dLng = (bLng - aLng) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  };
+  const away = (d: number) => (d < 1 ? 'Less than 1 km away' : `About ${d < 10 ? d.toFixed(1) : Math.round(d)} km away`);
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-nearest]')) {
+    if (!('geolocation' in navigator)) continue;
+    const section = box.closest('section') ?? document;
+    const cards = [...section.querySelectorAll<HTMLElement>('[data-lat][data-lng]')];
+    if (cards.length < 2) continue;
+    const button = box.querySelector<HTMLButtonElement>('[data-nearest-button]')!;
+    const status = box.querySelector<HTMLElement>('[data-nearest-status]')!;
+    box.hidden = false;
+
+    button.addEventListener('click', () => {
+      button.disabled = true;
+      status.textContent = 'Finding your location…';
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          const sorted = cards
+            .map((card) => ({ card, d: km(coords.latitude, coords.longitude, Number(card.dataset.lat), Number(card.dataset.lng)) }))
+            .sort((a, b) => a.d - b.d);
+          sorted.forEach(({ card, d }, i) => {
+            card.parentElement?.append(card);
+            const line = card.querySelector<HTMLElement>('[data-distance]');
+            if (line) {
+              line.textContent = away(d);
+              line.toggleAttribute('data-nearest', i === 0);
+              line.hidden = false;
+            }
+          });
+          // A swipe strip (home page, phones) goes back to its first card, the nearest.
+          const track = cards[0].parentElement;
+          if (track?.hasAttribute('data-strip-track')) track.scrollTo({ left: 0 });
+          const name = sorted[0].card.querySelector('.branch-card__name')?.textContent?.trim();
+          status.textContent = `Nearest first${name ? `: ${name}` : ''}. Distances are in a straight line, so the road is a little longer.`;
+          button.disabled = false;
+        },
+        (error) => {
+          status.textContent =
+            error.code === error.PERMISSION_DENIED
+              ? 'Your location wasn’t shared, so the centres stay in their usual order. To try again, allow location for this site in your browser.'
+              : 'Your location couldn’t be found just now. Please try again.';
+          button.disabled = false;
+        },
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 },
+      );
+    });
+  }
+</script>
+
+<style>
+  .nearest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 20px;
+  }
+
+  .nearest[hidden] {
+    display: none;
+  }
+
+  .nearest__status {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+
+  .nearest__status:empty {
+    display: none;
+  }
+</style>

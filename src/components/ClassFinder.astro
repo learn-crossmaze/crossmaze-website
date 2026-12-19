@@ -1,0 +1,156 @@
+---
+// "Which class is right for my child?" (Our Programs): the parent enters the date of birth and sees the class
+// for the school year admissions are open for, with a button to enquire for it (src/scripts/classFinder.ts).
+// Nothing typed here is sent anywhere.
+import AdmissionsYear from './AdmissionsYear.astro';
+import Icon from './Icon.astro';
+import { programs } from '../data/programs';
+
+const data = programs.map(({ name, slug, ages }) => ({ name, slug, ages }));
+---
+
+<section class="section--tight section--feature" id="which-class">
+  <div class="container finder">
+    <div class="finder__intro">
+      <h2>Which class is right for my child?</h2>
+      <p class="lead">
+        Classes go by your child’s age on 1 June, when the school year starts. Enter the date of birth to see the class
+        for{' '}<AdmissionsYear />.
+      </p>
+    </div>
+    <div class="finder__tool" data-class-finder={JSON.stringify(data)}>
+      <div class="field">
+        <label for="finder-dob">Child’s date of birth</label>
+        <input id="finder-dob" type="date" autocomplete="bday" />
+      </div>
+      <div class="finder__result" aria-live="polite" data-finder-result hidden></div>
+      <noscript><p class="muted">Classes by age on 1 June: see each program’s age group below.</p></noscript>
+    </div>
+  </div>
+  <template data-finder-icon><Icon name="ArrowRight" size={18} /></template>
+</section>
+
+<script>
+  import { ageText, findClass, shortDate, todayInIndia, validBirthDate, type FinderProgram } from '../scripts/classFinder';
+
+  for (const tool of document.querySelectorAll<HTMLElement>('[data-class-finder]')) {
+    const programs = JSON.parse(tool.dataset.classFinder ?? '[]') as FinderProgram[];
+    const input = tool.querySelector<HTMLInputElement>('input[type="date"]')!;
+    const result = tool.querySelector<HTMLElement>('[data-finder-result]')!;
+    const arrow = tool.closest('section')?.querySelector<HTMLTemplateElement>('[data-finder-icon]');
+    const today = todayInIndia();
+    input.max = today;
+    input.min = `${Number(today.slice(0, 4)) - 12}${today.slice(4)}`;
+
+    const el = (tag: string, className: string, text?: string) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    };
+    const enquire = (program: FinderProgram, label: string) => {
+      const link = el('a', 'btn btn--sun', label) as HTMLAnchorElement;
+      link.href = `/contact?program=${encodeURIComponent(program.name)}#enquire`;
+      if (arrow) link.append(arrow.content.cloneNode(true));
+      return link;
+    };
+    const about = (program: FinderProgram) => {
+      const link = el('a', 'btn btn--ghost', `About ${program.name}`) as HTMLAnchorElement;
+      link.href = `#${program.slug}`;
+      return link;
+    };
+
+    const show = () => {
+      const dob = input.value;
+      if (!dob) {
+        result.hidden = true;
+        return;
+      }
+      result.hidden = false;
+      if (!validBirthDate(dob, today)) {
+        result.replaceChildren(el('p', 'finder__note', 'Please check the date: it should be your child’s date of birth, within the last 12 years.'));
+        return;
+      }
+      const answer = findClass(dob, programs, today);
+      const on = `On ${shortDate(answer.on)} your child will be ${ageText(answer.age)}.`;
+      const parts: Node[] = [];
+      const actions = el('div', 'btn-row finder__actions');
+      if (answer.fit) {
+        const title = el('p', 'finder__answer');
+        title.append(el('strong', '', answer.fit.name), ` in ${answer.year}`);
+        parts.push(title, el('p', 'finder__note', `${on} ${answer.fit.name} is for ${answer.fit.ages}.`));
+        actions.append(enquire(answer.fit, `Enquire for ${answer.fit.name}`), about(answer.fit));
+      } else if (answer.later) {
+        const title = el('p', 'finder__answer');
+        title.append(el('strong', '', answer.later.fit.name), ` from ${answer.later.year}`);
+        parts.push(title, el('p', 'finder__note', `${on} That is a little young for ${answer.year}: ${answer.later.fit.name} is for ${answer.later.fit.ages}.`));
+        actions.append(enquire(answer.later.fit, `Enquire for ${answer.later.fit.name}`), about(answer.later.fit));
+      } else {
+        parts.push(el('p', 'finder__answer', 'Older than our classes'), el('p', 'finder__note', `${on} Our classes end with Senior KG.`));
+      }
+      if (answer.care) {
+        parts.push(el('p', 'finder__note', `Day care also fits: it is for ${answer.care.ages}.`));
+        if (!answer.fit && !answer.later) actions.append(enquire(answer.care, 'Enquire about day care'), about(answer.care));
+      }
+      if (actions.childElementCount) parts.push(actions);
+      result.replaceChildren(...parts);
+    };
+    input.addEventListener('change', show);
+    input.addEventListener('input', show);
+    // After Back the browser may put the date back without an event.
+    addEventListener('pageshow', show);
+  }
+</script>
+
+<style>
+  .finder {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 420px);
+    gap: clamp(20px, 4vw, 48px);
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .finder {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .finder h2 {
+    margin-bottom: 0.3em;
+  }
+
+  .finder .lead {
+    margin: 0;
+  }
+
+  .finder__tool .field {
+    margin: 0;
+  }
+
+  .finder__tool input {
+    max-width: 260px;
+  }
+
+  .finder__result {
+    margin-top: 16px;
+  }
+
+  /* Made by the script, so outside this component's scope. */
+  .finder__result :global(.finder__answer) {
+    margin: 0 0 4px;
+    color: var(--navy);
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 3vw, 1.6rem);
+    line-height: 1.25;
+  }
+
+  .finder__result :global(.finder__note) {
+    margin: 0 0 8px;
+    color: var(--muted);
+  }
+
+  .finder__result :global(.finder__actions) {
+    margin-top: 14px;
+  }
+</style>

@@ -124,6 +124,43 @@ export const siteSchema: Field[] = [
       { key: 'href', label: 'Link', type: 'url', required: true },
     ],
   },
+  {
+    key: 'parents',
+    label: 'For parents at Crossmaze',
+    type: 'group',
+    help: 'A “Parents” link in the menu and the footer, for families already at Crossmaze. Leave an app link empty to leave that app out. Changes show after you publish.',
+    fields: [
+      { key: 'portal', label: 'Parents’ page in LITMUS', type: 'url', placeholder: 'https://litmus.crossmaze.in/parents' },
+      { key: 'appAndroid', label: 'Crossmaze Care app on Google Play', type: 'url', placeholder: 'https://play.google.com/store/apps/details?id=…' },
+      { key: 'appIos', label: 'Crossmaze Care app on the App Store', type: 'url', placeholder: 'https://apps.apple.com/in/app/…' },
+    ],
+  },
+
+  { type: 'heading', label: 'Event banner' },
+  {
+    key: 'events',
+    label: 'Events and announcements',
+    type: 'objects',
+    itemLabel: 'Event',
+    summary: (item, text) => [text('title'), item.from && item.to ? `${text('from')} – ${text('to')}` : ''].filter(Boolean).join(' · '),
+    help: 'An open house, an admission drive or a holiday notice: a slim bar under the menu on every page, from the first day to the last (both included, India time). One shows at a time, the first in this list whose dates include today; visitors can close it. Add it a few days ahead and publish: it appears and goes by itself on its dates.',
+    check: (item) => {
+      const from = String(item.from ?? '');
+      const to = String(item.to ?? '');
+      if (from && to && to < from) return 'The last day is before the first day.';
+      const link = String(item.link ?? '').trim();
+      if (link && !/^\/(?!\/)/.test(link) && !/^https:\/\/\S+$/.test(link)) return 'The link must be a page of the website (starting with /) or a web address starting with https://.';
+      return undefined;
+    },
+    fields: [
+      { key: 'title', label: 'What', type: 'text', required: true, placeholder: 'Open house at Neotown', help: 'A few words, in bold. Keep it short: phones show about 30 letters.' },
+      { key: 'text', label: 'More', type: 'text', placeholder: 'Saturday 10 January, 10 am to 1 pm', help: 'Optional: when and where, shown after it on wider screens.' },
+      { key: 'from', label: 'First day', type: 'date', required: true },
+      { key: 'to', label: 'Last day', type: 'date', required: true },
+      { key: 'link', label: 'Button link', type: 'text', placeholder: '/branch/crossmaze-neotown#enquire', help: 'Optional: a page of the website (like /contact#enquire) or a web address.' },
+      { key: 'linkLabel', label: 'Button text', type: 'text', placeholder: 'Book a visit', help: 'Shown when there is a link; “Find out more” if empty.' },
+    ],
+  },
 
   { type: 'heading', label: 'Look and feel' },
   {

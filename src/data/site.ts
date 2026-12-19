@@ -12,6 +12,14 @@ export const site = {
   phoneHref: `tel:+${digits(siteContent.phone)}`,
 };
 
+// For parents already at Crossmaze (Site settings → For parents at Crossmaze): web addresses only.
+const webLink = (value?: string) => (value && /^https:\/\/\S+$/.test(value.trim()) ? value.trim() : '');
+export const parents = {
+  portal: webLink(siteContent.parents?.portal),
+  appAndroid: webLink(siteContent.parents?.appAndroid),
+  appIos: webLink(siteContent.parents?.appIos),
+};
+
 /** The school in structured data (BaseLayout): each centre, the website and the blog point at it by this id. */
 export const orgId = `${siteContent.url}/#organization`;
 

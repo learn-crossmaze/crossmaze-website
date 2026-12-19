@@ -7,6 +7,7 @@ import FormSection from '../../components/FormSection.astro';
 import Icon from '../../components/Icon.astro';
 import FloatingShapes from '../../components/FloatingShapes.astro';
 import PhotoAlbum from '../../components/PhotoAlbum.astro';
+import ShareDialog from '../../components/ShareDialog.astro';
 import {
   branches,
   amenityList,
@@ -27,6 +28,7 @@ import { dayRuns, formatRange, openingHoursSpecification, openingTimes, seatLabe
 import { programs } from '../../data/programs';
 import { site, orgId } from '../../data/site';
 import { breadcrumbList, listText, type Crumb } from '../../utils';
+import { centreShareText } from '../../share/centre';
 
 export function getStaticPaths() {
   return branches.map((branch) => ({ params: { slug: branch.slug }, props: { branch } }));
@@ -523,9 +525,22 @@ const jsonLd = {
               <a href={`mailto:${branch.email}`}>{emailAt >= 0 ? <>{branch.email.slice(0, emailAt + 1)}<wbr />{branch.email.slice(emailAt + 1)}</> : branch.email}</a>
             </p>
           </address>
-          <a class="btn btn--sm" href={directions} target="_blank" rel="noopener">
-            <Icon name="Navigation" size={16} /> Open in Google Maps
-          </a>
+          <div class="visit__actions">
+            <a class="btn btn--sm" href={directions} target="_blank" rel="noopener">
+              <Icon name="Navigation" size={16} /> Open in Google Maps
+            </a>
+            {/* The centre's admissions poster and link (ShareDialog.astro, src/share/centre.ts): for WhatsApp
+                groups, or downloaded and printed as a flyer. Without JavaScript it is the page's own link. */}
+            <a
+              class="btn btn--sm btn--ghost"
+              href={`/branch/${branch.slug}`}
+              data-share-picture={`/share/centres/${branch.slug}.png`}
+              data-title={branch.name}
+              data-text={centreShareText(branch)}
+            >
+              <Icon name="Share2" size={16} /> Share this centre
+            </a>
+          </div>
         </div>
         <div class="visit__map">
           <iframe
@@ -605,6 +620,11 @@ const jsonLd = {
     )
   }
   {photos.length > 0 && <PhotoAlbum id="branch" photos={photos} title={branch.name} alt={photoAlt} />}
+  <ShareDialog
+    title="Share this centre"
+    note="Programs, timings, address and a QR code to book a visit. Send it with the centre’s link, or download it to print as a flyer."
+    copyLabel="Copy the centre’s link"
+  />
 </BaseLayout>
 
 <style>
@@ -1371,6 +1391,12 @@ const jsonLd = {
 
   .visit__details .btn {
     white-space: nowrap;
+  }
+
+  .visit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   /* Under the details beside the form on smaller laptops, a wider map keeps the card about as tall as

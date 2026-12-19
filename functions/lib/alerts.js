@@ -2,6 +2,7 @@
 // everything they filled in, so the school can call them back meanwhile.
 import { FORMS } from './forms.js';
 import { SITE } from './litmus.js';
+import { visitText } from './visit.js';
 
 const ADMIN_URL = `https://${SITE}/admin#/submissions`;
 
@@ -9,7 +10,7 @@ const escape = (value) =>
   String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
- * @param {{ id: string, type: string, data: Record<string, string>, page?: string, error?: string }} submission
+ * @param {{ id: string, type: string, data: Record<string, string>, page?: string, visit?: Record<string, any>, error?: string }} submission
  * @returns {{ subject: string, html: string, text: string }}
  */
 export function litmusFailureEmail(submission) {
@@ -26,6 +27,7 @@ export function litmusFailureEmail(submission) {
     ...Object.keys(data).filter((k) => !(k in labels) && !k.endsWith('_file') && data[k]),
   ];
   const rows = keys.map((k) => [labels[k]?.label ?? k.replace(/_/g, ' '), data[k]]);
+  const came = visitText(submission.visit);
 
   const subject = `${kind} not sent to LITMUS: ${who}${where}`;
   const intro = `${/^[aeiou]/i.test(kind) ? 'An' : 'A'} ${kind.toLowerCase()} from the website couldn't be sent to LITMUS${submission.error ? ` (${submission.error})` : ''}. It is saved in the admin panel, and the website tries again every 30 minutes, so please follow it up from these details meanwhile.`;
@@ -34,6 +36,7 @@ export function litmusFailureEmail(submission) {
     '',
     ...rows.map(([label, value]) => `${label}: ${value}`),
     `Page: ${submission.page || '/'}`,
+    ...(came ? [`Came from: ${came}`] : []),
     '',
     `Admin panel: ${ADMIN_URL}`,
   ].join('\n');
@@ -41,7 +44,7 @@ export function litmusFailureEmail(submission) {
 <table cellpadding="6" style="border-collapse:collapse">
 ${rows.map(([label, value]) => `<tr><th align="left" valign="top">${escape(label)}</th><td>${escape(value).replace(/\n/g, '<br>')}</td></tr>`).join('\n')}
 <tr><th align="left">Page</th><td>${escape(submission.page || '/')}</td></tr>
-</table>
+${came ? `<tr><th align="left">Came from</th><td>${escape(came)}</td></tr>\n` : ''}</table>
 <p><a href="${ADMIN_URL}">Open Submissions in the admin panel</a></p>`;
   return { subject, html, text };
 }

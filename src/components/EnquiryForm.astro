@@ -23,6 +23,8 @@ const choices = (list: Batch[]) =>
   });
 // Each centre's WhatsApp chat, offered when the form can't be sent online (scripts/forms.ts).
 const whatsappChats = Object.fromEntries(branches.map((b) => [b.name, whatsappHref(b)]).filter(([, href]) => href));
+// The date-of-birth helper (under Child's age): the programs and their age groups (scripts/classFinder.ts).
+const finderPrograms = programs.map(({ name, slug, ages }) => ({ name, slug, ages }));
 const batchChoices = askBatch
   ? Object.fromEntries(
       branches.map((b) => [b.name, Object.fromEntries(programs.map((p) => [p.name, choices((b.batches ?? []).filter((x) => x.program === p.slug))]))]),
@@ -74,6 +76,14 @@ const batchChoices = askBatch
     <div class="field">
       <label for={`${id}-age`}>Child’s age</label>
       <input id={`${id}-age`} name="child_age" placeholder="e.g. 2 years 6 months" required />
+      <button type="button" class="dob-toggle" aria-expanded="false" aria-controls={`${id}-dob-box`} data-dob-toggle>
+        Work it out from the date of birth
+      </button>
+      <div class="dob" id={`${id}-dob-box`} data-dob-box={JSON.stringify(finderPrograms)} hidden>
+        <label for={`${id}-dob`}>Date of birth</label>
+        <input id={`${id}-dob`} type="date" data-dob />
+        <p class="hint" aria-live="polite" data-dob-result></p>
+      </div>
     </div>
   </div>
   <div class="form-row">
@@ -140,6 +150,47 @@ const batchChoices = askBatch
 
 <script>
   import '../scripts/forms';
+  import { ageOn, ageText, findClass, shortDate, todayInIndia, validBirthDate, type FinderProgram } from '../scripts/classFinder';
+
+  // "Work it out from the date of birth": fills in the child's age, and the program when none is chosen yet,
+  // and says which class fits (classes go by the age on 1 June). The date itself has no name, so it isn't sent.
+  for (const box of document.querySelectorAll<HTMLElement>('[data-dob-box]')) {
+    const form = box.closest('form');
+    const toggle = form?.querySelector<HTMLButtonElement>('[data-dob-toggle]');
+    const dob = box.querySelector<HTMLInputElement>('[data-dob]');
+    const note = box.querySelector<HTMLElement>('[data-dob-result]');
+    const age = form?.elements.namedItem('child_age');
+    const program = form?.elements.namedItem('program');
+    if (!form || !toggle || !dob || !note || !(age instanceof HTMLInputElement) || !(program instanceof HTMLSelectElement)) continue;
+    const programs = JSON.parse(box.dataset.dobBox ?? '[]') as FinderProgram[];
+    const today = todayInIndia();
+    dob.max = today;
+    dob.min = `${Number(today.slice(0, 4)) - 12}${today.slice(4)}`;
+    toggle.addEventListener('click', () => {
+      box.hidden = !box.hidden;
+      toggle.setAttribute('aria-expanded', String(!box.hidden));
+      if (!box.hidden) dob.focus();
+    });
+    dob.addEventListener('change', () => {
+      if (!dob.value) return;
+      if (!validBirthDate(dob.value, today)) {
+        note.textContent = 'Please check the date of birth.';
+        return;
+      }
+      age.value = `${ageText(ageOn(dob.value, today))} (born ${shortDate(dob.value)})`;
+      age.dispatchEvent(new Event('input', { bubbles: true }));
+      const answer = findClass(dob.value, programs, today);
+      const fit = answer.fit ?? answer.later?.fit ?? (answer.tooOld ? answer.care : undefined);
+      const year = answer.fit ? answer.year : answer.later?.year;
+      note.textContent = fit
+        ? `${fit.name}${year ? ` in ${year}` : ''}: your child will be ${ageText(answer.age)} on ${shortDate(answer.on)}.`
+        : `Your child will be ${ageText(answer.age)} on ${shortDate(answer.on)}.`;
+      if (fit && (!program.value || program.value === 'Not sure yet') && [...program.options].some((o) => o.value === fit.name)) {
+        program.value = fit.name;
+        program.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }
 
   // Branch pages: offer the program's batches at the chosen branch once there is more than one to pick
   // from. While hidden, the batch field is disabled, so nothing is sent.
@@ -165,3 +216,39 @@ const batchChoices = askBatch
     update();
   }
 </script>
+
+<style>
+  /* A text button under Child's age: underlined like a link, with room to tap. */
+  .dob-toggle {
+    justify-self: start;
+    min-height: 32px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .dob {
+    display: grid;
+    gap: 6px;
+  }
+
+  .dob[hidden] {
+    display: none;
+  }
+
+  .dob .hint {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .dob .hint:empty {
+    display: none;
+  }
+</style>

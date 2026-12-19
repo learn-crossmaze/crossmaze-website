@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProgramCard from '../components/ProgramCard.astro';
 import BranchCard from '../components/BranchCard.astro';
+import NearestCentre from '../components/NearestCentre.astro';
 import EnquiryForm from '../components/EnquiryForm.astro';
 import FormSection from '../components/FormSection.astro';
 import StepList from '../components/StepList.astro';
@@ -300,6 +301,7 @@ const careCols = daycareHighlights.length === 4 ? 2 : 3;
         />
         <a class="btn btn--ghost" href="/branch">See all branches</a>
       </div>
+      <NearestCentre />
       <Strip label="branches" below={stripBelow} as="div" listClass="grid grid--3">
         {branches.map((b, i) => <BranchCard branch={b} index={i} sizes={branchSizes} />)}
       </Strip>

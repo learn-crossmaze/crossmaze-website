@@ -81,6 +81,7 @@ async function forward(snap, config, timeoutMs) {
     type: doc.type,
     data: doc.data,
     page: doc.page,
+    visit: doc.visit,
     createdAt: doc.createdAt?.toDate?.(),
   });
   const result = await sendToLitmus(config, payload, fetch, timeoutMs);
@@ -120,7 +121,7 @@ async function alertAdmins(snap, error) {
   if (!claimed) return;
   const [config, admins] = await Promise.all([emailConfig(), db.collection('admins').get()]);
   const doc = snap.data() ?? {};
-  const message = litmusFailureEmail({ id: snap.id, type: doc.type, data: doc.data, page: doc.page, error });
+  const message = litmusFailureEmail({ id: snap.id, type: doc.type, data: doc.data, page: doc.page, visit: doc.visit, error });
   const result = await sendEmail(config, { to: admins.docs.map((admin) => admin.id), ...message });
   await snap.ref.update({
     'alert.status': result.status,
@@ -189,6 +190,8 @@ export const submit = onRequest({ cors: true, memory: '256MiB', timeoutSeconds: 
     type: result.type,
     data: result.data,
     page: result.page,
+    // Where the visitor came from (lib/visit.js), when the browser knew.
+    visit: result.visit,
     files,
     userAgent: String(req.get('user-agent') ?? '').slice(0, 300),
     createdAt: FieldValue.serverTimestamp(),

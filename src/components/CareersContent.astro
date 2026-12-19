@@ -6,7 +6,7 @@ import StepList from './StepList.astro';
 import CareerForm from './CareerForm.astro';
 import Icon from './Icon.astro';
 import { jobs, perks, type Job } from '../data/jobs';
-import JobShare from './JobShare.astro';
+import ShareDialog from './ShareDialog.astro';
 import { shareText } from '../careers/jobs';
 import { site } from '../data/site';
 
@@ -137,8 +137,8 @@ const emailAt = site.careersEmail.indexOf('@');
                   <a class="btn" href={`/careers?position=${encodeURIComponent(job.title)}#apply`} data-apply={job.title}>
                     Apply for this role
                   </a>
-                  {/* Shares the job's own link with its picture (JobShare.astro). Without JavaScript it is that link. */}
-                  <a class="btn btn--ghost" href={`/careers/${job.slug}`} data-share-job={job.slug} data-title={job.title} data-text={shareText(job)}>
+                  {/* Shares the job's own link with its picture (ShareDialog.astro). Without JavaScript it is that link. */}
+                  <a class="btn btn--ghost" href={`/careers/${job.slug}`} data-share-picture={`/share/jobs/${job.slug}.png`} data-title={job.title} data-text={shareText(job)}>
                     <Icon name="Share2" size={18} /> Share this job
                   </a>
                 </div>
@@ -195,7 +195,11 @@ const emailAt = site.careersEmail.indexOf('@');
   </FormSection>
 
   {/* The "Share this job" list, once for every job. */}
-  <JobShare />
+  <ShareDialog
+    title="Share this job"
+    note="The picture and the job’s own link go together, so people can read it and apply from their phone."
+    copyLabel="Copy the job’s link"
+  />
 
 
 <script>
