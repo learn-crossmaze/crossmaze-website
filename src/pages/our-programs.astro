@@ -5,6 +5,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import Icon from '../components/Icon.astro';
 import Steps from '../components/Steps.astro';
 import ProgramDetail from '../components/ProgramDetail.astro';
+import ClassFinder from '../components/ClassFinder.astro';
 import { programs, approach, extracurricular } from '../data/programs';
 import { site, faqs, dayRoutine } from '../data/site';
 import { listText } from '../utils';
@@ -34,6 +35,8 @@ const description = `${listText(programs.map((p) => (also(p) ? `${p.name} (${als
       }
     </nav>
   </PageHero>
+
+  <ClassFinder />
 
   <section class="section programs-section">
     <div class="container programs">

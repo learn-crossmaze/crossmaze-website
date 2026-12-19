@@ -10,6 +10,8 @@ interface Submission {
   type: 'admission_enquiry' | 'job_application';
   data: Record<string, string>;
   page?: string;
+  /** Where the visitor came from (functions/lib/visit.js). */
+  visit?: { channel?: string; landing?: string; referrer?: string; utm?: Record<string, string>; firstSeenAt?: string };
   createdAt?: { toDate: () => Date };
   handled?: boolean;
   litmus?: { status: string; attempts?: number; lastError?: string; httpStatus?: number; sentAt?: unknown };
@@ -67,9 +69,21 @@ const whatOf = (s: Submission) =>
 function toCsv(rows: Submission[]) {
   const keys = [...new Set(rows.flatMap((r) => Object.keys(r.data)))];
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const header = ['date', 'type', ...keys, 'page', 'handled', 'litmus'];
+  const header = ['date', 'type', ...keys, 'page', 'came from', 'campaign', 'first page', 'handled', 'litmus'];
   const lines = rows.map((r) =>
-    [r.createdAt?.toDate().toISOString(), r.type, ...keys.map((k) => r.data[k]), r.page, r.handled ? 'yes' : 'no', r.litmus?.status].map(esc).join(','),
+    [
+      r.createdAt?.toDate().toISOString(),
+      r.type,
+      ...keys.map((k) => r.data[k]),
+      r.page,
+      r.visit?.channel,
+      r.visit?.utm?.campaign,
+      r.visit?.landing,
+      r.handled ? 'yes' : 'no',
+      r.litmus?.status,
+    ]
+      .map(esc)
+      .join(','),
   );
   return [header.map(esc).join(','), ...lines].join('\n');
 }
@@ -268,6 +282,17 @@ function SubmissionDetail({ s, onResend, busy }: { s: Submission; onResend: () =
                   </dd>
                 </div>
               ) : null,
+            )}
+            {s.visit?.channel && (
+              <div>
+                <dt>Came from</dt>
+                <dd>
+                  {s.visit.channel}
+                  {s.visit.referrer && !/search|Google/.test(s.visit.channel) && ` (${s.visit.referrer})`}
+                  {s.visit.utm?.campaign && <span className="muted"> · campaign {s.visit.utm.campaign}</span>}
+                  {s.visit.landing && <span className="muted"> · first page {s.visit.landing}</span>}
+                </dd>
+              </div>
             )}
           </dl>
         </div>

@@ -16,6 +16,8 @@
 // resume has uploaded, then that the details are on their way. The messages are kept short so the bar stays
 // one line high and nothing moves while it changes.
 
+import { visitSource } from './visit-source';
+
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '/api/submit';
 
 function labelFor(form: HTMLFormElement, name: string) {
@@ -281,6 +283,8 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-cm-form
       ...Object.fromEntries([...data.entries()].filter(([, v]) => typeof v === 'string')),
       form_type: form.dataset.formType,
       page: window.location.pathname,
+      // Where the visitor came from (scripts/visit-source.ts), for LITMUS.
+      visit: visitSource(),
     };
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     const buttonText = button?.textContent ?? '';

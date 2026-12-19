@@ -19,10 +19,10 @@ The URLs match the old site, so existing links and Google results keep working.
 
 | URL | Page |
 | --- | --- |
-| `/` | Home: hero, stats, about, core values, programs, a day at Crossmaze, day care, facilities, testimonials, latest blog posts, branches, admission enquiry (with how admission works beside the form); on phones the programs, testimonials and branches are swipe strips |
+| `/` | Home: hero, stats, about, core values, programs, a day at Crossmaze, day care, facilities, testimonials, latest blog posts, branches (with **Find the nearest centre**), admission enquiry (with how admission works beside the form); on phones the programs, testimonials and branches are swipe strips |
 | `/about` | Who we are, core values, approach, annual-day photos, and the founders once they are switched on in the admin panel |
-| `/our-programs` | Play Group, Nursery, Junior KG, Senior KG, Day Care, how we teach, a day at Crossmaze, extra-curriculars, FAQs |
-| `/branch` and `/branch/<slug>` | All branches, each with its area and short introduction, then one page per branch: photos, facts (including opening hours), programs with their batches and timings, about the centre with its amenities and centre head, gallery, then the visit details and map beside the enquiry form |
+| `/our-programs` | **Which class is right for my child?** (date of birth → class), Play Group, Nursery, Junior KG, Senior KG, Day Care, how we teach, a day at Crossmaze, extra-curriculars, FAQs |
+| `/branch` and `/branch/<slug>` | All branches (with **Find the nearest centre**), each with its area and short introduction, then one page per branch: photos, facts (including opening hours), programs with their batches and timings, about the centre with its amenities and centre head, gallery, then the visit details and map beside the enquiry form |
 | `/careers` | Why work with us, open roles, application form with resume upload; each role has **Share this job** |
 | `/careers/<slug>` | A role's own page, the link Share this job sends: the careers page with that role open, its own title and its own picture in chats |
 | `/contact` | Admission enquiry, phone / WhatsApp / email, how admission works, all branch addresses |
@@ -123,6 +123,28 @@ The search needs the school's **Google Maps key**, one for all branches, added o
 There is no school-wide WhatsApp number: each centre has its own (**Branches → WhatsApp number**, e.g. +91 73380 45201; empty uses the centre's phone number). However it's typed (with or without +91, a leading 0 or spaces), the site turns it into the right WhatsApp link and shows it like the phone numbers. The WhatsApp buttons on the home page, Contact and the round green button in the corner open a list of the centres, like the call buttons do, so parents pick theirs. On a centre's own page the green button opens a chat with that centre straight away.
 
 **On phones** a bar at the bottom of every page keeps **Call**, **WhatsApp** and **Book a visit** in reach (it takes the round green button's place; `BaseLayout.astro`, `src/scripts/action-bar.ts`). On a centre's page Call and WhatsApp reach that centre; elsewhere they open the list of centres. Book a visit goes to the page's own enquiry form, or Contact's. The bar steps aside while the form is on screen, while typing and while the menu is open, and the Calls page records its taps as “Phone action bar”.
+
+### Which class, and the nearest centre
+
+**Which class is right for my child?** (Our Programs, just under the banner): a parent enters the date of birth and sees the class for the school year admissions are open for (from November, the next one), with a button to enquire for it. Classes go by the age on 1 June, read from each program's **Age group** (admin panel → Programs: “2 – 3 years” means 2 or older and under 3 on 1 June; keep the two numbers in it). Day care goes by the age today. A child too young for that year is told the first year a class fits; an older child is pointed to day care. The enquiry forms have the same help under **Child’s age** (“Work it out from the date of birth”): it fills in the age and, when no program is chosen yet, the program. The date of birth itself is not sent. The code is `src/scripts/classFinder.ts`.
+
+**Find the nearest centre** (Branches page and the home page's branches): with the visitor's permission the browser gives their location, and the centres are put in order of distance with “About 3.2 km away” on each. Distances are in a straight line from each centre's map position (**Branches → Google Maps location** when it is coordinates, as all five are now); a centre whose location is a link or a search is left where it is. The location never leaves the visitor's phone or computer (`src/components/NearestCentre.astro`).
+
+### Where enquiries come from
+
+Every enquiry and job application carries how the visitor found the website: **Google ads**, **Google search**, **Facebook or Instagram ads**, **Social media**, **Poster (QR code)**, **Online ads**, **A link the school shared**, **Another search engine**, **Another website**, or **Direct or unknown**, with the campaign name and the first page they saw. It is shown on the submission in the admin panel (Submissions, and its CSV), in the email to the admins when LITMUS can't be reached, and is sent to LITMUS with the enquiry, which shows it in the enquiry's notes and fills in **How did you hear about us?** from it (Google search or Social media) when that choice exists in LITMUS.
+
+How it works: the browser remembers, for 90 days, the visit that brought the visitor (`src/scripts/visit-source.ts`): the first page, the site they came from (its name only), the `utm_` tags on the link and whether an ad's click id was on it (never the id). A later visit from a link, an ad or another site replaces it; coming back by typing the address doesn't. The website checks it and gives it its label (`functions/lib/visit.js`). Nothing in it identifies the visitor.
+
+To see which posts and ads bring enquiries, add tags to the links you share, e.g. `https://www.crossmaze.in/branch/crossmaze-neotown?utm_source=instagram&utm_medium=social&utm_campaign=open-house-jan`. Google Ads links are recognised by themselves (auto-tagging); for Facebook and Instagram ads, add `?utm_source=facebook&utm_medium=paid&utm_campaign=<name>` to the ad's website link. For each centre's Google Business Profile, use `?utm_source=google&utm_medium=organic&utm_campaign=gbp-<centre>` as its website link to tell those visits apart.
+
+### Event banner
+
+**Site settings → Event banner**: an open house, an admission drive or a holiday notice, as a slim glass bar under the menu on every page, with an optional button (a page of the site such as `/branch/crossmaze-neotown#enquire`, or a web address). It shows from its **First day** to its **Last day** (India time), by itself: add it a few days ahead and publish. One shows at a time, the first in the list whose dates include today; a visitor who closes it doesn't see it again. Past events can be deleted. It sits under the festival greeting bar on a festival day (`src/components/EventBar.astro`).
+
+### For parents
+
+**Site settings → For parents at Crossmaze**: a **Parents** link in the menu and the footer opens LITMUS's parents' page (`https://litmus.crossmaze.in/parents`). Add the Crossmaze Care app's Google Play and App Store links there and the footer shows them too; empty links are left out.
 
 ### Calls
 
@@ -486,6 +508,8 @@ On 27 October 2026 the school asked for:
   - **Joining mid-year**: which classes take children partway through the year; whether day care can start any time.
   - **Day care's visiting instructors** (art, craft, dance; "additional charges may apply") and **"qualified staff"** on Play Group: still offered, and do all teachers hold the early-childhood certificate the careers page asks for (NTT, Montessori, ECE or CIDTT)?
 - [x] **Leaving Wix** (26 October 2026): the domain was removed from Wix the evening of the switch, the old Wix site stays on its free Wix address with search engines turned off (SEO Settings → Hide Site), and its form submissions and contacts remain in its Wix dashboard. Moving the website back to Wix is no longer possible through GoDaddy alone.
+- [ ] **Crossmaze Care app links**: add the app's Google Play and App Store links in admin panel → Site settings → For parents at Crossmaze, so the footer shows them.
+- [ ] **Privacy policy and enquiry sources** (December 2026): the website now remembers in the visitor's browser how they found it (the first page, the site they came from and the campaign tags on the link, nothing that identifies them) and sends it with an enquiry. Decide whether the privacy policy (`src/pages/privacy-policy.md`) should say so.
 - [ ] **Firebase project ID**: `.firebaserc` and the workflow use `crossmaze-website`. If the console shows a different ID, update both.
 
 ## Credits

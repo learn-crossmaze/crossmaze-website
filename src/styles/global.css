@@ -1068,18 +1068,23 @@ h1 > .eyebrow > svg {
 
 /* The banner at the top of a page reaches up behind the floating header, so its colour wash
    (components/FloatingShapes.astro) runs to the top of the window with no edge where the header
-   ends. The extra padding keeps the content where it was. The festival greeting's bar and its scripts
-   (components/Greetings.astro) come first in <main> and don't count. */
-main > :is(.hero, .page-hero):nth-child(1 of :not(.greet-bar, script)) {
-  --under-header: calc(var(--header-gap) + var(--header-h));
+   ends. The extra padding keeps the content where it was. The festival greeting's bar, the event banner and
+   their scripts (components/Greetings.astro, EventBar.astro) come first in <main> and don't count. */
+main > :is(.hero, .page-hero):nth-child(1 of :not(.greet-bar, .event-bar, script)) {
+  --under-header: calc(var(--header-gap) + var(--header-h) + var(--greet-space, 0px) + var(--event-space, 0px));
   margin-top: calc(-1 * var(--under-header));
   padding-top: calc(var(--banner-pad-top) + var(--under-header));
 }
 
-/* On a festival day the greeting bar sits between the header and the banner: the banner reaches up behind it too
-   (its height, with its margin, is --greet-h, set by components/Greetings.astro), so there is still no edge. */
-main:has(> .greet-bar:not([hidden])) > :is(.hero, .page-hero):nth-child(1 of :not(.greet-bar, script)) {
-  --under-header: calc(var(--header-gap) + var(--header-h) + var(--greet-h, 0px));
+/* On a festival day the greeting bar, and during an event its banner, sit between the header and the banner: the
+   banner reaches up behind them too (their heights, with their margins, are --greet-h and --event-h, set by
+   components/Greetings.astro and EventBar.astro), so there is still no edge. */
+main:has(> .greet-bar:not([hidden])) > :is(.hero, .page-hero):nth-child(1 of :not(.greet-bar, .event-bar, script)) {
+  --greet-space: var(--greet-h, 0px);
+}
+
+main:has(> .event-bar:not([hidden])) > :is(.hero, .page-hero):nth-child(1 of :not(.greet-bar, .event-bar, script)) {
+  --event-space: var(--event-h, 0px);
 }
 
 .page-hero h1 {

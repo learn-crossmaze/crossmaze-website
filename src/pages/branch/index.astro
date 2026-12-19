@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import BranchCard from '../../components/BranchCard.astro';
+import NearestCentre from '../../components/NearestCentre.astro';
 import Icon from '../../components/Icon.astro';
 import { branches, facilities } from '../../data/branches';
 
@@ -45,6 +46,7 @@ const tones = ['coral', 'sun', 'green', 'sky', 'navy'];
       (h2) with its area and short introduction (admin panel → Branches). */}
   <section class="section section--tight branch-list" aria-label="Our centres">
     <div class="container">
+      <NearestCentre />
       <div class="grid grid--3">
         {branches.map((b, i) => <BranchCard branch={b} index={i} level={2} showIntro />)}
       </div>

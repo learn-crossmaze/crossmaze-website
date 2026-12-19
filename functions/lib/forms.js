@@ -2,6 +2,7 @@
 // <input name="…"> attributes in src/components/EnquiryForm.astro and CareerForm.astro.
 // Files (the resume) arrive base64-encoded in the same JSON body; the submit function stores them
 // privately in Cloud Storage and adds a link to the submission (e.g. resume -> resume_link).
+import { cleanVisit } from './visit.js';
 
 export const FORMS = {
   admission_enquiry: {
@@ -90,7 +91,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * Checks a submission from the website.
  * @param {unknown} body parsed request body
- * @returns {{ ok: true, type: string, data: Record<string, string>, page: string, files: Record<string, { name: string, contentType: string, buffer: Buffer, folder: string }> } | { ok: false, errors: string[] }}
+ * @returns {{ ok: true, type: string, data: Record<string, string>, page: string, visit?: ReturnType<typeof cleanVisit>, files: Record<string, { name: string, contentType: string, buffer: Buffer, folder: string }> } | { ok: false, errors: string[] }}
  */
 export function validateSubmission(body) {
   if (!body || typeof body !== 'object') return { ok: false, errors: ['Empty submission'] };
@@ -129,7 +130,7 @@ export function validateSubmission(body) {
   if (errors.length) return { ok: false, errors };
 
   const page = typeof input.page === 'string' && input.page.startsWith('/') ? input.page.slice(0, 200) : '';
-  return { ok: true, type, data, page, files };
+  return { ok: true, type, data, page, visit: cleanVisit(input.visit), files };
 }
 
 /** True when the hidden honeypot field was filled in, i.e. the sender is almost certainly a bot. */

@@ -1,0 +1,200 @@
+---
+// The event banner (admin panel → Site settings → Event banner): an open house, an admission drive or a notice,
+// as a slim glass bar under the menu on every page, between its first and last day (India time). The site is
+// built ahead of time, so the events still to come are all in the page and a small inline script picks
+// today's, while the page loads, so nothing jumps; it stays closed once the visitor closes it.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const builtOn = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const events = (site.events ?? [])
+  .filter((e) => e.title?.trim() && /^\d{4}-\d{2}-\d{2}$/.test(e.from) && /^\d{4}-\d{2}-\d{2}$/.test(e.to) && e.to >= builtOn && e.to >= e.from)
+  .map((e) => {
+    const link = e.link?.trim() ?? '';
+    const safe = /^\/(?!\/)/.test(link) || /^https:\/\/\S+$/.test(link) ? link : '';
+    return { title: e.title.trim(), text: e.text?.trim() ?? '', from: e.from, to: e.to, link: safe, label: e.linkLabel?.trim() || 'Find out more' };
+  });
+---
+
+{
+  events.length > 0 && (
+    <>
+      <div class="event-bar" id="event-bar" hidden>
+        <span class="event-bar__icon icon-badge" aria-hidden="true">
+          <Icon name="CalendarDays" size={22} />
+        </span>
+        <p class="event-bar__words">
+          <b class="event-bar__title" />
+          <span class="event-bar__text" />
+        </p>
+        <a class="event-bar__link btn btn--sm btn--sun" hidden />
+        <button type="button" class="event-bar__close" aria-label="Close this notice">
+          <Icon name="X" size={20} />
+        </button>
+      </div>
+      <script is:inline define:vars={{ events }}>
+        (function () {
+          var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+          var event = events.filter(function (e) {
+            return e.from <= today && today <= e.to;
+          })[0];
+          if (!event) return;
+          var key = event.from + ' ' + event.title;
+          try {
+            if (localStorage.getItem('cm-event-closed') === key) return;
+          } catch (e) {}
+          var bar = document.getElementById('event-bar');
+          bar.querySelector('.event-bar__title').textContent = event.title;
+          bar.querySelector('.event-bar__text').textContent = event.text;
+          var link = bar.querySelector('.event-bar__link');
+          if (event.link) {
+            link.textContent = event.label;
+            link.href = event.link;
+            if (/^https:/.test(event.link)) {
+              link.target = '_blank';
+              link.rel = 'noopener';
+            }
+            link.hidden = false;
+          }
+          bar.hidden = false;
+          // The banner below reaches up behind the bar (global.css): it needs the bar's height, with its margin.
+          var size = function () {
+            document.documentElement.style.setProperty('--event-h', bar.hidden ? '0px' : bar.offsetHeight + parseFloat(getComputedStyle(bar).marginTop) + 'px');
+          };
+          size();
+          if (window.ResizeObserver) new ResizeObserver(size).observe(bar);
+          bar.querySelector('.event-bar__close').addEventListener('click', function () {
+            bar.hidden = true;
+            size();
+            try {
+              localStorage.setItem('cm-event-closed', key);
+            } catch (e) {}
+          });
+        })();
+      </script>
+    </>
+  )
+}
+
+<style>
+  .event-bar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 1100px;
+    min-height: 66px;
+    margin: 14px auto 0;
+    padding: 10px 12px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-sm), var(--glass-rim);
+    color: var(--ink);
+  }
+
+  .event-bar[hidden] {
+    display: none;
+  }
+
+  .event-bar__icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border-radius: 12px;
+  }
+
+  .event-bar__words {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .event-bar__title {
+    flex: none;
+    max-width: 100%;
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    background: var(--g-heading);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .event-bar__text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+
+  .event-bar__link {
+    flex: none;
+  }
+
+  .event-bar__link[hidden] {
+    display: none;
+  }
+
+  .event-bar__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .event-bar__close:hover,
+  .event-bar__close:focus-visible {
+    background: var(--glass);
+  }
+
+  @media (max-width: 1140px) {
+    .event-bar {
+      margin-inline: 16px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .event-bar {
+      gap: 10px;
+      min-height: 60px;
+      margin-top: 10px;
+      padding: 8px 6px 8px 8px;
+      border-radius: 22px;
+    }
+
+    .event-bar__icon {
+      width: 40px;
+      height: 40px;
+    }
+
+    .event-bar__words {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .event-bar__title {
+      font-size: 1rem;
+      white-space: normal;
+    }
+
+    .event-bar__text {
+      font-size: 0.85rem;
+    }
+  }
+</style>

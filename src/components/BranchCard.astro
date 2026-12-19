@@ -27,9 +27,11 @@ const Name = level === 2 ? 'h2' : 'h3';
 const tones = ['navy', 'green', 'coral', 'sky', 'sun'];
 const tone = tones[index % tones.length];
 const cover = branchPhotos(branch.slug)[0];
+// The centre's map position, for "Find the nearest centre" (NearestCentre.astro), when its map search is one.
+const pin = /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/.exec(branch.mapQuery ?? '');
 ---
 
-<article class:list={['branch-card', 'card', `tone-${tone}`]}>
+<article class:list={['branch-card', 'card', `tone-${tone}`]} data-lat={pin?.[1]} data-lng={pin?.[2]}>
   <div class="branch-card__media">
     {
       cover ? (
@@ -44,6 +46,7 @@ const cover = branchPhotos(branch.slug)[0];
   </div>
   <Name class="branch-card__name"><a href={`/branch/${branch.slug}`}>{shortName(branch)}</a></Name>
   <p class="muted">{branch.area}</p>
+  <p class="branch-card__distance" data-distance hidden></p>
   {showIntro && branch.intro && <p class="branch-card__intro">{branch.intro}</p>}
   <ul class="branch-card__facts">
     {
@@ -117,6 +120,26 @@ const cover = branchPhotos(branch.slug)[0];
       radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--badge-fg) 22%, transparent) 0 46px, transparent 47px),
       linear-gradient(135deg, var(--badge-bg) 0%, var(--badge-bg-2, var(--badge-bg)) 100%);
   }
+  /* "About 3.2 km away", once the visitor has asked for the nearest centre (NearestCentre.astro). */
+  .branch-card__distance {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: -4px 0 8px;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .branch-card__distance[hidden] {
+    display: none;
+  }
+
+  .branch-card__distance[data-nearest]::before {
+    content: 'Nearest · ';
+    margin-right: -2px;
+  }
+
   .branch-card__pin {
     position: absolute;
     top: 12px;

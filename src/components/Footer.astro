@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { nav, site } from '../data/site';
+import { nav, parents, site } from '../data/site';
 import { branches, shortName } from '../data/branches';
 import { programs } from '../data/programs';
 
@@ -32,6 +32,35 @@ const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
             <Icon name="Mail" size={18} />
             <a href={`mailto:${site.admissionsEmail}`}>{site.admissionsEmail}</a>
           </li>
+          {
+            parents.portal && (
+              <li>
+                <Icon name="UserRound" size={18} />
+                <a href={parents.portal}>Parents’ page (sign in)</a>
+              </li>
+            )
+          }
+          {
+            (parents.appAndroid || parents.appIos) && (
+              <li>
+                <Icon name="Smartphone" size={18} />
+                <span>
+                  Crossmaze Care app:{' '}
+                  {parents.appAndroid && (
+                    <a href={parents.appAndroid} target="_blank" rel="noopener">
+                      Android
+                    </a>
+                  )}
+                  {parents.appAndroid && parents.appIos && ' · '}
+                  {parents.appIos && (
+                    <a href={parents.appIos} target="_blank" rel="noopener">
+                      iPhone
+                    </a>
+                  )}
+                </span>
+              </li>
+            )
+          }
         </ul>
       </div>
 

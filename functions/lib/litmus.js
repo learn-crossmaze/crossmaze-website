@@ -12,14 +12,16 @@ const TIMEOUT_MS = 8000;
 /**
  * The JSON body LITMUS receives.
  * @param {string} id Firestore submission id
- * @param {{ type: string, data: Record<string, string>, page?: string, createdAt?: Date }} submission
+ * @param {{ type: string, data: Record<string, string>, page?: string, visit?: Record<string, unknown>, createdAt?: Date }} submission
+ *   visit: where the visitor came from (lib/visit.js): landing, referrer, utm, clickId, firstSeenAt and channel,
+ *   sent beside the page (LITMUS shows it on the enquiry and fills in "How did you hear about us?" from it)
  */
 export function buildPayload(id, submission) {
   return {
     id,
     type: submission.type,
     submittedAt: (submission.createdAt ?? new Date()).toISOString(),
-    source: { site: SITE, page: submission.page || '/' },
+    source: { site: SITE, page: submission.page || '/', ...(submission.visit ?? {}) },
     data: withVisitInMessage(submission.data ?? {}),
   };
 }

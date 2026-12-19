@@ -75,6 +75,24 @@ export interface SiteContent {
    * "<id>-<year>" (src/greetings/types.ts).
    */
   greetings?: { enabled?: boolean; admissions?: boolean; popup?: boolean; popupDelay?: number; off?: string[]; picks?: Record<string, CardPick> };
+  /**
+   * Event banners (open house, admission drive…): a slim glass bar under the menu on every page from `from` to
+   * `to` (YYYY-MM-DD, India time, both days included), one at a time (the first in the list), until the visitor
+   * closes it (components/EventBar.astro).
+   */
+  events?: SiteEvent[];
+  /** For parents already at Crossmaze (header and footer): the LITMUS parents' page and the parents' app. */
+  parents?: { portal?: string; appAndroid?: string; appIos?: string };
+}
+
+export interface SiteEvent {
+  title: string;
+  text?: string;
+  from: string;
+  to: string;
+  /** A page of the site ("/branch/crossmaze-neotown#enquire") or a web address. */
+  link?: string;
+  linkLabel?: string;
 }
 
 export interface IconItem {
