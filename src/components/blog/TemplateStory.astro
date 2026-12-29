@@ -65,7 +65,7 @@ const coverIndex = post.sections.some((s) => s.photo && indexOf(s.photo) === ind
             <article class:list={['story-row', { 'story-row--text': i < 0 }]}>
               {i >= 0 && (
                 <a class="story-photo" href={full[i]!.src} data-album-for="story" data-album-open={i} aria-haspopup="dialog">
-                  <Image src={photos[i]!.src} alt={s.caption || s.heading || post.title} widths={[480, 720, 960]} sizes="(max-width: 860px) 100vw, 580px" />
+                  <Image src={photos[i]!.src} alt={s.caption ? '' : s.heading || post.title} widths={[480, 720, 960]} sizes="(max-width: 860px) 100vw, 580px" />
                   {s.caption && <span class="story-chip">{s.caption}</span>}
                 </a>
               )}

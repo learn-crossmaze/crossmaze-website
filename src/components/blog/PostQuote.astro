@@ -52,6 +52,7 @@ const { text, by, variant = 'card' } = Astro.props;
 
   .post-quote--card::before {
     content: '\201C';
+    content: '\201C' / ''; /* not read out */
     position: absolute;
     top: -6px;
     left: 18px;

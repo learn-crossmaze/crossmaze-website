@@ -265,6 +265,8 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-gap) + var(--header-h) + 16px);
+  /* What the keyboard moves to stays clear of the round WhatsApp button and the phones' bottom bar. */
+  scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
 }
 
 body {
@@ -1141,6 +1143,7 @@ main:has(> .event-bar:not([hidden])) > :is(.hero, .page-hero):nth-child(1 of :no
 
 .breadcrumbs li + li::before {
   content: '/';
+  content: '/' / ''; /* not read out */
   margin-right: 6px;
   opacity: 0.6;
 }
@@ -1221,8 +1224,8 @@ main:has(> .event-bar:not([hidden])) > :is(.hero, .page-hero):nth-child(1 of :no
   appearance: none;
   padding-right: 38px;
   background:
-    linear-gradient(45deg, transparent 50%, var(--navy) 50%) no-repeat right 21px center / 6px 6px,
-    linear-gradient(-45deg, transparent 50%, var(--navy) 50%) no-repeat right 15px center / 6px 6px,
+    linear-gradient(45deg, transparent calc(50% - 0.4px), var(--navy) calc(50% + 0.4px)) no-repeat right 20.8px center / 6.4px 6px,
+    linear-gradient(-45deg, transparent calc(50% - 0.4px), var(--navy) calc(50% + 0.4px)) no-repeat right 15px center / 6.4px 6px,
     var(--glass-thick);
 }
 
@@ -1252,9 +1255,10 @@ main:has(> .event-bar:not([hidden])) > :is(.hero, .page-hero):nth-child(1 of :no
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  outline: none;
+  outline: 2px solid var(--navy);
+  outline-offset: -1px;
   border-color: var(--navy);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--navy) 14%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--navy) 14%, transparent);
 }
 
 /* A field brought into view by a mistake (or a link) keeps its label clear of the floating header. */

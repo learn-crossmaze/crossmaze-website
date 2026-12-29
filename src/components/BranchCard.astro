@@ -69,7 +69,7 @@ const pin = /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/.exec(branch.mapQue
   {/* "View branch" and a round call button, on one row however narrow the card or wide the theme's
       font. "branch-card" tells the call log (scripts/call-log.ts) that a call came from a branch card. */}
   <div class="branch-card__actions">
-    <a class="btn btn--sm branch-card__view" href={`/branch/${branch.slug}`}>View branch</a>
+    <a class="btn btn--sm branch-card__view" href={`/branch/${branch.slug}`}>View branch<span class="sr-only">: {shortName(branch)}</span></a>
     <a class="btn btn--sm btn--ghost branch-card__call" href={telHref(branch.phone)} aria-label={`Call ${branch.name}`}>
       <Icon name="Phone" size={18} />
     </a>

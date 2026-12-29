@@ -31,7 +31,7 @@ const data = programs.map(({ name, slug, ages }) => ({ name, slug, ages }));
 </section>
 
 <script>
-  import { ageText, findClass, shortDate, todayInIndia, validBirthDate, type FinderProgram } from '../scripts/classFinder';
+  import { ageText, findClass, shortDate, todayInIndia, unfinished, validBirthDate, type FinderProgram } from '../scripts/classFinder';
 
   for (const tool of document.querySelectorAll<HTMLElement>('[data-class-finder]')) {
     const programs = JSON.parse(tool.dataset.classFinder ?? '[]') as FinderProgram[];
@@ -62,7 +62,7 @@ const data = programs.map(({ name, slug, ages }) => ({ name, slug, ages }));
 
     const show = () => {
       const dob = input.value;
-      if (!dob) {
+      if (!dob || unfinished(dob)) {
         result.hidden = true;
         return;
       }

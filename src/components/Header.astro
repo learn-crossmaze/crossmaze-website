@@ -128,13 +128,34 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       },
       true
     );
+    // The keyboard moved on past the menu's last button: out of the way, or it would cover where it went.
+    document.addEventListener('focusin', function (e) {
+      if (isOpen() && !header.contains(e.target) && !e.target.closest('dialog')) setOpen(false);
+    });
     // A link to a place on this very page ("Book a visit" on the contact page) loads nothing: show that place.
     header.addEventListener('click', function (e) {
       var link = e.target.closest('a');
       if (link && link.hash && link.pathname === location.pathname) setOpen(false);
     });
+    // The list of centres in the bar opens for the mouse and the keyboard (CSS): Escape closes it until they have left it.
+    var sub = header.querySelector('.has-sub');
+    function release(e) {
+      if (!sub.contains(e.relatedTarget)) sub.classList.remove('is-dismissed');
+    }
+    if (sub) {
+      sub.addEventListener('focusout', release);
+      sub.addEventListener('mouseleave', release);
+    }
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || !isOpen()) return;
+      if (e.key !== 'Escape') return;
+      if (!isOpen()) {
+        if (sub && sub.matches(':hover, :focus-within') && !document.querySelector('dialog[open]')) {
+          // From one of the centres back to "Branches", which stays in view.
+          if (sub.contains(document.activeElement)) sub.querySelector('a').focus();
+          sub.classList.add('is-dismissed');
+        }
+        return;
+      }
       // Back to the menu button, so the keyboard doesn't start again from the top of the page.
       if (document.getElementById('site-nav').contains(document.activeElement)) toggle.focus();
       setOpen(false);
@@ -327,6 +348,19 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     opacity: 1;
     visibility: visible;
     transform: translate(-50%, 0);
+  }
+
+  /* Closed with Escape. (Not in the phone menu, where it isn't a pop-up.) */
+  @media (min-width: 73.8125em) {
+    .has-sub.is-dismissed .site-nav__sub {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  /* At once for the keyboard, whose next step goes into the list. */
+  .has-sub:focus-within .site-nav__sub {
+    transition: none;
   }
 
   .site-nav__sub a {

@@ -605,7 +605,7 @@ const jsonLd = {
                   </div>
                   <div class="other__actions">
                     <a class="btn btn--sm other__view" href={`/branch/${b.slug}`}>
-                      View branch
+                      View branch<span class="sr-only">: {toShortName(b)}</span>
                     </a>
                     <a class="btn btn--sm btn--ghost other__call" href={telHref(b.phone)} aria-label={`Call ${b.name}`}>
                       <Icon name="Phone" size={18} />

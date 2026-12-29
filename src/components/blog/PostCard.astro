@@ -35,6 +35,8 @@ const Heading = headingLevel;
     <span class="post-card__category">{categoryLabel(post.category)}</span>
   </a>
   <div class="post-card__body">
+    {/* The label on the photo, for screen readers (the photo's link is hidden from them: it repeats the title's). */}
+    <p class="sr-only">{categoryLabel(post.category)}</p>
     <Heading class="post-card__title"><a href={postUrl(post)}>{post.title}</a></Heading>
     <p class="post-card__summary">{post.summary}</p>
     <PostMeta post={post} noAuthor class="post-card__meta" />

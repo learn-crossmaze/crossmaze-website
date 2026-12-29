@@ -138,6 +138,15 @@ const used = Object.keys(categories).filter((c) => posts.some((p) => p.category 
     color: #fff;
   }
 
+  /* Windows high contrast drops the gradient, and with it the chosen button's look. */
+  @media (forced-colors: active) {
+    .blog-filter.is-on {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
   .blog-featured {
     margin-bottom: 24px;
   }

@@ -734,6 +734,7 @@ const careCols = daycareHighlights.length === 4 ? 2 : 3;
   /* A large, soft opening quote mark instead of an icon. */
   .testimonial::before {
     content: '\201C';
+    content: '\201C' / ''; /* not read out */
     display: block;
     height: 0.5em;
     margin-bottom: 10px;

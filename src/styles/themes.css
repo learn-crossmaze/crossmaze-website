@@ -463,7 +463,7 @@
 /* Sky Garden at night: a twilight garden of deep blue and emerald, with glows of jade and moonlight. */
 :root[data-theme='skygarden'][data-mode='dark'] {
   --ink: #eaf6fb;
-  --muted: #a9c4cd;
+  --muted: #b0cad5;
   --navy: #8cc8ff;
   --navy-700: #c0e2ff;
   --navy-50: #15385a;
@@ -506,7 +506,7 @@
   --glow-4: rgb(120 150 255 / 12%);
 
   /* The boxes are the blue of the night sky (grey-teal ones looked like Tinker Lab's night). */
-  --glass-rgb: 18 60 124;
+  --glass-rgb: 18 58 118;
   --g-heading: linear-gradient(100deg, #bfe3ff 0%, #a6d8f5 50%, #b4ecb0 100%);
   --g-highlight: linear-gradient(90deg, #ff8a66 0%, #ffbe3d 100%);
   --g-navy: linear-gradient(135deg, #1f74c4 0%, #1a68b6 55%, #145a9e 100%);
@@ -815,7 +815,7 @@
 /* Aurora at night: the northern lights over a deep indigo sky, glowing green-teal, violet and pink. */
 :root[data-theme='aurora'][data-mode='dark'] {
   --ink: #f0eeff;
-  --muted: #bdb8e2;
+  --muted: #c6c3ea;
   --navy: #bba6ff;
   --navy-700: #dacfff;
   --navy-50: #2e2468;
@@ -856,7 +856,8 @@
   --glow-4: rgb(70 200 235 / 13%);
 
   /* The boxes glow sea-green like the northern lights (indigo ones looked like Space Explorers' night). */
-  --glass-rgb: 8 76 80;
+  --glass-rgb: 8 68 76;
+  --glass-thick: rgb(var(--glass-rgb) / 88%); /* a little thicker than the others', for small words over bright photos */
   --g-heading: linear-gradient(100deg, #a8f0dc 0%, #cfc2ff 55%, #ffc0df 100%);
   --g-highlight: linear-gradient(90deg, #ff84c2 0%, #d78cff 50%, #9fa6ff 100%);
   --g-navy: linear-gradient(135deg, #7a4ae2 0%, #6639cd 55%, #552ab5 100%);
