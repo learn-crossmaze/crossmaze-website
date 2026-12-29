@@ -109,6 +109,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     },
     true,
   );
+  // A link to a place on this very page ("Book a visit" on the contact page) loads nothing: show that place.
+  header?.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest('a');
+    if (link?.hash && link.pathname === location.pathname) setOpen(false);
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || toggle?.getAttribute('aria-expanded') !== 'true') return;
     // Back to the menu button, so the keyboard doesn't start again from the top of the page.

@@ -19,6 +19,8 @@ const { post } = Astro.props;
 const photo = cover(post);
 const contents = post.sections.map((s, i) => ({ id: `part-${i + 1}`, heading: s.heading })).filter((c) => c.heading);
 const quoteAfter = Math.min(1, post.sections.length - 1);
+// The large first letter; not an "I", which is a plain bar in the themes' heading fonts.
+const introClass = /^\W*I/.test(post.intro) ? 'mag-intro' : 'mag-intro mag-intro--cap';
 ---
 
 <section class="page-hero mag-hero">
@@ -69,7 +71,7 @@ const quoteAfter = Math.min(1, post.sections.length - 1);
       </div>
     </aside>
     <div class="mag-article">
-      <RichText text={post.intro} class="mag-intro" />
+      <RichText text={post.intro} class={introClass} />
       {
         post.sections.map((s, i) => (
           <>
@@ -217,7 +219,7 @@ const quoteAfter = Math.min(1, post.sections.length - 1);
   }
 
   /* A large first letter, in the heading colours. */
-  .mag-article :global(.mag-intro > p:first-child::first-letter) {
+  .mag-article :global(.mag-intro--cap > p:first-child::first-letter) {
     float: left;
     margin: 0.06em 0.12em 0 0;
     font-family: var(--font-display);

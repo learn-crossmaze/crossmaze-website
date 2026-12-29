@@ -579,6 +579,42 @@ const { id, photos, title, alt, captions } = Astro.props;
     }
   }
 
+  /* A phone held sideways: the whole height for the photo. The close button and the count stand in the margin on its
+     right; the title is only read out and the small pictures leave (swipes and the arrows still move on). */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .album[open] {
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .album__bar {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 0;
+      flex-direction: column-reverse;
+      gap: 8px;
+      padding: 12px clamp(10px, 2.5vw, 32px) 0;
+    }
+    .album__title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+    .album__count {
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+    .album__slide {
+      padding: 8px clamp(76px, 11vw, 110px);
+    }
+    .album__figure {
+      gap: 8px;
+    }
+    .album__thumbs {
+      display: none;
+    }
+  }
+
   /* Dark mode: --ink and --navy-700 turn light at night, so the backdrop is drawn from the theme's
      night page colours instead (darker still, so the photos stand out), and the controls become the
      theme's smoky glass. */
