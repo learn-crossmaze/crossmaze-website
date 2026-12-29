@@ -149,7 +149,7 @@ const themeConfig = {
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#0b1d5e" />
+    <meta name="theme-color" content={themes[0].color} />
     <!-- Ownership checks carried over from the old Wix site, so Google Search Console, Bing Webmaster
          Tools and Facebook keep crossmaze.in verified after the move (README, "Point the domain"). -->
     <meta name="google-site-verification" content="shOo5K-NNlQUoMGB8ooNIUNwAGMrjaCVGU5fU5U4iRo" />
@@ -199,7 +199,7 @@ const themeConfig = {
         };
         var list = c.rotation;
 
-        // ?theme=meadow previews a theme for the rest of the visit; ?theme=auto returns to the setting.
+        // ?theme=aurora previews a theme for the rest of the visit; ?theme=auto returns to the setting.
         var asked = new URLSearchParams(location.search).get('theme');
         if (asked === 'auto') put(session, 'cm-theme-preview', '');
         else if (byId[asked]) put(session, 'cm-theme-preview', asked);
@@ -326,17 +326,19 @@ const themeConfig = {
     <CallPicker channel="whatsapp" />
 
     {/* On a branch page, a chat with that centre; elsewhere the list of centres (CallPicker.astro). */}
-    {
-      whatsappHref ? (
-        <a class="whatsapp-fab" href={whatsappHref} target="_blank" rel="noopener" data-branch={whatsappBranch} aria-label="Chat with this centre on WhatsApp">
-          <Icon name="MessageCircle" size={26} />
-        </a>
-      ) : (
-        <a class="whatsapp-fab" href="/branch" data-whatsapp-picker aria-label="Chat with your nearest centre on WhatsApp">
-          <Icon name="MessageCircle" size={26} />
-        </a>
-      )
-    }
+    <aside class="whatsapp-corner" aria-label="WhatsApp">
+      {
+        whatsappHref ? (
+          <a class="whatsapp-fab" href={whatsappHref} target="_blank" rel="noopener" data-branch={whatsappBranch} aria-label="Chat with this centre on WhatsApp">
+            <Icon name="MessageCircle" size={26} />
+          </a>
+        ) : (
+          <a class="whatsapp-fab" href="/branch" data-whatsapp-picker aria-label="Chat with your nearest centre on WhatsApp">
+            <Icon name="MessageCircle" size={26} />
+          </a>
+        )
+      }
+    </aside>
 
     {/* Phones: Call, WhatsApp and Book a visit always within reach at the bottom of the screen (it takes the
         WhatsApp button's place). On a branch page Call and WhatsApp reach that centre; elsewhere they open the
@@ -380,6 +382,7 @@ const themeConfig = {
       import '../scripts/motion';
       import '../scripts/call-log';
       import '../scripts/action-bar';
+      import '../scripts/scroll-bar';
       import '../scripts/admissions';
       import '../scripts/visit-source';
     </script>
@@ -405,13 +408,21 @@ const themeConfig = {
         transform: scale(1.06);
       }
 
-      /* ---------- Phones: the action bar at the bottom of the screen (floating glass, like the menu bar) */
+      /* ---------- Phones: the action bar at the bottom of the screen (floating glass, like the menu bar).
+         Not in low windows (a small phone held sideways), where it and the menu bar would cover half of the page:
+         the round button stays there instead, out of the way while typing. */
       .action-bar {
         display: none;
       }
 
       @media (max-width: 760px) {
-        .whatsapp-fab {
+        :global(body:has(:is(input, textarea, select):focus)) .whatsapp-corner {
+          visibility: hidden;
+        }
+      }
+
+      @media (max-width: 760px) and (min-height: 481px) {
+        .whatsapp-corner {
           display: none;
         }
 
@@ -430,6 +441,7 @@ const themeConfig = {
           grid-template-columns: 0.85fr 1.15fr 1.45fr;
           gap: 6px;
           padding: 6px;
+          container-type: inline-size;
           border: 1px solid var(--glass-edge);
           border-radius: 22px;
           background: var(--glass-thick);
@@ -491,8 +503,9 @@ const themeConfig = {
         }
       }
 
-      /* The narrowest phones: icons over the words, so all three still fit. */
-      @media (max-width: 359px) {
+      /* The narrowest phones, and larger letters (in rem, so it goes by the size of the text): icons over the words,
+         so all three still fit. */
+      @container (max-width: 20.3rem) {
         .action-bar__item {
           flex-direction: column;
           gap: 2px;

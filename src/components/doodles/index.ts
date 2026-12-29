@@ -6,24 +6,24 @@
 // --doodle-other-sections list the other mode's files, which the light/dark button fetches ahead of
 // time (Header.astro).
 import { createHash } from 'node:crypto';
-import { themes, type ThemeId } from '../../data/themes';
-import { calmDoodles } from './calm';
-import { candyDoodles } from './candy';
-import { crayonDoodles } from './crayon';
-import { meadowDoodles } from './meadow';
-import { oceanDoodles } from './ocean';
-import { pastelDoodles } from './pastel';
+import { defaultTheme, themes, type ThemeId } from '../../data/themes';
+import { auroraDoodles } from './aurora';
+import { forestDoodles } from './forest';
+import { musicDoodles } from './music';
 import { type Doodle, type ThemeDoodles } from './shared';
-import { tropicalDoodles } from './tropical';
+import { skygardenDoodles } from './skygarden';
+import { spaceDoodles } from './space';
+import { timeDoodles } from './time';
+import { tinkerDoodles } from './tinker';
 
 export const themeDoodles: Record<ThemeId, ThemeDoodles> = {
-  pastel: pastelDoodles,
-  meadow: meadowDoodles,
-  ocean: oceanDoodles,
-  crayon: crayonDoodles,
-  calm: calmDoodles,
-  candy: candyDoodles,
-  tropical: tropicalDoodles,
+  space: spaceDoodles,
+  tinker: tinkerDoodles,
+  music: musicDoodles,
+  skygarden: skygardenDoodles,
+  time: timeDoodles,
+  aurora: auroraDoodles,
+  forest: forestDoodles,
 };
 
 const slots = (set: ThemeDoodles): [string, Doodle][] => [
@@ -58,10 +58,10 @@ const underline = (path: string) =>
     `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'><path d='${path}' fill='none' stroke='#000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>`,
   )}")`;
 
-// Pastel Glass is the default, on :root; every other theme sets all of its doodles by day and at night.
+// The default theme's set is on :root; every other theme sets all of its doodles by day and at night.
 export const doodleCss = themes
   .map(({ id }) => {
-    const root = id === 'pastel' ? ':root' : `:root[data-theme='${id}']`;
+    const root = id === defaultTheme ? ':root' : `:root[data-theme='${id}']`;
     const of = (mode: 'day' | 'night') => placed.filter((p) => p.theme === id && p.mode === mode);
     const names = (list: typeof placed) => [...new Set(list.map((p) => p.name))].join(' ');
     const block = (mode: 'day' | 'night', other: 'day' | 'night') => [

@@ -11,40 +11,37 @@ const logo = image(site.logo);
 ---
 
 <span class:list={['logo', { 'logo--inverted': inverted }]}>
-  <Image src={logo} alt={site.name} width={300} densities={[1, 2, 3]} class="logo__img" loading="eager" />
+  <Image src={logo} alt={site.name} width={352} densities={[1, 2, 3]} class="logo__img" loading="eager" />
   <span class="logo__sub">Preschool &amp; Day Care</span>
 </span>
 
 <style>
   .logo {
     display: inline-grid;
-    gap: 3px;
+    gap: 4px;
     justify-items: start;
   }
-  /* Fixed height, natural width; if space runs short it shrinks as a whole (never squashed or cut). */
+  /* As tall as --logo-h (set by the header for each screen size), at its natural width. If space runs short it
+     shrinks as a whole (never squashed or cut), and the line below stays right under it. */
   .logo__img {
     display: block;
     width: auto;
-    height: 34px;
+    height: auto;
     max-width: 100%;
-    object-fit: contain;
-    object-position: left center;
+    max-height: var(--logo-h, 38px);
   }
+  /* The line under the name grows with it. (On one line, except where a visitor's larger letters leave no room.) */
   .logo__sub {
     padding-left: 6px;
-    font-size: 0.7rem;
+    font-size: max(0.7rem, calc(var(--logo-h, 38px) * 0.34));
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
+    text-wrap: balance;
     color: var(--muted);
-    line-height: 1;
+    line-height: 1.1;
   }
   .logo--inverted .logo__sub {
     color: rgb(255 255 255 / 70%);
-  }
-  @media (max-width: 480px) {
-    .logo__img {
-      height: 28px;
-    }
   }
 </style>

@@ -1,19 +1,23 @@
 // Colour themes and how the site rotates between them. The colours live in src/styles/global.css
-// (Pastel Glass, the default) and src/styles/themes.css; the choice of theme is made in the admin
-// panel (Site settings → Look and feel) and applied in the browser by layouts/BaseLayout.astro.
+// (the default theme, the first in this list) and src/styles/themes.css; the choice of theme is made in the
+// admin panel (Site settings → Look and feel) and applied in the browser by layouts/BaseLayout.astro.
 // Every theme has a light and a dark version: `color` and `dark` are the browser bar colours.
+// "A different theme each day" goes down this list, so neighbours are colours that look different.
 
 export const themes = [
-  { id: 'pastel', label: 'Pastel Glass', fonts: 'family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800', color: '#0b1d5e', dark: '#1b1430' },
-  { id: 'meadow', label: 'Sunny Meadow', fonts: 'family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800', color: '#1b5a2b', dark: '#132216' },
-  { id: 'ocean', label: 'Ocean Breeze', fonts: 'family=Quicksand:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#0a4f70', dark: '#0b2128' },
-  { id: 'crayon', label: 'Crayon Box', fonts: 'family=Grandstander:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#b8261a', dark: '#16152e' },
-  { id: 'calm', label: 'Montessori Calm', fonts: 'family=Lexend:wght@400;500;600;700', color: '#3b5537', dark: '#1b1d13' },
-  { id: 'candy', label: 'Candy Pop', fonts: 'family=Poppins:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#7a0d5c', dark: '#2a0f2c' },
-  { id: 'tropical', label: 'Tropical Splash', fonts: 'family=Lilita+One&family=Nunito:wght@400;600;700;800', color: '#004d44', dark: '#0c2427' },
+  { id: 'space', label: 'Space Explorers', fonts: 'family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#3a2494', dark: '#0f1030' },
+  { id: 'tinker', label: 'Tinker Lab', fonts: 'family=Exo+2:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#074e5b', dark: '#0c1d24' },
+  { id: 'music', label: 'Music Makers', fonts: 'family=Gabarito:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#7c0f46', dark: '#2b0a34' },
+  { id: 'skygarden', label: 'Sky Garden', fonts: 'family=Sora:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#0d4f94', dark: '#0a1c30' },
+  { id: 'time', label: 'Time Travellers', fonts: 'family=Rubik:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#7a2110', dark: '#450c28' },
+  { id: 'aurora', label: 'Aurora', fonts: 'family=Nunito:wght@400;600;700;800', color: '#46209f', dark: '#071b24' },
+  { id: 'forest', label: 'Glow Forest', fonts: 'family=Winky+Sans:wght@600;700&family=Nunito:wght@400;600;700;800', color: '#0d4c30', dark: '#0a2018' },
 ] as const;
 
 export type ThemeId = (typeof themes)[number]['id'];
+
+/** The theme whose colours, doodles and fonts are the site's own when nothing else is chosen. */
+export const defaultTheme: ThemeId = themes[0].id;
 
 export const themeModes = [
   { value: 'fixed', label: 'The same theme every day' },
@@ -69,8 +73,10 @@ const isTheme = (value: unknown): value is ThemeId => typeof value === 'string' 
 /** Cleans up the settings from the admin panel, so a half-filled form still gives a working site. */
 export function themeSettings(raw: Partial<Record<keyof ThemeSettings, unknown>> | undefined): ThemeSettings {
   const mode = themeModes.some((m) => m.value === raw?.mode) ? (raw!.mode as ThemeMode) : 'fixed';
-  const fixed = isTheme(raw?.fixed) ? raw.fixed : 'pastel';
-  const picked = Array.isArray(raw?.rotation) ? ids.filter((id) => (raw.rotation as unknown[]).includes(id)) : [];
+  const fixed = isTheme(raw?.fixed) ? raw.fixed : defaultTheme;
+  // Settings saved before the themes were replaced name only themes that are gone: then all the new ones take turns.
+  const saved = Array.isArray(raw?.rotation) ? (raw.rotation as unknown[]) : [];
+  const picked = saved.length ? ids.filter((id) => saved.includes(id)) : [fixed];
   const days = (raw?.weekdays ?? {}) as Record<string, unknown>;
   const dark = darkModes.some((m) => m.value === raw?.dark) ? (raw!.dark as DarkMode) : 'device';
   return {
@@ -79,7 +85,9 @@ export function themeSettings(raw: Partial<Record<keyof ThemeSettings, unknown>>
     dark,
     seasons: raw?.seasons !== false,
     daylight: raw?.daylight !== false,
-    rotation: (picked.length ? picked : [fixed]) as ThemeId[],
-    weekdays: Object.fromEntries(weekdays.map(([day]) => [day, isTheme(days[day]) ? days[day] : fixed])) as ThemeSettings['weekdays'],
+    rotation: (picked.length ? picked : ids) as ThemeId[],
+    weekdays: Object.fromEntries(
+      weekdays.map(([day], i) => [day, isTheme(days[day]) ? days[day] : days[day] ? ids[i % ids.length] : fixed]),
+    ) as ThemeSettings['weekdays'],
   };
 }

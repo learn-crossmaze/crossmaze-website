@@ -104,7 +104,7 @@ const careCols = daycareHighlights.length === 4 ? 2 : 3;
               src={image(p.image)}
               alt={p.alt}
               widths={[280, 480, 640]}
-              sizes="(max-width: 560px) calc(50vw - 23px), (max-width: 900px) calc(35vw - 19px), (max-width: 1219px) calc(24vw - 17px), 280px"
+              sizes="(max-width: 560px) calc(67vw - 31px), (max-width: 900px) calc(47vw - 25px), (max-width: 1219px) calc(32vw - 23px), 375px"
               loading="eager"
             />
           ))
@@ -336,7 +336,6 @@ const careCols = daycareHighlights.length === 4 ? 2 : 3;
   .hero {
     --banner-pad-top: clamp(40px, 6vw, 80px);
     position: relative;
-    overflow: hidden;
     padding-block: var(--banner-pad-top) clamp(48px, 7vw, 96px);
   }
 
@@ -463,6 +462,22 @@ const careCols = daycareHighlights.length === 4 ? 2 : 3;
       left: auto;
       right: 10px;
       top: 10px;
+    }
+  }
+
+  /* Phones: the photo is small, so its label is too. */
+  @media (max-width: 560px) {
+    .hero__badge {
+      padding: 7px 13px 8px;
+      border-radius: 18px;
+    }
+
+    .hero__badge strong {
+      font-size: 1.25rem;
+    }
+
+    .hero__badge span {
+      font-size: 0.78rem;
     }
   }
 
@@ -719,6 +734,7 @@ const careCols = daycareHighlights.length === 4 ? 2 : 3;
   /* A large, soft opening quote mark instead of an icon. */
   .testimonial::before {
     content: '\201C';
+    content: '\201C' / ''; /* not read out */
     display: block;
     height: 0.5em;
     margin-bottom: 10px;

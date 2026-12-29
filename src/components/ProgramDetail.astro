@@ -359,11 +359,22 @@ const sizes =
     }
   }
 
+  /* Fingers need room between the lines of centres (a link's own padding takes no room). */
+  @media (pointer: coarse) {
+    .program__facts div:has(a) {
+      line-height: 1.95;
+    }
+
+    .program__facts dd a {
+      padding-block: 5px;
+    }
+  }
+
   .program__foot .btn {
     flex: none;
   }
 
-  /* A small photo (phones) takes the theme's smaller corners, so a big rounded corner (Calm's arch)
+  /* A small photo (phones) takes the theme's smaller corners, so a theme's big rounded corner
      never takes most of the photo's height. */
   @container program-photo (max-width: 380px) {
     .photo-frame {

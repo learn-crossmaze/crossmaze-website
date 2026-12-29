@@ -64,12 +64,6 @@ const hasAside = Astro.slots.has('aside');
 </section>
 
 <style>
-  /* Sections clip their drifting doodle with overflow: hidden (global.css), which would also stop the
-     intro from sticking; clip does the same clipping without that side effect. */
-  .form-section {
-    overflow: clip;
-  }
-
   .form-section__inner {
     display: grid;
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);

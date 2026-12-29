@@ -26,7 +26,7 @@ const { id, photos, title, alt, captions } = Astro.props;
 <dialog class="album" aria-label={`Photos: ${title}`} data-album={id}>
   <div class="album__bar">
     <p class="album__title">{title}</p>
-    <p class="album__count"><span data-album-count>1</span> / {photos.length}</p>
+    <p class="album__count" aria-live="polite" aria-atomic="true"><span class="sr-only">Photo </span><span data-album-count>1</span> / {photos.length}</p>
     <button type="button" class="album__btn" data-album-close aria-label="Close photos">
       <Icon name="X" size={22} />
     </button>
@@ -111,8 +111,12 @@ const { id, photos, title, alt, captions } = Astro.props;
       count.textContent = String(i + 1);
       slides.forEach((slide, j) => slide.classList.toggle('is-active', j === i));
       thumbs.forEach((thumb, j) => (j === i ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
+      // An arrow that is pressed until the photos run out hands the keyboard focus to the other one.
+      const focused = document.activeElement;
       prev.disabled = i === 0;
       next.disabled = i === slides.length - 1;
+      if (focused === prev && prev.disabled && !next.disabled) next.focus({ preventScroll: true });
+      if (focused === next && next.disabled && !prev.disabled) prev.focus({ preventScroll: true });
       const thumb = thumbs[i];
       if (thumb) {
         const left = thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2;
@@ -280,6 +284,18 @@ const { id, photos, title, alt, captions } = Astro.props;
       radial-gradient(55% 45% at 12% 8%, color-mix(in srgb, var(--tint-1, #ffd6e6) 24%, transparent), transparent 70%),
       radial-gradient(55% 45% at 88% 92%, color-mix(in srgb, var(--tint-5, #cfe2ff) 24%, transparent), transparent 70%),
       linear-gradient(160deg, color-mix(in srgb, var(--ink, #131a3a) 92%, #000) 0%, color-mix(in srgb, var(--navy-700, #0b1d5e) 88%, #000) 100%);
+  }
+
+  /* Windows high contrast drops gradients: a plain background, or the page would show through. */
+  @media (forced-colors: active) {
+    .album {
+      background-color: Canvas;
+    }
+  }
+
+  /* The keyboard's ring in the letters' colour: the site's own (global.css) is too dark to see on this backdrop. */
+  .album :focus-visible {
+    outline-color: currentColor;
   }
 
   .album[open] {
@@ -535,6 +551,7 @@ const { id, photos, title, alt, captions } = Astro.props;
     border: 0;
     border-radius: 14px;
     background: linear-gradient(135deg, rgb(255 255 255 / 14%) 0%, rgb(255 255 255 / 6%) 100%);
+    color: inherit;
     cursor: pointer;
     opacity: 0.55;
     transition:
@@ -570,6 +587,42 @@ const { id, photos, title, alt, captions } = Astro.props;
     .album__thumb {
       width: 62px;
       height: 46px;
+    }
+  }
+
+  /* A phone held sideways: the whole height for the photo. The close button and the count stand in the margin on its
+     right; the title is only read out and the small pictures leave (swipes and the arrows still move on). */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .album[open] {
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .album__bar {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 0;
+      flex-direction: column-reverse;
+      gap: 8px;
+      padding: 12px clamp(10px, 2.5vw, 32px) 0;
+    }
+    .album__title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+    .album__count {
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+    .album__slide {
+      padding: 8px clamp(76px, 11vw, 110px);
+    }
+    .album__figure {
+      gap: 8px;
+    }
+    .album__thumbs {
+      display: none;
     }
   }
 

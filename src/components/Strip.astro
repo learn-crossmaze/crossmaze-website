@@ -71,7 +71,7 @@ const css = upTo ? `@media (max-width: ${upTo}){${rules}${phoneRules}}` : rules;
 <div class:list={['strip', className]} style={style} data-strip data-below={below} data-strip-label={label}>
   <style is:inline set:html={css}></style>
   <div class="strip__view">
-    <List class:list={['strip__track', listClass]} role={List === 'div' ? undefined : 'list'} data-strip-track>
+    <List class:list={['strip__track', listClass]} role={List === 'div' ? 'group' : 'list'} aria-label={label} data-strip-track>
       <slot />
     </List>
     <button type="button" class="strip__nav strip__nav--prev" data-strip-prev aria-label={`Previous ${label}`}>
@@ -102,6 +102,9 @@ const css = upTo ? `@media (max-width: ${upTo}){${rules}${phoneRules}}` : rules;
     const said = strip.querySelector<HTMLElement>('[data-strip-count-said]');
     const label = strip.dataset.stripLabel ?? '';
 
+    /** Cards with nothing to tab to (the parents' words): the row itself takes the keyboard, whose arrow keys scroll it. */
+    const wordsOnly = !track.querySelector('a, button');
+
     /** The cards on show (a card can be hidden, as by a filter). */
     const cards = () => [...track.children].filter((card): card is HTMLElement => card instanceof HTMLElement && card.getClientRects().length > 0);
 
@@ -112,6 +115,8 @@ const css = upTo ? `@media (max-width: ${upTo}){${rules}${phoneRules}}` : rules;
       const atStart = track.scrollLeft <= 4;
       const atEnd = track.scrollLeft >= max - 4;
       strip.classList.toggle('is-scrollable', scrolls && max > 4);
+      if (wordsOnly && scrolls && max > 4) track.tabIndex = 0;
+      else track.removeAttribute('tabindex');
       strip.classList.toggle('at-start', atStart);
       strip.classList.toggle('at-end', atEnd);
       // An arrow that is pressed until it runs out hands the keyboard focus to the other one.
@@ -237,6 +242,11 @@ const css = upTo ? `@media (max-width: ${upTo}){${rules}${phoneRules}}` : rules;
   }
 
   /* Soft fades at the edges hint that there is more to scroll to. */
+  /* Inside the row: the fade at its ends would hide a ring drawn round it. */
+  .strip__track:focus-visible {
+    outline-offset: -3px;
+  }
+
   .strip.is-scrollable .strip__track {
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--strip-inset), #000 calc(100% - var(--strip-inset)), transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0, #000 var(--strip-inset), #000 calc(100% - var(--strip-inset)), transparent 100%);
@@ -277,6 +287,15 @@ const css = upTo ? `@media (max-width: ${upTo}){${rules}${phoneRules}}` : rules;
 
   .strip__nav:hover {
     transform: scale(1.06);
+  }
+
+  /* The arrows lie half over a photo: a second ring in the glass's own colour sets the first one off from it. */
+  .strip__nav:focus-visible {
+    border-radius: 50%;
+    outline-offset: 0;
+    box-shadow:
+      0 0 0 7px rgb(var(--glass-rgb, 255 255 255)),
+      var(--shadow);
   }
 
   .strip__nav:disabled {

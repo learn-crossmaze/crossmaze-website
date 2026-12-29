@@ -13,7 +13,7 @@ export interface GreetingData {
   /** The admin's choices for cards ("diwali-2026"), with pictures as page addresses. */
   picks: Record<string, CardPick>;
   /** The school's blog posts about each occasion, newest first. */
-  stories: Record<string, { url: string; title: string; date: string }[]>;
+  stories: Record<string, { url: string; title: string; date: string; event: boolean }[]>;
 }
 
 const LOGO = '/logo.png';
@@ -136,7 +136,7 @@ function textHtml(o: Occasion, year: number, today: string, data: GreetingData) 
 <p>${t.little}</p>
 <h3>Try this at home</h3>
 <div class="greet-dialog__try"><p>${esc(turn(t.activities, year))}</p></div>
-${story ? `<a class="greet-dialog__story" href="${esc(story.url)}">See how our little ones celebrated last year →</a>` : ''}
+${story ? `<a class="greet-dialog__story" href="${esc(story.url)}">${story.event ? 'See how our little ones celebrated last year' : `From our blog: ${esc(story.title)}`} →</a>` : ''}
 ${admissions ? `<div class="greet-dialog__admissions tone-sun"><b>Admissions are open for <span style="white-space:nowrap">${admissionsYear(today)} 🎉</span></b><a class="btn btn--sun" href="/contact#enquire">Book a school visit</a></div>` : ''}`;
 }
 
@@ -159,8 +159,9 @@ export async function openGreeting(ids: string[], year: number, today: string, d
   }
   const d = dialog;
   const show = async (o: Occasion) => {
-    d.innerHTML = `<div class="greet-dialog__body">
-<button type="button" class="greet-dialog__close" aria-label="Close">×</button>
+    // The close button is beside the part that scrolls, so it stays in the corner.
+    d.innerHTML = `<button type="button" class="greet-dialog__close" aria-label="Close">×</button>
+<div class="greet-dialog__body">
 <div class="greet-dialog__card">${await cardSvg(o, year)}
 <div class="greet-dialog__share"><button type="button" class="btn btn--sm greet-wa">${innerWidth < 640 ? 'WhatsApp' : 'Share on WhatsApp'}</button><button type="button" class="btn btn--sm btn--ghost greet-dl">Download</button></div></div>
 <div class="greet-dialog__text">
@@ -216,7 +217,7 @@ export async function setUpBar(bar: HTMLElement, data: GreetingData) {
   if (data.settings.popupAfter != null) openLater(ids, year, today, data, bar, data.settings.popupAfter);
 }
 
-/** Opens the pop-up by itself after a wait, once a day, unless the visitor is busy or closed the bar. */
+/** Opens the pop-up by itself after a wait, once a day, unless the visitor is busy (typing, in a pop-up or in the menu) or closed the bar. */
 function openLater(ids: string[], year: number, today: string, data: GreetingData, bar: HTMLElement, seconds: number) {
   const KEY = 'cm-greet-shown';
   try {
@@ -225,7 +226,10 @@ function openLater(ids: string[], year: number, today: string, data: GreetingDat
     return; // No memory of the day (private browsing): leave it to the bar rather than open on every visit.
   }
   setTimeout(() => {
-    const busy = document.activeElement?.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]');
+    const busy =
+      document.activeElement?.closest('input, textarea, select, [contenteditable]') ||
+      document.querySelector('dialog[open]') ||
+      document.body.classList.contains('no-scroll');
     if (bar.hidden || busy || document.hidden) return;
     try {
       localStorage.setItem(KEY, today);

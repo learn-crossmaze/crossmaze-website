@@ -128,7 +128,7 @@ export const siteSchema: Field[] = [
     key: 'parents',
     label: 'For parents at Crossmaze',
     type: 'group',
-    help: 'A “Parents” link in the menu and the footer, for families already at Crossmaze. Leave an app link empty to leave that app out. Changes show after you publish.',
+    help: 'A “Parent login” button at the bottom of every page, for families already at Crossmaze, with the app’s links beside it. Leave an app link empty to leave that app out. Changes show after you publish.',
     fields: [
       { key: 'portal', label: 'Parents’ page in LITMUS', type: 'url', placeholder: 'https://litmus.crossmaze.in/parents' },
       { key: 'appAndroid', label: 'Crossmaze Care app on Google Play', type: 'url', placeholder: 'https://play.google.com/store/apps/details?id=…' },
@@ -153,8 +153,8 @@ export const siteSchema: Field[] = [
       return undefined;
     },
     fields: [
-      { key: 'title', label: 'What', type: 'text', required: true, placeholder: 'Open house at Neotown', help: 'A few words, in bold. Keep it short: phones show about 30 letters.' },
-      { key: 'text', label: 'More', type: 'text', placeholder: 'Saturday 10 January, 10 am to 1 pm', help: 'Optional: when and where, shown after it on wider screens.' },
+      { key: 'title', label: 'What', type: 'text', required: true, placeholder: 'Open house at Neotown', help: 'A few words, in bold. Keep it short.' },
+      { key: 'text', label: 'More', type: 'text', placeholder: 'Saturday 10 January, 10 am to 1 pm', help: 'Optional: when and where, shown after it.' },
       { key: 'from', label: 'First day', type: 'date', required: true },
       { key: 'to', label: 'Last day', type: 'date', required: true },
       { key: 'link', label: 'Button link', type: 'text', placeholder: '/branch/crossmaze-neotown#enquire', help: 'Optional: a page of the website (like /contact#enquire) or a web address.' },
@@ -167,7 +167,7 @@ export const siteSchema: Field[] = [
     key: 'theme',
     label: 'Colour theme',
     type: 'group',
-    help: 'Preview any theme on the website by adding ?theme=meadow (or pastel, ocean, crayon, calm, candy, tropical) to the address; ?theme=auto goes back to this setting. Changes show after you publish.',
+    help: `Preview any theme on the website by adding ?theme=${themes[0].id} (or ${themes.slice(1).map((t) => t.id).join(', ')}) to the address; ?theme=auto goes back to this setting. Changes show after you publish.`,
     fields: [
       {
         type: 'heading',

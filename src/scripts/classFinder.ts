@@ -60,6 +60,9 @@ const yearLabel = (start: number) => `${start}–${String((start + 1) % 100).pad
 /** Today in India, YYYY-MM-DD. */
 export const todayInIndia = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
+/** Whether a date is still being typed: a keyboard fills in the year digit by digit ("0002", "0020", "0202"). */
+export const unfinished = (dob: string) => Number(dob.slice(0, 4)) < 1000;
+
 /** Whether a typed date of birth can be used: a real date, not in the future, at most 12 years ago. */
 export function validBirthDate(dob: string, today: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return false;

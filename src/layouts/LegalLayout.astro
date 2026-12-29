@@ -122,12 +122,9 @@ const hasContents = contents.length >= 3;
 </script>
 
 <style>
-  /* The banner above has its own bottom padding, so the text starts right under it. Sections clip
-     their doodle with overflow: hidden (global.css), which would stop the side list from staying
-     in view; clip does the same clipping without that side effect. */
+  /* The banner above has its own bottom padding, so the text starts right under it. */
   .legal {
     padding-top: 0;
-    overflow: clip;
   }
 
   .prose {
@@ -292,11 +289,16 @@ const hasContents = contents.length >= 3;
       position: sticky;
       top: var(--toc-top);
       display: grid;
-      gap: 10px;
+      gap: 6px;
       max-height: calc(100vh - var(--toc-top) - 96px);
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: 20px 12px 14px;
+      scrollbar-width: thin;
+      padding: 16px 12px 14px;
+    }
+
+    .legal-toc--side ul {
+      gap: 0;
     }
 
     .legal-toc--side .legal-toc__title {

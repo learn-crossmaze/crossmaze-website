@@ -1,4 +1,4 @@
-// What a theme's set of doodles looks like. Each theme draws its own (pastel.ts, meadow.ts, …), and
+// What a theme's set of doodles looks like. Each theme draws its own (space.ts, aurora.ts, …), and
 // index.ts turns them into small SVG files and the CSS that puts the right set on the page.
 
 /** Main colour, then a shade for details. */

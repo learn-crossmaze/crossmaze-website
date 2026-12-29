@@ -89,7 +89,8 @@ const batchChoices = askBatch
   <div class="form-row">
     <div class="field">
       <label for={`${id}-program`}>Program</label>
-      <select id={`${id}-program`} name="program" required>
+      {/* aria-invalid: screen readers would call an untouched required list wrong (forms.ts marks real mistakes). */}
+      <select id={`${id}-program`} name="program" required aria-invalid="false">
         <option value="">Choose a program</option>
         {programs.map((p) => <option value={p.name}>{`${p.name} (${p.ages})`}</option>)}
         <option value="Not sure yet">Not sure yet</option>
@@ -97,7 +98,7 @@ const batchChoices = askBatch
     </div>
     <div class="field">
       <label for={`${id}-branch`}>Preferred branch</label>
-      <select id={`${id}-branch`} name="branch" required>
+      <select id={`${id}-branch`} name="branch" required aria-invalid="false">
         <option value="">Choose a branch</option>
         {
           branches.map((b) => (
@@ -126,7 +127,7 @@ const batchChoices = askBatch
       When would you like to visit? <span class="hint">(optional)</span>
     </label>
     <select id={`${id}-visit`} name="visit_time">
-      <option value="">We’ll agree a time when we call</option>
+      <option value="">We’ll agree by phone</option>
       <option value="A weekday morning">A weekday morning</option>
       <option value="A weekday afternoon">A weekday afternoon</option>
       <option value="Any time">Any time</option>
@@ -150,9 +151,9 @@ const batchChoices = askBatch
 
 <script>
   import '../scripts/forms';
-  import { ageOn, ageText, findClass, shortDate, todayInIndia, validBirthDate, type FinderProgram } from '../scripts/classFinder';
+  import { ageOn, ageText, findClass, shortDate, todayInIndia, unfinished, validBirthDate, type FinderProgram } from '../scripts/classFinder';
 
-  // "Work it out from the date of birth": fills in the child's age, and the program when none is chosen yet,
+  // "Work it out from the date of birth": fills in the child's age, and the program unless the parent has chosen one,
   // and says which class fits (classes go by the age on 1 June). The date itself has no name, so it isn't sent.
   for (const box of document.querySelectorAll<HTMLElement>('[data-dob-box]')) {
     const form = box.closest('form');
@@ -171,13 +172,18 @@ const batchChoices = askBatch
       toggle.setAttribute('aria-expanded', String(!box.hidden));
       if (!box.hidden) dob.focus();
     });
+    /** The program filled in here, which a corrected date may change again. */
+    let filled = '';
     dob.addEventListener('change', () => {
-      if (!dob.value) return;
+      if (!dob.value || unfinished(dob.value)) return;
       if (!validBirthDate(dob.value, today)) {
         note.textContent = 'Please check the date of birth.';
         return;
       }
-      age.value = `${ageText(ageOn(dob.value, today))} (born ${shortDate(dob.value)})`;
+      // Short, so the whole answer shows in the field on a phone (LITMUS keeps 40 letters of it).
+      const { years, months } = ageOn(dob.value, today);
+      const born = shortDate(dob.value).replace(/ (\S{3})\S* /, ' $1 ');
+      age.value = `${years && months ? `${years}y ${months}m` : ageText({ years, months })} (born ${born})`;
       age.dispatchEvent(new Event('input', { bubbles: true }));
       const answer = findClass(dob.value, programs, today);
       const fit = answer.fit ?? answer.later?.fit ?? (answer.tooOld ? answer.care : undefined);
@@ -185,8 +191,10 @@ const batchChoices = askBatch
       note.textContent = fit
         ? `${fit.name}${year ? ` in ${year}` : ''}: your child will be ${ageText(answer.age)} on ${shortDate(answer.on)}.`
         : `Your child will be ${ageText(answer.age)} on ${shortDate(answer.on)}.`;
-      if (fit && (!program.value || program.value === 'Not sure yet') && [...program.options].some((o) => o.value === fit.name)) {
-        program.value = fit.name;
+      const name = fit && [...program.options].some((o) => o.value === fit.name) ? fit.name : '';
+      const mine = program.value !== '' && program.value === filled;
+      if (name !== program.value && (mine || (name && ['', 'Not sure yet'].includes(program.value)))) {
+        program.value = filled = name;
         program.dispatchEvent(new Event('change', { bubbles: true }));
       }
     });

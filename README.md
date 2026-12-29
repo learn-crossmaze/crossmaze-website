@@ -144,7 +144,7 @@ To see which posts and ads bring enquiries, add tags to the links you share, e.g
 
 ### For parents
 
-**Site settings → For parents at Crossmaze**: a **Parents** link in the menu and the footer opens LITMUS's parents' page (`https://litmus.crossmaze.in/parents`). Add the Crossmaze Care app's Google Play and App Store links there and the footer shows them too; empty links are left out.
+**Site settings → For parents at Crossmaze**: a **Parent login** button at the bottom of every page opens LITMUS's parents' page (`https://litmus.crossmaze.in/parents`). It isn't in the menu, which is for new families and leaves its room to the logo. Add the Crossmaze Care app's Google Play and App Store links there and they show beside the button; empty links are left out.
 
 ### Calls
 
@@ -179,7 +179,19 @@ The QR code opens the centre's “Book a visit” form (`/branch/<slug>#enquire`
 
 ### Colour themes
 
-The site has seven colour themes: **Pastel Glass**, **Sunny Meadow**, **Ocean Breeze**, **Crayon Box**, **Montessori Calm**, and two bright ones, **Candy Pop** and **Tropical Splash**. Each theme changes the page background, colours, fonts and the little doodles in the banners and page margins (clouds and kites in Pastel Glass, butterflies and bees in Sunny Meadow, whales and starfish in Ocean Breeze, paints and crayons in Crayon Box, wooden toys and leaves in Montessori Calm, sweets in Candy Pop, and fruit, palms, flamingos and toucans in Tropical Splash); the boxes on top (cards, the floating header, the footer, forms and pop-ups) are white frosted glass in every theme, or smoky dark glass in dark mode (below). In **Site settings → Look and feel**, choose which one visitors see:
+The site has seven colour themes, one for each day of the week. Each one changes the page background, colours, heading font and the little doodles in the banners and page margins:
+
+| Theme | `?theme=` | Colours and doodles |
+| --- | --- | --- |
+| **Space Explorers** | `space` | A dawn sky in lavender and peach; a rocket, planets, a waving alien and a helmet. Stars at night |
+| **Tinker Lab** | `tinker` | Teal and tangerine; a robot, gears, magnets, building blocks and a bubbling flask |
+| **Music Makers** | `music` | Raspberry and tangerine; a singing radio-robot, a drum, maracas and a trumpet |
+| **Sky Garden** | `skygarden` | Sky blue and leaf green; a garden airship, a hot-air balloon, wind turbines and a sunflower |
+| **Time Travellers** | `time` | Sunrise coral and turquoise; a baby dinosaur in goggles, a time machine, a castle and clocks |
+| **Aurora** | `aurora` | Mint, lilac and pink northern lights; crystals, bubbles, fireflies and a shooting star |
+| **Glow Forest** | `forest` | Mossy green and orchid; an owl with a lantern, a jar of fireflies, mushrooms and a snail |
+
+The boxes on top (cards, the floating header, the footer, forms and pop-ups) are white frosted glass in every theme, or smoky dark glass in dark mode (below). In **Site settings → Look and feel**, choose which one visitors see:
 
 | Setting | What visitors see |
 | --- | --- |
@@ -189,7 +201,7 @@ The site has seven colour themes: **Pastel Glass**, **Sunny Meadow**, **Ocean Br
 | A random theme on every visit | A random ticked theme each visit, never the same as that visitor's last one |
 | A random theme for each new visitor, kept on their repeat visits | A random ticked theme on someone's first visit, then the same one whenever they come back |
 
-A visit keeps one theme from page to page. To look at a theme yourself, add `?theme=meadow` (or `pastel`, `ocean`, `crayon`, `calm`, `candy`, `tropical`) to any page address; `?theme=auto` goes back to the setting. Like other changes, a new setting goes live when you press **Publish**.
+A visit keeps one theme from page to page. To look at a theme yourself, add its `?theme=` name from the table above to any page address, like `?theme=space`; `?theme=auto` goes back to the setting. Like other changes, a new setting goes live when you press **Publish**.
 
 **Dark mode.** Every theme also has a dark version: a deep night-time gradient in the theme's own colours, with smoky glass boxes and light text; buttons, badges and headings keep their bright gradients. **Site settings → Look and feel → Dark mode** chooses who sees it:
 
@@ -200,7 +212,7 @@ A visit keeps one theme from page to page. To look at a theme yourself, add `?th
 | Light, with a button to switch to dark | Light, until they press the sun/moon button (remembered) |
 | Light only | Light; no button |
 
-To look at dark mode yourself, add `?mode=dark` to any page address (it works even when dark mode is off, so you can check it first); `?mode=light` shows light and `?mode=auto` goes back to the setting. Combine them: `?theme=ocean&mode=dark`. The admin panel itself stays light.
+To look at dark mode yourself, add `?mode=dark` to any page address (it works even when dark mode is off, so you can check it first); `?mode=light` shows light and `?mode=auto` goes back to the setting. Combine them: `?theme=aurora&mode=dark`. The admin panel itself stays light.
 
 **Time of day and festival seasons** (both on unless switched off in **Look and feel**; `src/styles/seasons.css`):
 - **Light that follows the time of day**: by each visitor's clock, a soft cool light in the morning (5–11), a warm golden glow in the afternoon (11–4) and a rosy one at dusk (4–7), over the theme's page background, in light mode. Preview with `?daypart=morning`, `afternoon` or `evening`.
@@ -439,7 +451,8 @@ FIREBASE_STORAGE_BUCKET=demo-crossmaze.appspot.com ADMIN_EMAILS=you@example.com 
 - **Changing existing copy from the repository** (reworded text, a corrected phone number) needs a content update, because the live text is in Firestore and each deploy overwrites `content/*.json` with it. Edit the JSON, then run `node scripts/content-update.mjs <id> "<what changed>"` before committing (it compares with the last commit; pass another git ref as a third argument, e.g. `origin/main`). It writes `content/updates/<id>.json`, one entry per changed field. Pull-request previews show the change without saving it. The next deploy from `main` saves it to Firestore once, and only where Firestore still has the old text, so anything edited in the admin panel is kept. The deploy log lists what was updated and what was kept. Photos inside a list that changes as a whole (such as each facility's photo) are included and copied to Cloud Storage when the update is saved; other photo fields and new items, such as a branch or a job, are added in the admin panel.
 - **A blog post written in the repository** goes in `content/posts.json` with `"hidden": true` and its photos in `src/assets/blog/<slug>/`; the same `content-update.mjs` run turns each new post into an `add` entry. The next deploy from `main` adds it to the admin panel's Blog as a draft with its preview link (once: only while no post has that address, so deleting it in the admin panel is final), and copies its photos to Cloud Storage. Pull-request previews build it without saving it.
 - `scripts/report-publish.mjs` tells the admin panel whether a deploy succeeded.
-- Colour themes: the tokens in `src/styles/global.css` are Pastel Glass; `src/styles/themes.css` overrides them for the other themes, and `src/data/themes.ts` lists each theme's fonts and browser-bar colours. A script at the top of `layouts/BaseLayout.astro` picks the theme and light or dark (`<html data-theme="…" data-mode="light|dark">`) in the browser before the page is drawn. Dark colours: `:root[data-mode='dark']` in global.css (Pastel Glass at night, plus the smoky glass and shadows every theme shares) and `:root[data-theme='…'][data-mode='dark']` in themes.css, which must re-set every colour token the theme's light block sets.
+- Colour themes: the tokens in `src/styles/global.css` are Space Explorers, the default theme (the first in `src/data/themes.ts`); `src/styles/themes.css` overrides them for the other themes, and `src/data/themes.ts` lists each theme's fonts (from Google Fonts; Aurora's heading font is in `src/assets/fonts/`) and browser-bar colours. “A different theme each day” goes down that list, whose neighbours look clearly different. A script at the top of `layouts/BaseLayout.astro` picks the theme and light or dark (`<html data-theme="…" data-mode="light|dark">`) in the browser before the page is drawn. Dark colours: `:root[data-mode='dark']` in global.css (Space Explorers at night, plus the smoky glass and shadows every theme shares) and `:root[data-theme='…'][data-mode='dark']` in themes.css, which must re-set every colour token the theme's light block sets. The heading fonts run from narrow to very wide: `font-size-adjust` on `:root` draws them all with letters as tall as Nunito's, so titles and buttons take about the same room in every theme.
+- A new colour theme needs: an entry in `src/data/themes.ts`, its light and dark blocks in `src/styles/themes.css`, its doodles, and its greeting-card colours in `src/greetings/palettes.ts`. The admin panel lists it by itself.
 - Doodles: each theme draws its own set in `src/components/doodles/<theme>.ts` (the slots are described in `shared.ts`: 4 for the home banner, 3 for other banners, 6 for the sections, and the home title's underline), listed in `themeDoodles` in `src/components/doodles/index.ts`. The build turns every drawing into a small file, `/doodles/<hash>.svg` (named after its content, so it can be cached for good), and the CSS that picks the current theme's set by day or at night. Check a set with `npm run dev` and `?theme=<id>&mode=light|dark`.
 - The admin panel lives in `src/admin/`. Its forms are generated from `src/admin/schemas.ts`, so adding a field there and in `src/data/content.ts` is all it takes.
 - Who can do what is decided by `firestore.rules` and `storage.rules`: full admins are listed in `admins/{email}`, branch admins in `branchAdmins/{email}` (`branches`: the branch slugs whose `centerHead` they may change). Blog posts record their writer in `createdBy`. The panel's menu (`NAV` in `src/admin/AdminApp.tsx`) only hides pages; the rules are what stop a branch admin, so test them with `npm run test:rules`.
@@ -523,5 +536,6 @@ On 27 October 2026 the school asked for:
 ## Credits
 
 - **Fonts in the job share pictures** (`src/careers/fonts/`): Fredoka Bold and Nunito Bold and ExtraBold, from Google Fonts, under the SIL Open Font License 1.1 (https://openfontlicense.org). Cut down to the Latin letters the pictures use.
+- **Aurora's heading font** (`src/assets/fonts/`): M PLUS Rounded 1c Bold and ExtraBold, from Google Fonts, under the same licence. Only the Latin letters: it is a Japanese font, and Google's list of all its character sets alone (90 KB) would double what that theme downloads.
 
 - **Owl illustration** on the “page not found” page (`src/assets/brand/owl.svg`): “Owl” by anarres, from Openclipart (https://openclipart.org/detail/328460/owl), dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), so no credit is needed on the site. Only editor metadata was removed and a viewBox added.

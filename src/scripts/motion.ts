@@ -94,6 +94,14 @@ function setupReveal() {
     { rootMargin: '0px 0px -8% 0px' },
   );
   for (const el of targets) observer.observe(el);
+
+  // What the keyboard moves to shows at once, also at the lower edge of the window.
+  document.addEventListener('focusin', (e) => {
+    const el = (e.target as Element).closest<HTMLElement>('[data-reveal="pending"]');
+    if (!el) return;
+    observer.unobserve(el);
+    reveal(el, false);
+  });
 }
 
 function setupCountUp() {

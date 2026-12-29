@@ -84,6 +84,10 @@ const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}
     transition: transform 0.2s ease;
   }
 
+  .post-share__btn[hidden] {
+    display: none;
+  }
+
   .post-share__btn:hover {
     color: var(--navy);
     transform: translateY(-2px);
