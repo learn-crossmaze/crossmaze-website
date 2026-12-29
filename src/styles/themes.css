@@ -580,17 +580,23 @@
 }
 
 /* Its gaps between words are narrow: titles read as one long word ("A nurturing"), and a phone number on a button
-   ("+91 73380") ran together. The small line over a page title keeps its own. */
-:where(:root[data-theme='time']) :is(h1, h2, h3) {
+   ("+91 73380") ran together. Big titles close up their letters a little more, to fit the wider gaps on the same lines.
+   (The timetable's program names are in the body font, and the small labels inside a title keep their own spacing.) */
+:root[data-theme='time'] main :is(h1, h2) {
+  letter-spacing: -0.03em;
   word-spacing: 0.06em;
+}
+
+:root[data-theme='time'] main h3:not(.timetable__name) {
+  word-spacing: 0.05em;
+}
+
+:root[data-theme='time'] main :is(.eyebrow, .also-called) {
+  word-spacing: normal;
 }
 
 :where(:root[data-theme='time']) .btn {
   word-spacing: 0.08em;
-}
-
-:where(:root[data-theme='time']) :is(.eyebrow, .also-called) {
-  word-spacing: normal;
 }
 
 /* The light of the time of day (styles/seasons.css): over apricot and turquoise the shared blue turns grey and the
@@ -638,8 +644,8 @@
   --muted: #e4c2d0;
   --navy: #ffb0a1;
   --navy-700: #ffd4ca;
-  --navy-50: #7c2236;
-  --navy-100: #912c3a;
+  --navy-50: #861d3c;
+  --navy-100: #981f40;
   --sun: #ffc94d;
   --sun-50: #a2360f;
   --sun-100: #b4420e;
@@ -696,6 +702,11 @@
 /* The timetable's class chips at night in their own clear colours: mixed with the wine box they turned grey and brown. */
 :root[data-theme='time'][data-mode='dark'] .batch {
   background: var(--badge-bg);
+}
+
+/* The box under the branch page's map, seen until the map loads: crimson into green looked brown, so it runs into plum. */
+:root[data-theme='time'][data-mode='dark'] .visit__body {
+  --green-50: var(--coral-50);
 }
 
 /* In festival seasons (styles/seasons.css) the glows turn gold, orange and green, which look brown or grey over wine
