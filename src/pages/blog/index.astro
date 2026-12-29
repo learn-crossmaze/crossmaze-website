@@ -34,16 +34,22 @@ const used = Object.keys(categories).filter((c) => posts.some((p) => p.category 
         ) : (
           <>
             {used.length > 1 && (
-              <div class="blog-filters" role="group" aria-label="Show posts about" hidden data-blog-filters>
-                <button type="button" class="blog-filter is-on" data-filter="all" aria-pressed="true">
-                  All
-                </button>
-                {used.map((c) => (
-                  <button type="button" class="blog-filter" data-filter={c} aria-pressed="false">
-                    {categories[c]}
+              <>
+                <div class="blog-filters" role="group" aria-label="Show posts about" hidden data-blog-filters>
+                  <button type="button" class="blog-filter is-on" data-filter="all" aria-pressed="true">
+                    All
                   </button>
-                ))}
-              </div>
+                  {used.map((c) => (
+                    <button type="button" class="blog-filter" data-filter={c} aria-pressed="false">
+                      {categories[c]}
+                    </button>
+                  ))}
+                </div>
+                {/* Shown at once, not by the script below, which on a slow phone arrives after the posts and would push them down. */}
+                <script is:inline>
+                  document.currentScript.previousElementSibling.hidden = false;
+                </script>
+              </>
             )}
             <div class="blog-featured" data-blog-item data-category={featured!.category}>
               <PostCard post={featured!} featured headingLevel="h2" />
@@ -71,7 +77,6 @@ const used = Object.keys(categories).filter((c) => posts.some((p) => p.category 
   // Category buttons: show only the posts in the chosen category. Without JavaScript every post shows.
   const bar = document.querySelector<HTMLElement>('[data-blog-filters]');
   if (bar) {
-    bar.hidden = false;
     const items = [...document.querySelectorAll<HTMLElement>('[data-blog-item]')];
     const none = document.querySelector<HTMLElement>('[data-blog-none]');
     bar.addEventListener('click', (event) => {
@@ -138,7 +143,7 @@ const used = Object.keys(categories).filter((c) => posts.some((p) => p.category 
   }
 
   /* Cards in one row are equally tall. */
-  .blog-grid > div {
+  .blog-grid > div:not([hidden]) {
     display: grid;
   }
 

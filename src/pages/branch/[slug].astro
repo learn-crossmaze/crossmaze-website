@@ -619,7 +619,7 @@ const jsonLd = {
       </section>
     )
   }
-  {photos.length > 0 && <PhotoAlbum id="branch" photos={photos} title={branch.name} alt={photoAlt} />}
+  {photos.length > 0 && <PhotoAlbum id="branch" photos={photos} title={shortName} alt={photoAlt} />}
   <ShareDialog
     title="Share this centre"
     note="Programs, timings, address and a QR code to book a visit. Send it with the centre’s link, or download it to print as a flyer."
@@ -678,6 +678,30 @@ const jsonLd = {
       min-height: 40px;
       padding: 8px 18px;
       font-size: 0.95rem;
+    }
+  }
+
+  /* Phones: the same block in every font, so the buttons and the photo below don't jump when the theme's font
+     arrives. One under the other on the narrowest (in em, 359 / 16: larger letters count as a narrower phone). */
+  @media (max-width: 480px) {
+    .branch-hero .btn-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .branch-hero .btn-row > .btn {
+      padding-inline: 14px;
+    }
+
+    .branch-hero .btn-row > .btn:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 22.4375em) {
+    .branch-hero .btn-row {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -825,14 +849,6 @@ const jsonLd = {
     display: grid;
     align-items: baseline;
     column-gap: 10px;
-  }
-
-  /* A time range stays on one line where the facts have room for it (it can still break after its dash
-     on phones). */
-  @container (min-width: 150px) {
-    .facts__hours :global(.time-range) {
-      white-space: nowrap;
-    }
   }
 
   @container (min-width: 230px) {

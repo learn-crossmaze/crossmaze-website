@@ -12,6 +12,11 @@
   font-weight: 700;
 }
 
+/* …with a hairline outline that makes them as strong as the other themes' bold (the widths stay the same). */
+:root[data-theme='space'] :is(main h3, .btn, .action-bar__item, .stats__list strong, .stat strong, .hero__badge strong, .call-picker__name strong, .job__title strong, .faq__item summary) {
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
 /* Its kerning pulls a dash right into a 7 ("2027–28"): off where years are written. */
 :root[data-theme='space'] :is(.eyebrow, .finder__answer) {
   font-kerning: none;
@@ -479,7 +484,7 @@
   --sky-50: #0e3236;
   --sky-100: #154a4f;
   --sky-fg: #7fe3e3;
-  --paper: #13293a;
+  --paper: #102a4e;
 
   /* The sky garden at night: night sky, emerald, garden green, deep teal, deep blue and dusky rose. The greens
      lean to blue (moss looked black-olive, like Sunny Meadow's night), and the glows are jade and blue: yellow
@@ -500,7 +505,8 @@
   --glow-3: rgb(70 215 140 / 13%);
   --glow-4: rgb(120 150 255 / 12%);
 
-  --glass-rgb: 30 62 76;
+  /* The boxes are the blue of the night sky (grey-teal ones looked like Tinker Lab's night). */
+  --glass-rgb: 18 60 124;
   --g-heading: linear-gradient(100deg, #bfe3ff 0%, #a6d8f5 50%, #b4ecb0 100%);
   --g-highlight: linear-gradient(90deg, #ff8a66 0%, #ffbe3d 100%);
   --g-navy: linear-gradient(135deg, #1f74c4 0%, #1a68b6 55%, #145a9e 100%);
@@ -830,7 +836,7 @@
   --sky-50: #172a5c;
   --sky-100: #223c80;
   --sky-fg: #a9c3ff;
-  --paper: #1c1a44;
+  --paper: #0b3440;
 
   /* The aurora flow at night: deep teal, violet-indigo, plum, night sea, midnight and indigo. */
   --flow-1: #071b24;
@@ -849,7 +855,8 @@
   --glow-3: rgb(255 110 190 / 13%);
   --glow-4: rgb(70 200 235 / 13%);
 
-  --glass-rgb: 44 40 102;
+  /* The boxes glow sea-green like the northern lights (indigo ones looked like Space Explorers' night). */
+  --glass-rgb: 8 76 80;
   --g-heading: linear-gradient(100deg, #a8f0dc 0%, #cfc2ff 55%, #ffc0df 100%);
   --g-highlight: linear-gradient(90deg, #ff84c2 0%, #d78cff 50%, #9fa6ff 100%);
   --g-navy: linear-gradient(135deg, #7a4ae2 0%, #6639cd 55%, #552ab5 100%);

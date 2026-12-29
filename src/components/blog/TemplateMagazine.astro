@@ -138,8 +138,10 @@ const introClass = /^\W*I/.test(post.intro) ? 'mag-intro' : 'mag-intro mag-intro
   }
 
   @media (max-width: 760px) {
+    /* Lower in low windows, so the title shows on the first screen. */
     .mag-hero :global(.mag-hero__photo) {
       height: 320px;
+      height: min(320px, 34svh);
     }
     .mag-hero__panel {
       position: relative;

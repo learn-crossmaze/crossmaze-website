@@ -380,6 +380,7 @@ const themeConfig = {
       import '../scripts/motion';
       import '../scripts/call-log';
       import '../scripts/action-bar';
+      import '../scripts/scroll-bar';
       import '../scripts/admissions';
       import '../scripts/visit-source';
     </script>
@@ -405,12 +406,20 @@ const themeConfig = {
         transform: scale(1.06);
       }
 
-      /* ---------- Phones: the action bar at the bottom of the screen (floating glass, like the menu bar) */
+      /* ---------- Phones: the action bar at the bottom of the screen (floating glass, like the menu bar).
+         Not in low windows (a small phone held sideways), where it and the menu bar would cover half of the page:
+         the round button stays there instead, out of the way while typing. */
       .action-bar {
         display: none;
       }
 
       @media (max-width: 760px) {
+        :global(body:has(:is(input, textarea, select):focus)) .whatsapp-fab {
+          visibility: hidden;
+        }
+      }
+
+      @media (max-width: 760px) and (min-height: 481px) {
         .whatsapp-fab {
           display: none;
         }
@@ -430,6 +439,7 @@ const themeConfig = {
           grid-template-columns: 0.85fr 1.15fr 1.45fr;
           gap: 6px;
           padding: 6px;
+          container-type: inline-size;
           border: 1px solid var(--glass-edge);
           border-radius: 22px;
           background: var(--glass-thick);
@@ -491,8 +501,9 @@ const themeConfig = {
         }
       }
 
-      /* The narrowest phones: icons over the words, so all three still fit. */
-      @media (max-width: 359px) {
+      /* The narrowest phones, and larger letters (in rem, so it goes by the size of the text): icons over the words,
+         so all three still fit. */
+      @container (max-width: 20.3rem) {
         .action-bar__item {
           flex-direction: column;
           gap: 2px;

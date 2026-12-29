@@ -269,12 +269,25 @@ html {
 
 body {
   margin: 0;
+  /* At least the window: on a short page in a tall one the background would start again below the footer. */
+  min-height: 100vh;
   background: var(--flow-1) var(--g-flow);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.65;
   overflow-x: hidden;
+}
+
+/* While a pop-up or the menu is open the page behind it stays where it is, and keeps the room of its scroll bar
+   (scripts/scroll-bar.ts), so nothing jumps sideways. */
+body:is(.no-scroll, :has(dialog[open])) {
+  overflow: hidden;
+  padding-right: var(--scroll-bar, 0px);
+}
+
+body:is(.no-scroll, :has(dialog[open])) .whatsapp-fab {
+  margin-right: var(--scroll-bar, 0px);
 }
 
 img,
@@ -407,8 +420,10 @@ body::before {
 .skip-link {
   position: absolute;
   left: 12px;
-  top: -60px;
+  top: 0;
   z-index: 100;
+  /* Above the window by its own height, also in larger letters. */
+  transform: translateY(-120%);
   padding: 10px 16px;
   background: var(--g-ink);
   color: #fff;
@@ -416,7 +431,7 @@ body::before {
 }
 
 .skip-link:focus {
-  top: 12px;
+  transform: translateY(12px);
   color: #fff;
 }
 
@@ -465,13 +480,14 @@ main > section::before {
   translate: 0 var(--doodle-shift, 0px);
 }
 
-/* Odd sections: the doodle sits top-left; even sections: top-right. */
+/* The doodle sits top-left and top-right in turn. The first one after a banner is on the left, clear of the round
+   WhatsApp button at the lower right of the window. */
 main > section:nth-of-type(odd) {
-  --shape-1-at: 22px auto auto var(--doodle-edge);
+  --shape-1-at: 22px var(--doodle-edge) auto auto;
 }
 
 main > section:nth-of-type(even) {
-  --shape-1-at: 22px var(--doodle-edge) auto auto;
+  --shape-1-at: 22px auto auto var(--doodle-edge);
 }
 
 /* The theme's six section doodles take turns down the page (components/doodles). */
@@ -1199,6 +1215,17 @@ main:has(> .event-bar:not([hidden])) > :is(.hero, .page-hero):nth-child(1 of :no
   resize: vertical;
 }
 
+/* An arrow of our own, as far from the edge as the words are on the left (the browser's sticks to the edge). */
+.field select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 38px;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--navy) 50%) no-repeat right 21px center / 6px 6px,
+    linear-gradient(-45deg, transparent 50%, var(--navy) 50%) no-repeat right 15px center / 6px 6px,
+    var(--glass-thick);
+}
+
 /* File upload (resume): a dashed drop area with a pill "Choose file" button. */
 .field input[type='file'] {
   padding: 14px;
@@ -1379,10 +1406,10 @@ form[data-sending] :is(input, select, textarea) {
 }
 
 /* ---------- Decorative ---------- */
+/* An inline block: the words stay together on one line, unless they are wider than the whole column. */
 .squiggle {
   display: inline-block;
   position: relative;
-  white-space: nowrap;
   background: var(--g-highlight);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1457,6 +1484,11 @@ form[data-sending] :is(input, select, textarea) {
     margin-inline: 0 !important;
   }
 
+  /* At the top of the first page, not where the reader had scrolled to. */
+  .site-header {
+    position: static !important;
+  }
+
   h1,
   h2,
   h3 {
@@ -1464,7 +1496,7 @@ form[data-sending] :is(input, select, textarea) {
   }
 
   /* Not cut in two by the end of a page. */
-  :is(.grid > *, .strip__track > *, .step-list__items > li, .timetable__row, .field, img, figure, tr) {
+  :is(.grid > *, .strip__track > *, .step-list__items > li, .timetable__row, .field, .ratio-frame, .section-heading, .program__intro, .amenities, img, figure, tr) {
     break-inside: avoid;
   }
 }

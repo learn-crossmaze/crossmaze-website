@@ -159,8 +159,9 @@ export async function openGreeting(ids: string[], year: number, today: string, d
   }
   const d = dialog;
   const show = async (o: Occasion) => {
-    d.innerHTML = `<div class="greet-dialog__body">
-<button type="button" class="greet-dialog__close" aria-label="Close">×</button>
+    // The close button is beside the part that scrolls, so it stays in the corner.
+    d.innerHTML = `<button type="button" class="greet-dialog__close" aria-label="Close">×</button>
+<div class="greet-dialog__body">
 <div class="greet-dialog__card">${await cardSvg(o, year)}
 <div class="greet-dialog__share"><button type="button" class="btn btn--sm greet-wa">${innerWidth < 640 ? 'WhatsApp' : 'Share on WhatsApp'}</button><button type="button" class="btn btn--sm btn--ghost greet-dl">Download</button></div></div>
 <div class="greet-dialog__text">

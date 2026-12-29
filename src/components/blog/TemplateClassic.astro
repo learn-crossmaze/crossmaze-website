@@ -58,6 +58,11 @@ const quoteAfter = Math.min(1, post.sections.length - 1);
     margin-inline: auto;
   }
 
+  /* In the body the container around it has the page's side padding already. */
+  .classic-body .classic-narrow {
+    max-width: 720px;
+  }
+
   .classic-hero h1 {
     max-width: 22ch;
   }

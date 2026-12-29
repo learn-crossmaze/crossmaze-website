@@ -126,7 +126,7 @@ const batchChoices = askBatch
       When would you like to visit? <span class="hint">(optional)</span>
     </label>
     <select id={`${id}-visit`} name="visit_time">
-      <option value="">We’ll agree a time when we call</option>
+      <option value="">We’ll agree a time by phone</option>
       <option value="A weekday morning">A weekday morning</option>
       <option value="A weekday afternoon">A weekday afternoon</option>
       <option value="Any time">Any time</option>
@@ -177,7 +177,10 @@ const batchChoices = askBatch
         note.textContent = 'Please check the date of birth.';
         return;
       }
-      age.value = `${ageText(ageOn(dob.value, today))} (born ${shortDate(dob.value)})`;
+      // Short, so the whole answer shows in the field on a phone (LITMUS keeps 40 letters of it).
+      const { years, months } = ageOn(dob.value, today);
+      const born = shortDate(dob.value).replace(/ (\S{3})\S* /, ' $1 ');
+      age.value = `${years && months ? `${years}y ${months}m` : ageText({ years, months })} (born ${born})`;
       age.dispatchEvent(new Event('input', { bubbles: true }));
       const answer = findClass(dob.value, programs, today);
       const fit = answer.fit ?? answer.later?.fit ?? (answer.tooOld ? answer.care : undefined);

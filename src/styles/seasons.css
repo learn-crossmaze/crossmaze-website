@@ -19,8 +19,14 @@
   right: max(8px, calc((100% - var(--container)) / 2 - 22px));
   height: 30px;
   pointer-events: none;
-  background: var(--garland) repeat-x 0 0 / auto 100%;
+  /* Only whole pieces, stretched a little to fit: no bulb is cut at the end. */
+  background: var(--garland) round no-repeat 0 0 / auto 100%;
   filter: drop-shadow(0 3px 4px rgb(var(--shadow-tint) / 12%));
+}
+
+/* The open menu covers it, except for its two ends. */
+body.no-scroll .season-garland {
+  visibility: hidden;
 }
 
 :root[data-season='diwali'] {

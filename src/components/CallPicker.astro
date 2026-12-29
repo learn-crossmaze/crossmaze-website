@@ -146,7 +146,7 @@ const titleId = `${channel}-picker-title`;
 
 <style>
   .call-picker {
-    width: min(560px, calc(100% - 24px));
+    width: min(640px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
     margin: auto;
     padding: 0;
@@ -215,6 +215,13 @@ const titleId = `${channel}-picker-title`;
     background: var(--g-navy);
     color: #fff;
     box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--navy) 70%, transparent);
+  }
+
+  /* Laptop windows: room for every centre at once. */
+  @media (min-width: 561px) and (max-height: 780px) {
+    .call-picker__icon {
+      display: none;
+    }
   }
 
   /* The WhatsApp list's badge in WhatsApp's green, like the WhatsApp button. */

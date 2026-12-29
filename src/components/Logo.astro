@@ -30,16 +30,16 @@ const logo = image(site.logo);
     max-width: 100%;
     max-height: var(--logo-h, 38px);
   }
-  /* The line under the name grows with it, and stays on one line. */
+  /* The line under the name grows with it. (On one line, except where a visitor's larger letters leave no room.) */
   .logo__sub {
     padding-left: 6px;
     font-size: max(0.7rem, calc(var(--logo-h, 38px) * 0.34));
     font-weight: 800;
     letter-spacing: 0.13em;
     text-transform: uppercase;
-    white-space: nowrap;
+    text-wrap: balance;
     color: var(--muted);
-    line-height: 1;
+    line-height: 1.1;
   }
   .logo--inverted .logo__sub {
     color: rgb(255 255 255 / 70%);

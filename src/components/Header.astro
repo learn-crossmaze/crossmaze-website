@@ -29,6 +29,16 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       <span class="menu-toggle__close"><Icon name="X" /></span>
       <span class="sr-only">Menu</span>
     </button>
+    {/* With JavaScript switched off the two round buttons can't work: a link to the pages listed at the bottom. */}
+    <noscript>
+      <style is:inline>
+        .menu-toggle,
+        .mode-toggle {
+          display: none !important;
+        }
+      </style>
+      <a class="btn btn--sm site-header__pages" href="#all-pages">Menu</a>
+    </noscript>
 
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <ul class="site-nav__list">
@@ -87,40 +97,52 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   </div>
 </header>
 
-<script>
-  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const header = document.querySelector('.site-header');
-  const setOpen = (open: boolean) => {
-    toggle?.setAttribute('aria-expanded', String(open));
-    header?.classList.toggle('is-open', open);
-    document.body.classList.toggle('no-scroll', open);
-  };
-  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-  matchMedia('(min-width: 1181px)').addEventListener('change', (e) => e.matches && setOpen(false));
-  // A tap beside the open menu closes it, and does nothing else (not one in the list of centres its Call button opens).
-  document.addEventListener(
-    'click',
-    (e) => {
-      const at = e.target as Element;
-      if (toggle?.getAttribute('aria-expanded') !== 'true' || header?.contains(at) || at.closest('dialog')) return;
-      e.preventDefault();
-      e.stopPropagation();
+{/* The menu. In the page itself, right after the header, so the button works at once: on a slow phone connection
+    the page's other scripts arrive seconds after its words. (Not processed by Astro: plain JavaScript.) */}
+<script is:inline>
+  (function () {
+    var header = document.querySelector('.site-header');
+    var toggle = header.querySelector('[data-menu-toggle]');
+    function isOpen() {
+      return toggle.getAttribute('aria-expanded') === 'true';
+    }
+    function setOpen(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      header.classList.toggle('is-open', open);
+      document.body.classList.toggle('no-scroll', open);
+    }
+    toggle.addEventListener('click', function () {
+      setOpen(!isOpen());
+    });
+    matchMedia('(min-width: 73.8125em)').addEventListener('change', function (e) {
+      if (e.matches) setOpen(false);
+    });
+    // A tap beside the open menu closes it, and does nothing else (not one in the list of centres its Call button opens).
+    document.addEventListener(
+      'click',
+      function (e) {
+        if (!isOpen() || header.contains(e.target) || e.target.closest('dialog')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+      },
+      true
+    );
+    // A link to a place on this very page ("Book a visit" on the contact page) loads nothing: show that place.
+    header.addEventListener('click', function (e) {
+      var link = e.target.closest('a');
+      if (link && link.hash && link.pathname === location.pathname) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      // Back to the menu button, so the keyboard doesn't start again from the top of the page.
+      if (document.getElementById('site-nav').contains(document.activeElement)) toggle.focus();
       setOpen(false);
-    },
-    true,
-  );
-  // A link to a place on this very page ("Book a visit" on the contact page) loads nothing: show that place.
-  header?.addEventListener('click', (e) => {
-    const link = (e.target as Element).closest('a');
-    if (link?.hash && link.pathname === location.pathname) setOpen(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || toggle?.getAttribute('aria-expanded') !== 'true') return;
-    // Back to the menu button, so the keyboard doesn't start again from the top of the page.
-    if (document.getElementById('site-nav')?.contains(document.activeElement)) toggle.focus();
-    setOpen(false);
-  });
+    });
+  })();
+</script>
 
+<script>
   // Light/dark button. window.cmMode comes from the theme script in BaseLayout's <head>.
   type Mode = 'light' | 'dark';
   const cm = (
@@ -184,6 +206,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   /* A floating bar of liquid glass, a little below the top of the window, that the page
      scrolls underneath. */
   .site-header {
+    /* As wide as the page's column, or wider with a larger text size set in the browser: the menu stays on one line. */
+    --container: max(1180px, 73.75rem);
     position: sticky;
     top: var(--header-gap);
     z-index: 50;
@@ -349,8 +373,9 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     white-space: nowrap;
   }
 
-  /* Narrower desktops: everything a touch closer. */
-  @media (max-width: 1239px) {
+  /* Narrower desktops: everything a touch closer. (In em, 1239 / 16: the widths at which the header changes grow with
+     the text size set in the browser, as the menu does.) */
+  @media (max-width: 77.4375em) {
     .site-header__inner {
       gap: 20px;
     }
@@ -381,7 +406,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     cursor: pointer;
   }
 
-  .menu-toggle__close {
+  .menu-toggle__close,
+  .site-header__pages {
     display: none;
   }
 
@@ -425,8 +451,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     box-shadow: var(--badge-rim);
   }
 
-  /* Below this the links don't fit beside the logo in every theme's font: use the menu button. */
-  @media (max-width: 1180px) {
+  /* Below this (1180px) the links don't fit beside the logo in every theme's font: use the menu button. */
+  @media (max-width: 73.75em) {
     /* The menu button and then the light/dark button, at the right (the order they are in the page,
        so Tab goes the same way). */
     .site-header__inner {
@@ -443,6 +469,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     .menu-toggle {
       display: grid;
       margin-left: auto;
+    }
+
+    .site-header noscript {
+      margin-left: auto;
+    }
+
+    .site-header__pages {
+      display: inline-flex;
     }
 
     .mode-toggle {
@@ -528,9 +562,17 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       padding-block: 6px;
     }
 
-    /* Side by side, or one above the other where there isn't room. */
+    /* Side by side, or one above the other where there isn't room. They stay in view at the foot of a menu taller
+       than the screen, whose list then plainly runs on under them. */
     .site-nav__cta {
+      position: sticky;
+      bottom: -18px;
       flex-wrap: wrap;
+      margin: auto -16px -18px;
+      padding: 12px 16px 18px;
+      /* Twice, so the list doesn't shine through; and a soft upper edge. */
+      background: linear-gradient(var(--glass-sheet), var(--glass-sheet)), var(--glass-sheet);
+      box-shadow: 0 -8px 12px -4px var(--glass-sheet);
     }
 
     .site-nav__cta .btn {
@@ -552,7 +594,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
 
   /* Tablets, and phones held sideways: the pages on the left with the centres beside them, and a sheet only as tall
      as that, so the menu and its buttons show at once. */
-  @media (min-width: 600px) and (max-width: 1180px) {
+  @media (min-width: 37.5em) and (max-width: 73.75em) {
     .site-nav {
       bottom: auto;
       max-height: calc(100vh - var(--header-gap) - var(--header-h) - 16px);

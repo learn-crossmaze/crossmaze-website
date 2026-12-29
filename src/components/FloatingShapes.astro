@@ -269,6 +269,11 @@ const style = (s: Shape, n: number) =>
     }
   }
 
+  /* At the very end of the banner, whose edge would cut it off as it drifts down: it scrolls with the page. */
+  .fx__shape--home-4 {
+    translate: none;
+  }
+
   /* A banner with a photo on its right: two doodles above the photo, in the space under the header. In their
      usual places they'd be behind it, with only their edges poking out from its frame. */
   .fx--photo .fx__shape--page-1 {

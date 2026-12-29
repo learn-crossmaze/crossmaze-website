@@ -391,6 +391,19 @@ const data = { settings, stories, picks };
     font-size: 0.9rem;
     opacity: 0.8;
   }
+  /* Tablets: more room for the words, which start below the close button instead of beside it. */
+  @media (min-width: 761px) and (max-width: 960px) {
+    .greet-dialog__body {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 24px;
+    }
+    .greet-dialog__text {
+      padding: 44px 8px 4px 0;
+    }
+    .greet-dialog__share .btn {
+      padding-inline: 10px;
+    }
+  }
   @media (max-width: 760px) {
     .greet-dialog {
       width: calc(100% - 24px);
