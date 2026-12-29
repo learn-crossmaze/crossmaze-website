@@ -465,6 +465,22 @@ const careCols = daycareHighlights.length === 4 ? 2 : 3;
     }
   }
 
+  /* Phones: the photo is small, so its label is too. */
+  @media (max-width: 560px) {
+    .hero__badge {
+      padding: 7px 13px 8px;
+      border-radius: 18px;
+    }
+
+    .hero__badge strong {
+      font-size: 1.25rem;
+    }
+
+    .hero__badge span {
+      font-size: 0.78rem;
+    }
+  }
+
   /* Tablets: the text runs full width, so the photos follow it in one row of capped height (the big
      one with the small ones stacked beside it) rather than a full-width collage two screens tall.
      The banner's columns, gap and padding stay as they are: the doodles are placed by them

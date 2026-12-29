@@ -393,6 +393,13 @@ const hasParents = Boolean(parents.portal) || hasApp;
     gap: 8px 18px;
   }
 
+  /* Small computer windows: the last link keeps clear of the WhatsApp button in the corner. */
+  @media (min-width: 901px) and (max-width: 1280px) {
+    .site-footer__social {
+      margin-right: 24px;
+    }
+  }
+
   /* Touch screens: a little more room between the links, so a finger finds the right one. */
   @media (pointer: coarse) {
     .site-footer__links,

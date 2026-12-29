@@ -1463,7 +1463,8 @@ form[data-sending] :is(input, select, textarea) {
     break-after: avoid;
   }
 
-  :is(.grid > .card, img, figure, tr) {
+  /* Not cut in two by the end of a page. */
+  :is(.grid > *, .strip__track > *, .step-list__items > li, .timetable__row, .field, img, figure, tr) {
     break-inside: avoid;
   }
 }

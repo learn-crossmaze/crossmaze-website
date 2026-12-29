@@ -13,7 +13,7 @@ export interface GreetingData {
   /** The admin's choices for cards ("diwali-2026"), with pictures as page addresses. */
   picks: Record<string, CardPick>;
   /** The school's blog posts about each occasion, newest first. */
-  stories: Record<string, { url: string; title: string; date: string }[]>;
+  stories: Record<string, { url: string; title: string; date: string; event: boolean }[]>;
 }
 
 const LOGO = '/logo.png';
@@ -136,7 +136,7 @@ function textHtml(o: Occasion, year: number, today: string, data: GreetingData) 
 <p>${t.little}</p>
 <h3>Try this at home</h3>
 <div class="greet-dialog__try"><p>${esc(turn(t.activities, year))}</p></div>
-${story ? `<a class="greet-dialog__story" href="${esc(story.url)}">See how our little ones celebrated last year →</a>` : ''}
+${story ? `<a class="greet-dialog__story" href="${esc(story.url)}">${story.event ? 'See how our little ones celebrated last year' : `From our blog: ${esc(story.title)}`} →</a>` : ''}
 ${admissions ? `<div class="greet-dialog__admissions tone-sun"><b>Admissions are open for <span style="white-space:nowrap">${admissionsYear(today)} 🎉</span></b><a class="btn btn--sun" href="/contact#enquire">Book a school visit</a></div>` : ''}`;
 }
 

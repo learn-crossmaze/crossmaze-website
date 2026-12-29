@@ -289,6 +289,15 @@ const css = upTo ? `@media (max-width: ${upTo}){${rules}${phoneRules}}` : rules;
     transform: scale(1.06);
   }
 
+  /* The arrows lie half over a photo: a second ring in the glass's own colour sets the first one off from it. */
+  .strip__nav:focus-visible {
+    border-radius: 50%;
+    outline-offset: 0;
+    box-shadow:
+      0 0 0 7px rgb(var(--glass-rgb, 255 255 255)),
+      var(--shadow);
+  }
+
   .strip__nav:disabled {
     opacity: 0;
     pointer-events: none;

@@ -1503,12 +1503,19 @@ const jsonLd = {
   .other__facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: 6px 12px;
     margin: auto 0 18px;
     padding: 0;
     list-style: none;
-    font-size: 0.95rem;
+    font-size: 0.93rem;
     font-weight: 700;
+  }
+
+  /* Four narrow cards in a row: one under the other in each, not in some of them only. */
+  @container (min-width: 960px) and (max-width: 1150px) {
+    .other__facts {
+      flex-direction: column;
+    }
   }
 
   .other__facts li {

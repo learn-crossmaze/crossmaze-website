@@ -133,10 +133,44 @@ const tones = ['coral', 'sky', 'green', 'sun', 'navy'];
     flex-direction: column;
   }
 
+  /* Three in a row, and no tip left alone at the end: when one would be, the last four stand two and two. Two left
+     over share the last row. */
+  @media (min-width: 1120px) {
+    .tips-list {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .tips-card {
+      grid-column: span 2;
+    }
+
+    .tips-card:nth-child(3n + 1):nth-last-child(4),
+    .tips-card:nth-child(3n + 1):nth-last-child(4) ~ .tips-card,
+    .tips-card:nth-child(3n + 1):nth-last-child(2),
+    .tips-card:nth-child(3n + 1):nth-last-child(2) ~ .tips-card {
+      grid-column: span 3;
+    }
+
+    .tips-card:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Two in a row: a last one on its own takes the row, with its words no wider than they read well. */
+  @media (max-width: 1119px) {
+    .tips-card:nth-child(odd):last-child {
+      grid-column: 1 / -1;
+    }
+
+    .tips-card:nth-child(odd):last-child > :global(*) {
+      max-width: 68ch;
+    }
+  }
+
   /* A big number in the card's own colour. */
   .tips-num {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
     font-family: var(--font-display);
     font-weight: var(--display-weight);
     font-size: 2.8rem;

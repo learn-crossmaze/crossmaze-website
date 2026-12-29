@@ -137,6 +137,11 @@ const used = Object.keys(categories).filter((c) => posts.some((p) => p.category 
     margin-bottom: 24px;
   }
 
+  /* Cards in one row are equally tall. */
+  .blog-grid > div {
+    display: grid;
+  }
+
   [data-blog-item][hidden] {
     display: none;
   }

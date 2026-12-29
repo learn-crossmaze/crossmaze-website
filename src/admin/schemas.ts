@@ -153,8 +153,8 @@ export const siteSchema: Field[] = [
       return undefined;
     },
     fields: [
-      { key: 'title', label: 'What', type: 'text', required: true, placeholder: 'Open house at Neotown', help: 'A few words, in bold. Keep it short: phones show about 30 letters.' },
-      { key: 'text', label: 'More', type: 'text', placeholder: 'Saturday 10 January, 10 am to 1 pm', help: 'Optional: when and where, shown after it on wider screens.' },
+      { key: 'title', label: 'What', type: 'text', required: true, placeholder: 'Open house at Neotown', help: 'A few words, in bold. Keep it short.' },
+      { key: 'text', label: 'More', type: 'text', placeholder: 'Saturday 10 January, 10 am to 1 pm', help: 'Optional: when and where, shown after it.' },
       { key: 'from', label: 'First day', type: 'date', required: true },
       { key: 'to', label: 'Last day', type: 'date', required: true },
       { key: 'link', label: 'Button link', type: 'text', placeholder: '/branch/crossmaze-neotown#enquire', help: 'Optional: a page of the website (like /contact#enquire) or a web address.' },

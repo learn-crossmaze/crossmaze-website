@@ -87,6 +87,10 @@
 }
 
 @media (max-width: 900px) {
+  :root[data-season] .fx__shape--home-2 {
+    top: calc(var(--top-m, var(--top)) + 10px);
+  }
+
   :root[data-season] .fx__shape--page-1 {
     display: none;
   }
