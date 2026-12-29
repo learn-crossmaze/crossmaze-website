@@ -153,14 +153,19 @@ const tones = ['coral', 'sun', 'green', 'sky', 'navy'];
     border-radius: 14px;
   }
 
-  /* A word too long for its column (as on the narrowest phones) is hyphenated or, where a browser doesn't
-     hyphenate, broken anywhere rather than running out of the panel. */
   .facilities__name {
     min-width: 0;
     text-wrap: balance;
-    -webkit-hyphens: auto;
-    hyphens: auto;
     overflow-wrap: anywhere;
+  }
+
+  /* On the narrowest phones a word too long for its column is hyphenated or, where a browser doesn't
+     hyphenate, broken anywhere rather than running out of the panel. */
+  @media (max-width: 350px) {
+    .facilities__name {
+      -webkit-hyphens: auto;
+      hyphens: auto;
+    }
   }
 
   /* Phones: two columns of icons (without their badges, as with the amenities on a branch page) and

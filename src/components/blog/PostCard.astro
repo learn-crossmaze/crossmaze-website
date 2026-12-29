@@ -95,7 +95,8 @@ const Heading = headingLevel;
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-rim);
-    color: var(--eyebrow-fg);
+    /* A step nearer the ink, so it reads over any photo. */
+    color: color-mix(in oklab, var(--eyebrow-fg) 82%, var(--ink));
     font-size: 0.8rem;
     font-weight: 800;
   }

@@ -338,6 +338,13 @@ const branchRows = branches.map((b, i) => ({
     }
   }
 
+  /* The narrowest phones: the label under the icon too, so its longest words ("WhatsApp") stay whole. */
+  @container (max-width: 150px) {
+    .direct .muted {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* ---------- Our branches: a row per branch on one glass panel ---------- */
   .branches {
     container-type: inline-size;

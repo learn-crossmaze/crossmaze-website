@@ -1,0 +1,76 @@
+{
+  "id": "2026-12-29-futuristic-themes",
+  "description": "Seven new futuristic colour themes replace the old seven, one for each day of the week",
+  "changes": [
+    {
+      "doc": "content/site",
+      "field": "theme.fixed",
+      "from": "pastel",
+      "to": "space"
+    },
+    {
+      "doc": "content/site",
+      "field": "theme.rotation",
+      "from": [
+        "pastel",
+        "meadow",
+        "ocean",
+        "crayon",
+        "calm",
+        "candy",
+        "tropical"
+      ],
+      "to": [
+        "space",
+        "tinker",
+        "music",
+        "skygarden",
+        "time",
+        "aurora",
+        "forest"
+      ]
+    },
+    {
+      "doc": "content/site",
+      "field": "theme.weekdays.mon",
+      "from": "pastel",
+      "to": "space"
+    },
+    {
+      "doc": "content/site",
+      "field": "theme.weekdays.tue",
+      "from": "meadow",
+      "to": "tinker"
+    },
+    {
+      "doc": "content/site",
+      "field": "theme.weekdays.wed",
+      "from": "ocean",
+      "to": "music"
+    },
+    {
+      "doc": "content/site",
+      "field": "theme.weekdays.thu",
+      "from": "crayon",
+      "to": "skygarden"
+    },
+    {
+      "doc": "content/site",
+      "field": "theme.weekdays.fri",
+      "from": "calm",
+      "to": "time"
+    },
+    {
+      "doc": "content/site",
+      "field": "theme.weekdays.sat",
+      "from": "candy",
+      "to": "aurora"
+    },
+    {
+      "doc": "content/site",
+      "field": "theme.weekdays.sun",
+      "from": "tropical",
+      "to": "forest"
+    }
+  ]
+}

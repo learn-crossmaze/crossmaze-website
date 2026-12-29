@@ -25,6 +25,8 @@ const { eyebrow, title, lead, crumbs = [] } = Astro.props;
 // banner stays the first thing in <main>).
 const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
 const crumbsLd = crumbs.length > 0 ? jsonScript(breadcrumbList(trail, site.url)) : '';
+/** A trail this long (a job's: "Home / Careers / Teacher / Facilitator") reaches the big doodle's place on a phone. */
+const longTrail = trail.map((c) => c.label).join(' / ').length > 24;
 
 /** Leads longer than this (about three lines across a wide banner) use the two-column layout. */
 const LONG_LEAD = 220;
@@ -41,7 +43,7 @@ const leadIn = split && split[1].length <= text.length * 0.6 ? split[1] : undefi
 const leadRest = split ? text.slice(split[0].length) : '';
 ---
 
-<section class:list={['page-hero', { 'page-hero--long': long }]}>
+<section class:list={['page-hero', { 'page-hero--long': long, 'page-hero--trail': longTrail }]}>
   <FloatingShapes />
   <div class="container">
     {
@@ -156,6 +158,14 @@ const leadRest = split ? text.slice(split[0].length) : '';
   @media (min-width: 901px) and (max-width: 1359px) {
     .page-hero--long :global(.fx__shape--page-3) {
       display: none;
+    }
+  }
+
+  /* Phones: with a long trail the big doodle is smaller and stays above it, in the space under the header. */
+  @media (max-width: 480px) {
+    .page-hero--trail :global(.fx__shape--page-1) {
+      --w: calc(var(--banner-pad-top) - 6px);
+      top: 2px;
     }
   }
 

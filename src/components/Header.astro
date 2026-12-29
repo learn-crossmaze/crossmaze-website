@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { nav, parents, site } from '../data/site';
+import { nav, site } from '../data/site';
 import { branches, shortName } from '../data/branches';
 import { cleanPath } from '../utils';
 import { themeSettings } from '../data/themes';
@@ -14,8 +14,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a href="/" class="site-header__brand" aria-label={`${site.fullName} – home`}>
-      <Logo />
+    <a href="/" class="site-header__brand">
+      <Logo /><span class="sr-only"> – home</span>
     </a>
 
     <button
@@ -60,18 +60,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
             ),
           )
         }
-        {
-          parents.portal && (
-            <li class="site-nav__item">
-              <a href={parents.portal}>Parents</a>
-            </li>
-          )
-        }
       </ul>
       <div class="site-nav__cta">
+        {/* "Call" in the bar, to leave room for the logo; "Call a centre" in the phone menu, and read out in full. */}
         <a class="btn btn--ghost btn--sm" href={site.phoneHref} data-call-picker>
           <Icon name="Phone" size={18} />
-          Call a centre
+          <span>Call<span class="site-nav__call-more"> a centre</span></span>
         </a>
         <a class="btn btn--sm" href="/contact#enquire">Book a visit</a>
       </div>
@@ -102,8 +96,25 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     document.body.classList.toggle('no-scroll', open);
   };
   toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-  matchMedia('(min-width: 1061px)').addEventListener('change', (e) => e.matches && setOpen(false));
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+  matchMedia('(min-width: 1181px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  // A tap beside the open menu closes it, and does nothing else (not one in the list of centres its Call button opens).
+  document.addEventListener(
+    'click',
+    (e) => {
+      const at = e.target as Element;
+      if (toggle?.getAttribute('aria-expanded') !== 'true' || header?.contains(at) || at.closest('dialog')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+    },
+    true,
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || toggle?.getAttribute('aria-expanded') !== 'true') return;
+    // Back to the menu button, so the keyboard doesn't start again from the top of the page.
+    if (document.getElementById('site-nav')?.contains(document.activeElement)) toggle.focus();
+    setOpen(false);
+  });
 
   // Light/dark button. window.cmMode comes from the theme script in BaseLayout's <head>.
   type Mode = 'light' | 'dark';
@@ -192,29 +203,39 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   .site-header__inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 24px;
     min-height: var(--header-h);
     padding-inline: max(var(--gutter), 24px);
   }
 
-  /* The logo gives way first on narrow phones (it scales down as a whole); the buttons never do. */
+  /* The logo keeps its size beside the menu, whatever is in it: the school wants it big, and a new menu item (Blog
+     appears once a post is published) used to squeeze it. Only on phones, where it shares the bar with the two round
+     buttons, does it scale down as a whole. */
   .site-header__brand {
+    --logo-h: 42px;
+    flex: none;
+    /* A wider logo than today's is drawn smaller instead of pushing the menu onto two lines. */
+    max-width: calc(var(--logo-h) * 7.7);
     text-decoration: none;
-    flex: 0 1 auto;
-    min-width: 0;
   }
 
   .site-nav {
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+    margin-left: auto;
   }
 
+  /* On one line; words that grow (a browser's translation) wrap to a second line instead of pushing the logo. */
   .site-nav__list {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    justify-content: flex-end;
+    gap: 2px;
+    min-width: 0;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -224,9 +245,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 8px 10px;
+    padding: 8px 9px;
     border-radius: 999px;
     color: var(--ink);
+    font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
   }
@@ -299,10 +321,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
 
   .site-nav__cta {
     display: flex;
+    flex: none;
     gap: 8px;
   }
 
   .site-nav__cta .btn {
+    padding-inline: 15px;
     white-space: nowrap;
   }
 
@@ -311,10 +335,28 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     flex-shrink: 0;
   }
 
-  /* Narrower desktops: tighter links so the bar stays on one line in every theme's font. */
-  @media (max-width: 1260px) {
+  .site-nav__call-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Narrower desktops: everything a touch closer. */
+  @media (max-width: 1239px) {
+    .site-header__inner {
+      gap: 20px;
+    }
+    .site-header__brand {
+      --logo-h: 40px;
+    }
     .site-nav {
-      gap: 10px;
+      gap: 8px;
+    }
+    .site-nav__list {
+      gap: 0;
     }
     .site-nav__item > a {
       padding-inline: 8px;
@@ -378,16 +420,21 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     box-shadow: var(--badge-rim);
   }
 
-  @media (max-width: 1180px) {
-    .site-nav__cta .btn--ghost {
-      display: none;
-    }
-  }
-
   /* Below this the links don't fit beside the logo in every theme's font: use the menu button. */
-  @media (max-width: 1060px) {
+  @media (max-width: 1180px) {
     /* The menu button and then the light/dark button, at the right (the order they are in the page,
        so Tab goes the same way). */
+    .site-header__inner {
+      gap: 8px;
+    }
+
+    /* A bigger logo still: only the two round buttons share the bar with it. */
+    .site-header__brand {
+      --logo-h: 46px;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
     .menu-toggle {
       display: grid;
       margin-left: auto;
@@ -396,6 +443,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     .mode-toggle {
       width: 46px;
       height: 46px;
+      margin-left: 0;
     }
 
     .is-open .menu-toggle__open {
@@ -413,8 +461,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       display: none;
       flex-direction: column;
       align-items: stretch;
-      gap: 24px;
-      padding: 16px 16px 24px;
+      /* From the top: packed to the end, a menu taller than the screen would hide its first links for good. */
+      justify-content: flex-start;
+      gap: 16px;
+      margin-left: 0;
+      padding: 14px 16px 18px;
       border: 1px solid var(--glass-edge);
       border-radius: 28px;
       /* Nearly opaque, so the page behind does not show through the links. */
@@ -430,26 +481,29 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     }
 
     .site-nav__list {
-      flex-direction: column;
+      flex-flow: column nowrap;
+      flex: none;
       align-items: stretch;
       gap: 2px;
     }
 
+    /* Rows just tall enough for a thumb, so the whole menu and its buttons show at once on most phones. */
     .site-nav__item > a {
       width: 100%;
-      padding: 14px 16px;
+      padding: 8px 16px;
       font-size: 1.15rem;
       border-radius: 14px;
     }
 
-    .site-nav__caret {
+    /* The branches are listed right under it. */
+    .site-nav__item :global(.site-nav__caret) {
       display: none;
     }
 
     .site-nav__sub {
       position: static;
       min-width: 0;
-      padding: 0 0 8px 12px;
+      padding: 0 0 6px 12px;
       background: none;
       border: 0;
       box-shadow: none;
@@ -465,24 +519,73 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       transform: none;
     }
 
-    .site-nav__cta {
-      flex-direction: column;
+    .site-nav__sub a {
+      padding-block: 6px;
     }
 
-    .site-nav__cta .btn--ghost {
-      display: inline-flex;
+    /* Side by side, or one above the other where there isn't room. */
+    .site-nav__cta {
+      flex-wrap: wrap;
     }
 
     .site-nav__cta .btn {
-      min-height: 52px;
+      flex: 1 1 150px;
+      width: auto;
+      min-height: 50px;
+      padding: 8px 14px;
+    }
+
+    .site-nav__call-more {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
     }
   }
 
-  /* Phones: tighter spacing, so the logo and both buttons fit down to 320px. */
+  /* Tablets, and phones held sideways: the pages on the left with the centres beside them, and a sheet only as tall
+     as that, so the menu and its buttons show at once. */
+  @media (min-width: 600px) and (max-width: 1180px) {
+    .site-nav {
+      bottom: auto;
+      max-height: calc(100vh - var(--header-gap) - var(--header-h) - 16px);
+      max-height: calc(100dvh - var(--header-gap) - var(--header-h) - 16px);
+      padding: 18px 20px 20px;
+    }
+
+    .site-nav__list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 20px;
+    }
+
+    .has-sub {
+      grid-column: 2;
+      grid-row: 1 / span 6;
+      padding-left: 20px;
+      border-left: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
+    }
+  }
+
+  /* The bar is lower here (global.css), and so is the logo. */
+  @media (max-width: 640px) {
+    .site-header__brand {
+      --logo-h: 42px;
+    }
+  }
+
+  /* Phones: the logo takes all the room beside the two buttons, down to 320px. */
   @media (max-width: 480px) {
     .site-header__inner {
-      gap: 12px;
-      padding-inline: 16px;
+      gap: 4px;
+      padding-inline: 16px 14px;
+    }
+
+    .site-header__brand {
+      --logo-h: 38px;
+      margin-right: 6px;
     }
 
     .menu-toggle,
@@ -490,13 +593,18 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       width: 44px;
       height: 44px;
     }
+  }
 
-    .mode-toggle {
-      margin-left: -4px;
+  /* The smallest phones: the line under the logo is a size smaller, clear of the menu button. */
+  @media (max-width: 350px) {
+    .site-header__brand {
+      --logo-h: 30px;
     }
   }
 
+  /* While the menu is open. The pointer also makes iPhones and iPads report a tap beside it, which closes it. */
   :global(body.no-scroll) {
     overflow: hidden;
+    cursor: pointer;
   }
 </style>

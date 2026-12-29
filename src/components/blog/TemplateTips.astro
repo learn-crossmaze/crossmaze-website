@@ -21,7 +21,7 @@ const tones = ['coral', 'sky', 'green', 'sun', 'navy'];
 ---
 
 <section class="page-hero tips-hero">
-  <FloatingShapes />
+  <FloatingShapes photo={Boolean(photo)} />
   <div class:list={['container', 'tips-hero__inner', { 'tips-hero__inner--photo': photo }]}>
     <div>
       <PostCrumbs post={post} />
@@ -83,11 +83,6 @@ const tones = ['coral', 'sky', 'green', 'sun', 'navy'];
     grid-template-columns: 1.2fr 0.8fr;
     align-items: center;
     gap: clamp(28px, 5vw, 64px);
-  }
-
-  /* The page set's big drifting doodle would sit behind the photo and poke out above its frame. */
-  .tips-hero :global(.fx__shape--page-1) {
-    display: none;
   }
 
   .tips-hero h1 {

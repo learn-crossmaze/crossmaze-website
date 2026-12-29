@@ -130,6 +130,19 @@ const button = { label: post.cta?.label || 'Book a school visit', link: post.cta
     letter-spacing: 0.06em;
   }
 
+  /* Phones: the badge and the date on one row and the label under them, so a long one ("Announcements")
+     doesn't push the date out of the card. */
+  @media (max-width: 480px) {
+    .notice__top {
+      flex-wrap: wrap;
+    }
+
+    .notice__top .eyebrow {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+
   .notice h1 {
     font-size: clamp(1.9rem, 4.4vw, 2.9rem);
   }

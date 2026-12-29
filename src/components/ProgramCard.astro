@@ -92,6 +92,10 @@ const { program, sizes = '(max-width: 551px) calc(100vw - 32px), (max-width: 879
   :global(:root:not([data-mode='dark'])) .program-card__ages {
     color: color-mix(in oklab, var(--badge-fg) 80%, #000);
   }
+  /* And a little lighter at night, over the darkened photo. */
+  :global(:root[data-mode='dark']) .program-card__ages {
+    color: color-mix(in oklab, var(--badge-fg) 65%, var(--ink));
+  }
   .program-card__body {
     display: flex;
     flex-direction: column;

@@ -24,11 +24,11 @@
 }
 
 :root[data-season='diwali'] {
-  --garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='30' viewBox='0 0 72 30'%3E%3Cpath d='M0 3 Q18 13 36 3 T72 3' fill='none' stroke='%23b4541a' stroke-width='1.6'/%3E%3Cpath d='M36 4 q-5 9 0 19 q5 -10 0 -19z' fill='%233f9a4a'/%3E%3Cpath d='M36 6 v15' stroke='%232c7a37' stroke-width='.8'/%3E%3Cg transform='translate%2817 11%29'%3E%3Ccircle r='7' fill='%23ff9f1c'/%3E%3Ccircle r='7' fill='none' stroke='%23ffbf47' stroke-width='2.4' stroke-dasharray='2 1.6'/%3E%3Ccircle r='2.6' fill='%23e8590c'/%3E%3C/g%3E%3Cg transform='translate%2855 11%29'%3E%3Ccircle r='7' fill='%23ffd23f'/%3E%3Ccircle r='7' fill='none' stroke='%23ffe58a' stroke-width='2.4' stroke-dasharray='2 1.6'/%3E%3Ccircle r='2.6' fill='%23ff9f1c'/%3E%3C/g%3E%3C/svg%3E");
+  --garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='30' viewBox='0 0 72 30'%3E%3Cpath d='M0 3 Q18 13 36 3 Q54 13 72 3' fill='none' stroke='%23b4541a' stroke-width='1.6'/%3E%3Cpath d='M36 4 q-5 9 0 19 q5 -10 0 -19z' fill='%233f9a4a'/%3E%3Cpath d='M36 6 v15' stroke='%232c7a37' stroke-width='.8'/%3E%3Cg transform='translate%2817 11%29'%3E%3Ccircle r='7' fill='%23ff9f1c'/%3E%3Ccircle r='7' fill='none' stroke='%23ffbf47' stroke-width='2.4' stroke-dasharray='2 1.6'/%3E%3Ccircle r='2.6' fill='%23e8590c'/%3E%3C/g%3E%3Cg transform='translate%2855 11%29'%3E%3Ccircle r='7' fill='%23ffd23f'/%3E%3Ccircle r='7' fill='none' stroke='%23ffe58a' stroke-width='2.4' stroke-dasharray='2 1.6'/%3E%3Ccircle r='2.6' fill='%23ff9f1c'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 :root[data-season='winter'] {
-  --garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='28' viewBox='0 0 60 28'%3E%3Cpath d='M0 3 Q15 13 30 3 T60 3' fill='none' stroke='%232f5d3a' stroke-width='1.4'/%3E%3Cg transform='translate%2815 9%29 rotate%288%29'%3E%3Crect x='-2.6' y='-1' width='5.2' height='4' rx='1' fill='%235b6472'/%3E%3Cellipse cy='9' rx='4.6' ry='7' fill='%23ff4d6d'/%3E%3Cellipse cx='-1.4' cy='6.5' rx='1.2' ry='2.4' fill='%23fff' opacity='.6'/%3E%3C/g%3E%3Cg transform='translate%2845 9%29 rotate%28-8%29'%3E%3Crect x='-2.6' y='-1' width='5.2' height='4' rx='1' fill='%235b6472'/%3E%3Cellipse cy='9' rx='4.6' ry='7' fill='%23ffd23f'/%3E%3Cellipse cx='-1.4' cy='6.5' rx='1.2' ry='2.4' fill='%23fff' opacity='.6'/%3E%3C/g%3E%3Cg transform='translate%2830 4%29'%3E%3Crect x='-2.4' y='-1' width='4.8' height='3.6' rx='1' fill='%235b6472'/%3E%3Cellipse cy='7.6' rx='4' ry='6' fill='%233ad1e6'/%3E%3C/g%3E%3C/svg%3E");
+  --garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='28' viewBox='0 0 60 28'%3E%3Cpath d='M0 3 Q15 13 30 3 Q45 13 60 3' fill='none' stroke='%232f5d3a' stroke-width='1.4'/%3E%3Cg transform='translate%2815 9%29 rotate%288%29'%3E%3Crect x='-2.6' y='-1' width='5.2' height='4' rx='1' fill='%235b6472'/%3E%3Cellipse cy='9' rx='4.6' ry='7' fill='%23ff4d6d'/%3E%3Cellipse cx='-1.4' cy='6.5' rx='1.2' ry='2.4' fill='%23fff' opacity='.6'/%3E%3C/g%3E%3Cg transform='translate%2845 9%29 rotate%28-8%29'%3E%3Crect x='-2.6' y='-1' width='5.2' height='4' rx='1' fill='%235b6472'/%3E%3Cellipse cy='9' rx='4.6' ry='7' fill='%23ffd23f'/%3E%3Cellipse cx='-1.4' cy='6.5' rx='1.2' ry='2.4' fill='%23fff' opacity='.6'/%3E%3C/g%3E%3Cg transform='translate%2830 4%29'%3E%3Crect x='-2.4' y='-1' width='4.8' height='3.6' rx='1' fill='%235b6472'/%3E%3Cellipse cy='7.6' rx='4' ry='6' fill='%233ad1e6'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 :root[data-season='tricolour'] {
@@ -36,7 +36,7 @@
 }
 
 :root[data-season='holi'] {
-  --garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='26' viewBox='0 0 64 26'%3E%3Cpath d='M0 4 Q16 12 32 4 T64 4' fill='none' stroke='%238a6fb0' stroke-width='1.3'/%3E%3Cpath d='M10 9 c4 -3 9 0 8 4 c3 2 1 7 -3 6 c-1 4 -7 3 -7 -1 c-4 -1 -3 -7 2 -9z' fill='%23ff4fa3'/%3E%3Ccircle cx='30' cy='12' r='3.6' fill='%23ffd23f'/%3E%3Ccircle cx='36' cy='18' r='2.2' fill='%233ad1e6'/%3E%3Cpath d='M48 8 c4 -2 8 1 7 5 c3 3 0 7 -4 5 c-2 3 -7 1 -6 -3 c-3 -2 -1 -7 3 -7z' fill='%237bd16b'/%3E%3Ccircle cx='58' cy='19' r='2' fill='%239b5cff'/%3E%3C/svg%3E");
+  --garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='26' viewBox='0 0 64 26'%3E%3Cpath d='M0 4 Q16 12 32 4 Q48 12 64 4' fill='none' stroke='%238a6fb0' stroke-width='1.3'/%3E%3Cpath d='M10 9 c4 -3 9 0 8 4 c3 2 1 7 -3 6 c-1 4 -7 3 -7 -1 c-4 -1 -3 -7 2 -9z' fill='%23ff4fa3'/%3E%3Ccircle cx='30' cy='12' r='3.6' fill='%23ffd23f'/%3E%3Ccircle cx='36' cy='18' r='2.2' fill='%233ad1e6'/%3E%3Cpath d='M48 8 c4 -2 8 1 7 5 c3 3 0 7 -4 5 c-2 3 -7 1 -6 -3 c-3 -2 -1 -7 3 -7z' fill='%237bd16b'/%3E%3Ccircle cx='58' cy='19' r='2' fill='%239b5cff'/%3E%3C/svg%3E");
 }
 
 /* Fairy lights twinkle; diyas' marigolds glow softly. Still for visitors who prefer reduced motion. */
@@ -54,9 +54,41 @@
   }
 }
 
+/* The greeting's bar or the event's, whichever comes first, starts below the string. */
+:root[data-season] main > :nth-child(1 of :is(.greet-bar, .event-bar):not([hidden])) {
+  margin-top: 33px;
+}
+
 @media (max-width: 760px) {
   :root[data-season] .season-garland {
     height: 20px;
+  }
+
+  :root[data-season] main > :nth-child(1 of :is(.greet-bar, .event-bar):not([hidden])) {
+    margin-top: 23px;
+  }
+}
+
+/* The drawings that sit right under the menu bar make way for the string: the ones above a photo (the home page's, a
+   branch's, a blog post's) and, on tablets and phones, the inner pages' big one. */
+:root[data-season] .fx--photo .fx__shape {
+  display: none;
+}
+
+/* The home page's biggest hangs a little lower, so it doesn't bob up into the string. */
+:root[data-season] .fx__shape--home-1 {
+  top: calc(var(--top) + 24px);
+}
+
+@media (min-width: 901px) {
+  :root[data-season] .fx__shape--home-2 {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  :root[data-season] .fx__shape--page-1 {
+    display: none;
   }
 }
 

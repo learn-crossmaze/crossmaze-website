@@ -242,7 +242,7 @@ const jsonLd = {
   visitHref="#enquire"
 >
   <section class="page-hero branch-hero">
-    <FloatingShapes />
+    <FloatingShapes photo={Boolean(cover)} />
     <div class:list={['container', 'branch-hero__inner', { 'branch-hero__inner--text': !cover }]}>
       <div class="branch-hero__text">
         <nav aria-label="Breadcrumb">
@@ -647,11 +647,6 @@ const jsonLd = {
     .branch-hero__inner {
       grid-template-columns: minmax(0, 1fr);
     }
-  }
-
-  /* The page set's big drifting doodle would sit behind the photo and poke out above its frame. */
-  .branch-hero :global(.fx__shape--page-1) {
-    display: none;
   }
 
   /* The text column is the width the heading's first lines (the eyebrow) may take (global.css). */
@@ -1386,7 +1381,8 @@ const jsonLd = {
     width: 100%;
     height: 100%;
     border: 0;
-    border-radius: calc(var(--radius-photo-sm) - 5px);
+    /* The frame's own corners: some themes give each corner its own size, which a sum can't be done with. */
+    border-radius: inherit;
   }
 
   .visit__details .btn {

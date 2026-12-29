@@ -149,7 +149,7 @@ const themeConfig = {
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#0b1d5e" />
+    <meta name="theme-color" content={themes[0].color} />
     <!-- Ownership checks carried over from the old Wix site, so Google Search Console, Bing Webmaster
          Tools and Facebook keep crossmaze.in verified after the move (README, "Point the domain"). -->
     <meta name="google-site-verification" content="shOo5K-NNlQUoMGB8ooNIUNwAGMrjaCVGU5fU5U4iRo" />
@@ -199,7 +199,7 @@ const themeConfig = {
         };
         var list = c.rotation;
 
-        // ?theme=meadow previews a theme for the rest of the visit; ?theme=auto returns to the setting.
+        // ?theme=aurora previews a theme for the rest of the visit; ?theme=auto returns to the setting.
         var asked = new URLSearchParams(location.search).get('theme');
         if (asked === 'auto') put(session, 'cm-theme-preview', '');
         else if (byId[asked]) put(session, 'cm-theme-preview', asked);

@@ -81,7 +81,7 @@ export interface SiteContent {
    * closes it (components/EventBar.astro).
    */
   events?: SiteEvent[];
-  /** For parents already at Crossmaze (header and footer): the LITMUS parents' page and the parents' app. */
+  /** For parents already at Crossmaze (the footer's Parent login): the LITMUS parents' page and the parents' app. */
   parents?: { portal?: string; appAndroid?: string; appIos?: string };
 }
 

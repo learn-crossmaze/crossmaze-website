@@ -9,11 +9,14 @@ const year = new Date().getFullYear();
 // The company name is edited in the admin panel and may already end with a full stop ("… Pvt. Ltd.").
 const legalName = site.legalName.trim();
 const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
+// For parents already at Crossmaze (Site settings → For parents at Crossmaze).
+const hasApp = Boolean(parents.appAndroid || parents.appIos);
+const hasParents = Boolean(parents.portal) || hasApp;
 ---
 
 <footer class="site-footer">
   <div class="container">
-    <div class="site-footer__grid">
+    <div class:list={['site-footer__grid', { 'site-footer__grid--no-parents': !hasParents }]}>
       <div class="site-footer__about">
         <p class="site-footer__blurb">
           A Montessori-based preschool and day care helping children in Electronic City and Begur grow into
@@ -32,35 +35,6 @@ const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
             <Icon name="Mail" size={18} />
             <a href={`mailto:${site.admissionsEmail}`}>{site.admissionsEmail}</a>
           </li>
-          {
-            parents.portal && (
-              <li>
-                <Icon name="UserRound" size={18} />
-                <a href={parents.portal}>Parents’ page (sign in)</a>
-              </li>
-            )
-          }
-          {
-            (parents.appAndroid || parents.appIos) && (
-              <li>
-                <Icon name="Smartphone" size={18} />
-                <span>
-                  Crossmaze Care app:{' '}
-                  {parents.appAndroid && (
-                    <a href={parents.appAndroid} target="_blank" rel="noopener">
-                      Android
-                    </a>
-                  )}
-                  {parents.appAndroid && parents.appIos && ' · '}
-                  {parents.appIos && (
-                    <a href={parents.appIos} target="_blank" rel="noopener">
-                      iPhone
-                    </a>
-                  )}
-                </span>
-              </li>
-            )
-          }
         </ul>
       </div>
 
@@ -105,8 +79,41 @@ const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
         </div>
       </div>
 
-      <a href="/" class="site-footer__brand" aria-label={`${site.fullName} – home`}>
-        <Logo />
+      {
+        /* The parent login lives here, at the bottom of every page (not in the menu, which is for new families). */
+        hasParents && (
+          <div class="site-footer__parents">
+            {parents.portal && (
+              <a class="btn btn--ghost" href={parents.portal}>
+                <Icon name="UserRound" size={20} />
+                Parent login
+              </a>
+            )}
+            <p>
+              For families already at Crossmaze
+              {hasApp && (
+                <span class="site-footer__apps">
+                  Crossmaze Care app:{' '}
+                  {parents.appAndroid && (
+                    <a href={parents.appAndroid} target="_blank" rel="noopener">
+                      Android
+                    </a>
+                  )}
+                  {parents.appAndroid && parents.appIos && ' · '}
+                  {parents.appIos && (
+                    <a href={parents.appIos} target="_blank" rel="noopener">
+                      iPhone
+                    </a>
+                  )}
+                </span>
+              )}
+            </p>
+          </div>
+        )
+      }
+
+      <a href="/" class="site-footer__brand">
+        <Logo /><span class="sr-only"> – home</span>
       </a>
     </div>
 
@@ -162,28 +169,28 @@ const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
     box-shadow: var(--glass-rim), var(--shadow);
   }
 
-  .site-footer a {
+  .site-footer a:not(.btn) {
     color: var(--ink);
     text-decoration: none;
   }
 
-  .site-footer a:hover {
+  .site-footer a:not(.btn):hover {
     color: var(--navy);
     text-decoration: underline;
   }
 
-  /* Wide screens: the about block (blurb, then contacts) beside the three link groups and close to
-     their height, and the logo under the groups at the right, signing the footer off above the
-     bottom row (far from the header's logo, even on a short page). Tablets: the about block on top
-     (its contacts beside the blurb once there is room), the three groups in one row under it and the
-     logo at the right below them. Phones: Explore and Programs side by side, the branches below in
-     the same two columns, then the logo at the right. */
+  /* Wide screens: the about block (blurb, then contacts) beside the three link groups; under them the
+     parent login at the left and the logo at the right, signing the footer off above the bottom row
+     (far from the header's logo, even on a short page). Tablets: the about block on top (its contacts
+     beside the blurb once there is room), the three groups in one row under it, then the parent login
+     and the logo. Phones: Explore and Programs side by side, the branches below in the same two
+     columns, then the parent login across the width and the logo in the middle. */
   .site-footer__grid {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     grid-template-areas:
       'about groups'
-      'about brand';
+      'parents brand';
     gap: 28px 40px;
   }
 
@@ -203,14 +210,57 @@ const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
     gap: 32px 24px;
   }
 
+  /* A button and, beside it, who it is for. */
+  .site-footer__parents {
+    grid-area: parents;
+    align-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+
+  .site-footer__parents p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .site-footer__apps {
+    display: block;
+  }
+
+  .site-footer .site-footer__apps a {
+    text-decoration: underline;
+  }
+
   @media (max-width: 900px) {
+    .site-footer__grid {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'about about'
+        'groups groups'
+        'parents brand';
+      gap: 36px 32px;
+    }
+  }
+
+  @media (max-width: 700px) {
     .site-footer__grid {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         'about'
         'groups'
+        'parents'
         'brand';
       gap: 36px;
+    }
+
+    .site-footer__grid--no-parents {
+      grid-template-areas:
+        'about'
+        'groups'
+        'brand';
     }
   }
 
@@ -225,6 +275,13 @@ const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
   @media (max-width: 480px) {
     .site-footer__grid {
       gap: 32px;
+    }
+    .site-footer__parents {
+      justify-content: center;
+      text-align: center;
+    }
+    .site-footer__parents .btn {
+      width: 100%;
     }
     .site-footer__groups {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -255,8 +312,15 @@ const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
     max-width: 100%;
   }
 
-  .site-footer .site-footer__brand,
-  .site-footer .site-footer__brand:hover {
+  /* Phones: in the middle, under the parent login. */
+  @media (max-width: 480px) {
+    .site-footer__brand {
+      justify-self: center;
+    }
+  }
+
+  .site-footer a.site-footer__brand,
+  .site-footer a.site-footer__brand:hover {
     text-decoration: none;
   }
 
@@ -327,5 +391,30 @@ const copyright = /[.!?]$/.test(legalName) ? legalName : `${legalName}.`;
     display: flex;
     flex-wrap: wrap;
     gap: 8px 18px;
+  }
+
+  /* Touch screens: a little more room between the links, so a finger finds the right one. */
+  @media (pointer: coarse) {
+    .site-footer__links,
+    .site-footer__contact,
+    .site-footer__social {
+      gap: 14px 18px;
+    }
+
+    /* Beside their icons these are boxes, not words in a line: the room for the finger (global.css) is taken back. */
+    .site-footer__contact a {
+      padding-block: 7px;
+      margin-block: -7px;
+    }
+  }
+
+  @media (pointer: coarse) and (max-width: 480px) {
+    .site-footer__group--branches .site-footer__links {
+      margin-bottom: -14px;
+    }
+
+    .site-footer__group--branches .site-footer__links li {
+      padding-bottom: 14px;
+    }
   }
 </style>

@@ -133,24 +133,24 @@
   ],
   "theme": {
     "mode": "daily",
-    "fixed": "pastel",
+    "fixed": "space",
     "rotation": [
-      "pastel",
-      "meadow",
-      "ocean",
-      "crayon",
-      "calm",
-      "candy",
-      "tropical"
+      "space",
+      "tinker",
+      "music",
+      "skygarden",
+      "time",
+      "aurora",
+      "forest"
     ],
     "weekdays": {
-      "mon": "pastel",
-      "tue": "meadow",
-      "wed": "ocean",
-      "thu": "crayon",
-      "fri": "calm",
-      "sat": "candy",
-      "sun": "tropical"
+      "mon": "space",
+      "tue": "tinker",
+      "wed": "music",
+      "thu": "skygarden",
+      "fri": "time",
+      "sat": "aurora",
+      "sun": "forest"
     },
     "dark": "device",
     "daylight": true,
