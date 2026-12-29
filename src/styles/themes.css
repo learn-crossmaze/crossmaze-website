@@ -988,11 +988,11 @@
   --shadow-tint: 0 0 0;
 }
 
-/* Winky Sans sets its figures close together: a little more room in a branch's phone number. Not in "Call a centre"
-   (data-call-picker), which shows no number; in the menu bar a wider button also makes the logo smaller. */
+/* Winky Sans only has figures of uneven heights, untidy in a branch's phone number: that button takes the text font.
+   Not "Call a centre" (data-call-picker), which shows no number. */
 :root[data-theme='forest'] .btn[href^='tel:']:not(.btn--sm):not([data-call-picker]) {
-  letter-spacing: 0.02em;
-  word-spacing: 0.12em;
+  font-family: var(--font-body);
+  font-weight: 800;
 }
 
 /* The class times on a branch page let the green glass through, which turns the amber one brown: at night they keep the
