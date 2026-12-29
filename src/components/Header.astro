@@ -146,10 +146,15 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       sub.addEventListener('focusout', release);
       sub.addEventListener('mouseleave', release);
     }
+    // Back to a page the browser kept as it was left, with the menu open over it.
+    addEventListener('pageshow', function (e) {
+      if (e.persisted) setOpen(false);
+    });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
+      // In the list of centres that the menu's Call button opens, Escape closes only that list.
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
       if (!isOpen()) {
-        if (sub && sub.matches(':hover, :focus-within') && !document.querySelector('dialog[open]')) {
+        if (sub && sub.matches(':hover, :focus-within')) {
           // From one of the centres back to "Branches", which stays in view.
           if (sub.contains(document.activeElement)) sub.querySelector('a').focus();
           sub.classList.add('is-dismissed');
@@ -641,7 +646,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       bottom: auto;
       max-height: calc(100vh - var(--header-gap) - var(--header-h) - 16px);
       max-height: calc(100dvh - var(--header-gap) - var(--header-h) - 16px);
-      padding: 18px 20px 20px;
+      padding: 18px 20px;
       scroll-padding-bottom: 96px;
     }
 

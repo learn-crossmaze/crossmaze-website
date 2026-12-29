@@ -217,7 +217,7 @@ export async function setUpBar(bar: HTMLElement, data: GreetingData) {
   if (data.settings.popupAfter != null) openLater(ids, year, today, data, bar, data.settings.popupAfter);
 }
 
-/** Opens the pop-up by itself after a wait, once a day, unless the visitor is busy or closed the bar. */
+/** Opens the pop-up by itself after a wait, once a day, unless the visitor is busy (typing, in a pop-up or in the menu) or closed the bar. */
 function openLater(ids: string[], year: number, today: string, data: GreetingData, bar: HTMLElement, seconds: number) {
   const KEY = 'cm-greet-shown';
   try {
@@ -226,7 +226,10 @@ function openLater(ids: string[], year: number, today: string, data: GreetingDat
     return; // No memory of the day (private browsing): leave it to the bar rather than open on every visit.
   }
   setTimeout(() => {
-    const busy = document.activeElement?.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]');
+    const busy =
+      document.activeElement?.closest('input, textarea, select, [contenteditable]') ||
+      document.querySelector('dialog[open]') ||
+      document.body.classList.contains('no-scroll');
     if (bar.hidden || busy || document.hidden) return;
     try {
       localStorage.setItem(KEY, today);

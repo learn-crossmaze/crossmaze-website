@@ -15,13 +15,19 @@
   position: absolute;
   z-index: 40;
   top: calc(var(--header-gap) * 2 + var(--header-h) - 3px);
-  left: max(8px, calc((100% - var(--container)) / 2 - 22px));
-  right: max(8px, calc((100% - var(--container)) / 2 - 22px));
+  /* --gone: the scroll bar's room while a pop-up is open (below). */
+  left: max(8px, calc((100% - var(--gone, 0px) - var(--container)) / 2 - 22px));
+  right: calc(max(8px, calc((100% - var(--gone, 0px) - var(--container)) / 2 - 22px)) + var(--gone, 0px));
   height: 30px;
   pointer-events: none;
   /* Only whole pieces, stretched a little to fit: no bulb is cut at the end. */
   background: var(--garland) round no-repeat 0 0 / auto 100%;
   filter: drop-shadow(0 3px 4px rgb(var(--shadow-tint) / 12%));
+}
+
+/* The page behind a pop-up has no scroll bar (global.css): the string stays where it was. */
+body:has(dialog[open]) .season-garland {
+  --gone: var(--scroll-bar, 0px);
 }
 
 /* The open menu covers it, except for its two ends. */

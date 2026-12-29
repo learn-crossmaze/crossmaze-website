@@ -153,7 +153,7 @@ const batchChoices = askBatch
   import '../scripts/forms';
   import { ageOn, ageText, findClass, shortDate, todayInIndia, unfinished, validBirthDate, type FinderProgram } from '../scripts/classFinder';
 
-  // "Work it out from the date of birth": fills in the child's age, and the program when none is chosen yet,
+  // "Work it out from the date of birth": fills in the child's age, and the program unless the parent has chosen one,
   // and says which class fits (classes go by the age on 1 June). The date itself has no name, so it isn't sent.
   for (const box of document.querySelectorAll<HTMLElement>('[data-dob-box]')) {
     const form = box.closest('form');
@@ -172,6 +172,8 @@ const batchChoices = askBatch
       toggle.setAttribute('aria-expanded', String(!box.hidden));
       if (!box.hidden) dob.focus();
     });
+    /** The program filled in here, which a corrected date may change again. */
+    let filled = '';
     dob.addEventListener('change', () => {
       if (!dob.value || unfinished(dob.value)) return;
       if (!validBirthDate(dob.value, today)) {
@@ -189,8 +191,10 @@ const batchChoices = askBatch
       note.textContent = fit
         ? `${fit.name}${year ? ` in ${year}` : ''}: your child will be ${ageText(answer.age)} on ${shortDate(answer.on)}.`
         : `Your child will be ${ageText(answer.age)} on ${shortDate(answer.on)}.`;
-      if (fit && (!program.value || program.value === 'Not sure yet') && [...program.options].some((o) => o.value === fit.name)) {
-        program.value = fit.name;
+      const name = fit && [...program.options].some((o) => o.value === fit.name) ? fit.name : '';
+      const mine = program.value !== '' && program.value === filled;
+      if (name !== program.value && (mine || (name && ['', 'Not sure yet'].includes(program.value)))) {
+        program.value = filled = name;
         program.dispatchEvent(new Event('change', { bubbles: true }));
       }
     });

@@ -288,7 +288,7 @@ body:is(.no-scroll, :has(dialog[open])) {
   padding-right: var(--scroll-bar, 0px);
 }
 
-body:is(.no-scroll, :has(dialog[open])) .whatsapp-fab {
+body:is(.no-scroll, :has(dialog[open])) :is(.whatsapp-fab, .action-bar) {
   margin-right: var(--scroll-bar, 0px);
 }
 
