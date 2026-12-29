@@ -870,6 +870,11 @@ h1 > .eyebrow > svg {
     filter 0.2s ease;
 }
 
+/* With larger letters the words wrap; the icon keeps its size. */
+.btn > svg {
+  flex: none;
+}
+
 .btn:hover {
   color: var(--btn-fg);
   transform: translateY(-1px);
@@ -1493,14 +1498,13 @@ form[data-sending] :is(input, select, textarea) {
     position: static !important;
   }
 
-  h1,
-  h2,
-  h3 {
+  /* Not alone at the foot of a page. */
+  :is(h1, h2, h3, .eyebrow, .tips-num) {
     break-after: avoid;
   }
 
   /* Not cut in two by the end of a page. */
-  :is(.grid > *, .strip__track > *, .step-list__items > li, .timetable__row, .field, .ratio-frame, .section-heading, .program__intro, .amenities, img, figure, tr) {
+  :is(.grid > *, .strip__track > *, .step-list__items > li, .steps__item, .timetable__row, .field, .ratio-frame, .section-heading, .program__intro, .amenities, img, figure, tr) {
     break-inside: avoid;
   }
 }
