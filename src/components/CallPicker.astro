@@ -292,8 +292,13 @@ const titleId = `${channel}-picker-title`;
     font-size: 1.08rem;
   }
 
+  /* Where it takes two lines, "Electronic City · 560099" stays together. */
   .call-picker__name .muted {
     font-size: 0.9rem;
+    text-wrap: balance;
+  }
+  .call-picker__pin {
+    white-space: nowrap;
   }
 
   .call-picker__tag {

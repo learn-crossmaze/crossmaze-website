@@ -336,6 +336,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       visibility 0.15s;
   }
 
+  /* Bridges the gap under "Branches", so the list stays open on the mouse's way to it. */
   .site-nav__sub::before {
     content: '';
     position: absolute;
@@ -547,6 +548,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       backdrop-filter: var(--glass-blur);
       box-shadow: var(--glass-rim), var(--shadow-lift);
       overflow-y: auto;
+      /* What the keyboard moves to stops above the two buttons at the foot. */
+      scroll-padding-bottom: 150px;
     }
 
     .is-open .site-nav {
@@ -585,6 +588,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       opacity: 1;
       visibility: visible;
       transform: none;
+    }
+
+    /* No gap to bridge here: it would lie over the lower edge of the link above. */
+    .site-nav__sub::before {
+      content: none;
     }
 
     .has-sub:hover .site-nav__sub,
@@ -634,6 +642,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       max-height: calc(100vh - var(--header-gap) - var(--header-h) - 16px);
       max-height: calc(100dvh - var(--header-gap) - var(--header-h) - 16px);
       padding: 18px 20px 20px;
+      scroll-padding-bottom: 96px;
     }
 
     .site-nav__list {
