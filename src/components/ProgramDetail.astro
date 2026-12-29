@@ -359,6 +359,17 @@ const sizes =
     }
   }
 
+  /* Fingers need room between the lines of centres (a link's own padding takes no room). */
+  @media (pointer: coarse) {
+    .program__facts div:has(a) {
+      line-height: 1.95;
+    }
+
+    .program__facts dd a {
+      padding-block: 5px;
+    }
+  }
+
   .program__foot .btn {
     flex: none;
   }

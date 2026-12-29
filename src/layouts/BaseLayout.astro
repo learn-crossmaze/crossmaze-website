@@ -326,17 +326,19 @@ const themeConfig = {
     <CallPicker channel="whatsapp" />
 
     {/* On a branch page, a chat with that centre; elsewhere the list of centres (CallPicker.astro). */}
-    {
-      whatsappHref ? (
-        <a class="whatsapp-fab" href={whatsappHref} target="_blank" rel="noopener" data-branch={whatsappBranch} aria-label="Chat with this centre on WhatsApp">
-          <Icon name="MessageCircle" size={26} />
-        </a>
-      ) : (
-        <a class="whatsapp-fab" href="/branch" data-whatsapp-picker aria-label="Chat with your nearest centre on WhatsApp">
-          <Icon name="MessageCircle" size={26} />
-        </a>
-      )
-    }
+    <aside class="whatsapp-corner" aria-label="WhatsApp">
+      {
+        whatsappHref ? (
+          <a class="whatsapp-fab" href={whatsappHref} target="_blank" rel="noopener" data-branch={whatsappBranch} aria-label="Chat with this centre on WhatsApp">
+            <Icon name="MessageCircle" size={26} />
+          </a>
+        ) : (
+          <a class="whatsapp-fab" href="/branch" data-whatsapp-picker aria-label="Chat with your nearest centre on WhatsApp">
+            <Icon name="MessageCircle" size={26} />
+          </a>
+        )
+      }
+    </aside>
 
     {/* Phones: Call, WhatsApp and Book a visit always within reach at the bottom of the screen (it takes the
         WhatsApp button's place). On a branch page Call and WhatsApp reach that centre; elsewhere they open the
@@ -414,13 +416,13 @@ const themeConfig = {
       }
 
       @media (max-width: 760px) {
-        :global(body:has(:is(input, textarea, select):focus)) .whatsapp-fab {
+        :global(body:has(:is(input, textarea, select):focus)) .whatsapp-corner {
           visibility: hidden;
         }
       }
 
       @media (max-width: 760px) and (min-height: 481px) {
-        .whatsapp-fab {
+        .whatsapp-corner {
           display: none;
         }
 
