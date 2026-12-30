@@ -130,7 +130,7 @@ export const siteSchema: Field[] = [
     type: 'group',
     help: 'A “Parent login” button at the bottom of every page, for families already at Crossmaze, with the app’s links beside it. Leave an app link empty to leave that app out. Changes show after you publish.',
     fields: [
-      { key: 'portal', label: 'Parents’ page in LITMUS', type: 'url', placeholder: 'https://litmus.crossmaze.in/parents' },
+      { key: 'portal', label: 'Parents’ page in LITMUS', type: 'url', placeholder: 'https://parent.crossmaze.in/' },
       { key: 'appAndroid', label: 'Crossmaze Care app on Google Play', type: 'url', placeholder: 'https://play.google.com/store/apps/details?id=…' },
       { key: 'appIos', label: 'Crossmaze Care app on the App Store', type: 'url', placeholder: 'https://apps.apple.com/in/app/…' },
     ],

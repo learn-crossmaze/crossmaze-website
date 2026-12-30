@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-30-parent-login-address",
+  "description": "The Parent login button opens the parents' own address, parent.crossmaze.in, instead of a page on the staff's LITMUS address (asked by the school)",
+  "changes": [
+    {
+      "doc": "content/site",
+      "field": "parents.portal",
+      "from": "https://litmus.crossmaze.in/parents",
+      "to": "https://parent.crossmaze.in/"
+    }
+  ]
+}
