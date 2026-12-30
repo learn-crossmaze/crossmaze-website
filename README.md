@@ -144,7 +144,7 @@ To see which posts and ads bring enquiries, add tags to the links you share, e.g
 
 ### For parents
 
-**Site settings → For parents at Crossmaze**: a **Parent login** button at the bottom of every page opens LITMUS's parents' page (`https://litmus.crossmaze.in/parents`). It isn't in the menu, which is for new families and leaves its room to the logo. Add the Crossmaze Care app's Google Play and App Store links there and they show beside the button; empty links are left out.
+**Site settings → For parents at Crossmaze**: a **Parent login** button at the bottom of every page opens LITMUS's parents' page (`https://parent.crossmaze.in/`; families never get a `litmus.crossmaze.in` address). It isn't in the menu, which is for new families and leaves its room to the logo. Add the Crossmaze Care app's Google Play and App Store links there and they show beside the button; empty links are left out.
 
 ### Calls
 
@@ -294,7 +294,7 @@ The email is on **Zoho** (US data centre, zoho.com, at the switch; India data ce
 | TXT `zoho._domainkey`, `1522905413783._domainkey`, `1121755._domainkey` | Zoho Mail, Zoho Books and ZeptoMail (now Zoho CPaaS) signature (DKIM) keys |
 | CNAME `bounce-zem`, `mail`, `forms` | ZeptoMail (now Zoho CPaaS) bounces, Zoho webmail and Zoho Forms |
 | TXT `_dmarc` `v=DMARC1; p=none;` | Email policy: no enforcement, as today |
-| CNAME `litmus`, `staging`; TXT `_acme-challenge.staging` | LITMUS |
+| CNAME `litmus`, `parent`, `employee`, `staging`; TXT `_acme-challenge.staging` | LITMUS |
 
 Wix's own email records are not copied: the CNAMEs `s1._domainkey`, `s2._domainkey`, `sel1._domainkey`, `sel2._domainkey` and `sg` only let Wix send newsletters and automatic replies as @crossmaze.in (Zoho uses none of them), and Wix's `_dmarc` CNAME (to `_dmarc.wixemails.com`, the same `p=none` but with reports going to Wix's supplier) is replaced by your own TXT.
 
@@ -494,7 +494,7 @@ On 26 October 2026 the school also confirmed:
 - **Timings and batches** on the branch pages are correct.
 - **Facility photos**: the four stock photos (CCTV surveillance, Fire safe, Parents’ communication app, Trained caregivers) are licensed; the school bought them.
 - **Enquiries** go to LITMUS, which sends the email alerts.
-- **Feedback** from parents goes through the LITMUS parents portal; the old Wix feedback addresses redirect there.
+- **Feedback** from parents goes through the LITMUS parents portal; the old Wix feedback addresses redirect there (`parent.crossmaze.in`). The old staff addresses, such as `/onboarding-staff` and `/feedback/employee`, go to the employee portal (`employee.crossmaze.in`); both are in `firebase.json`.
 - **Founders** are not shown on the website for now. They can be filled in later (admin panel → Site settings → About page: each founder's name, role, photo and a few lines), then switched on with **Show the founders on the About page** and published.
 
 Later on 26 October 2026 the school confirmed:
