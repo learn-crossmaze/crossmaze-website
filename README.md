@@ -494,7 +494,7 @@ On 26 October 2026 the school also confirmed:
 - **Timings and batches** on the branch pages are correct.
 - **Facility photos**: the four stock photos (CCTV surveillance, Fire safe, Parents’ communication app, Trained caregivers) are licensed; the school bought them.
 - **Enquiries** go to LITMUS, which sends the email alerts.
-- **Feedback** from parents goes through the LITMUS parents portal; the old Wix feedback addresses redirect there.
+- **Feedback** from parents goes through the LITMUS parents portal; the old Wix feedback addresses redirect there (`parent.crossmaze.in`). The old staff addresses, such as `/onboarding-staff` and `/feedback/employee`, go to the employee portal (`employee.crossmaze.in`); both are in `firebase.json`.
 - **Founders** are not shown on the website for now. They can be filled in later (admin panel → Site settings → About page: each founder's name, role, photo and a few lines), then switched on with **Show the founders on the About page** and published.
 
 Later on 26 October 2026 the school confirmed:
