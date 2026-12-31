@@ -15,6 +15,7 @@ It needs Node 22.18 or later, ImageMagick (`convert`) and Playwright with Chromi
 
 - **Words and facts** are in `content.mjs`, copied from the live website (which the admin panel edits, so it is ahead of `content/*.json`). After changing something on the website, run the check, correct `content.mjs`, and build again. Timings go only on each centre's own page.
 - **No centre heads**: the school asked to leave out their names, photos and profiles, as they may change.
+- **Ages**: programs show the age requirement ("2 years or older on 1 June"), not a range of years, as the school asked.
 - **Photos** are the website's own, downloaded from Storage on the first build. They, and the PDFs, are not committed. Don't use stock or AI-made pictures (the yoga photo has an AI generator's mark in its corner).
 - **The school year and the birth dates** for each class work themselves out: from November, the next June's year, as on the website.
 - **QR codes** carry `utm_source=prospectus`, so their enquiries show in Submissions as "Poster (QR code)"; links tapped in the PDF show as "A link the school shared".

@@ -150,7 +150,7 @@ export async function build() {
     ${box(15, 50, 150, `<p class="lead">Classes go by your child’s age on 1 June, when the school year starts.</p>`)}
     ${doodle('planet', 168, 22, 28)}
     ${P.map((p, i) => { const [x, y] = stops[i]; return `<a href="#p${7 + i}">${box(x - 13, y - 13, 26, `<span class="bead b${[3, 2, 0, 1][i]}" style="width:26mm;height:26mm;border-width:1.6mm;font-size:23pt">${p.years}+</span>`)}${box(x + 15, y - 6.5, 50, `<h3 style="font-size:16pt;background:#fff;border-radius:8mm;padding:1mm 4mm;display:inline-block" class="nw">${p.name}</h3>`)}</a>`; }).join('')}
-    ${box(15, 212, 180, `<table><tr><th>Class for ${YEAR}</th><th>Age group</th><th>Your child was born between</th></tr>${P.map((p, i) => `<tr><td><b>${p.name}${p.also ? ` (${p.also})` : ''}</b></td><td>${p.ages}</td><td>${born(p.years).join(' and ')}</td></tr>`).join('')}<tr><td><b>${DC.name}</b></td><td>${DC.ages}</td><td>With or without a Crossmaze class</td></tr></table>`, 'padding:3mm 5mm', 'glass')}
+    ${box(15, 212, 180, `<table><tr><th>Class for ${YEAR}</th><th>Age requirement</th><th>Your child was born between</th></tr>${P.map((p, i) => `<tr><td><b>${p.name}${p.also ? ` (${p.also})` : ''}</b></td><td>${p.joining}</td><td>${born(p.years).join(' and ')}</td></tr>`).join('')}<tr><td><b>${DC.name}</b></td><td>${DC.ages}</td><td>With or without a Crossmaze class</td></tr></table>`, 'padding:3mm 5mm', 'glass')}
   `, { name: 'Find your child’s class' });
 
   /* 7–10 Programs */
@@ -160,8 +160,8 @@ export async function build() {
     page(p.tone, `
       ${svg(maze({ x: cx, y: 58, core: 76, rings: 3, width: 9.5, seed: 20 + i, entry: left ? 60 : 120, stroke: 3, colors: 'var(--c)' }))}
       ${pic(p.photo, cx - 73, -15, 146, 146, `background-size:auto 100%;background-position:${p.at}`, 'round')}
-      ${box(15, 166, 180, `<div style="display:flex;align-items:center;gap:5mm"><h2 style="font-size:46pt" class="nw">${p.name}</h2>${p.also ? `<span class="display" style="font-size:22pt;font-weight:500;color:var(--d);padding-top:3mm">${p.also}</span>` : ''}<span class="pill" style="margin-left:auto;font-size:14pt">${p.ages}</span></div><p class="display" style="font-size:16pt;font-weight:500;color:var(--d);margin-top:1mm">${p.headline}</p>`)}
-      ${box(15, 201, 90, `<p style="font-size:11.5pt;font-weight:600">${p.lead}</p>${p.text.map((t) => `<p class="muted" style="margin-top:3mm">${t}</p>`).join('')}<p style="margin-top:4mm"><b class="strong">Who can join:</b> ${p.joining}</p>`)}
+      ${box(15, 166, 180, `<div style="display:flex;align-items:center;gap:5mm"><h2 style="font-size:46pt" class="nw">${p.name}</h2>${p.also ? `<span class="display" style="font-size:22pt;font-weight:500;color:var(--d);padding-top:3mm">${p.also}</span>` : ''}<span class="pill nw" style="margin-left:auto;font-size:13pt">${p.joining}</span></div><p class="display" style="font-size:16pt;font-weight:500;color:var(--d);margin-top:1mm">${p.headline}</p>`)}
+      ${box(15, 201, 90, `<p style="font-size:11.5pt;font-weight:600">${p.lead}</p>${p.text.map((t) => `<p class="muted" style="margin-top:3mm">${t}</p>`).join('')}`)}
       ${box(115, 201, 80, `<h3 style="margin-bottom:2.4mm;font-size:15pt">${p.focusTitle}</h3><ul class="ticks">${p.focus.map((t) => `<li>${icon('check')}${t}</li>`).join('')}</ul>`)}
     `, { name: p.name });
   });

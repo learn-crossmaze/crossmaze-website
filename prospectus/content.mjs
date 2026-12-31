@@ -72,25 +72,25 @@ export const approach = {
 };
 
 export const programs = [
-  { id: 'play', name: 'Play Group', ages: '2 – 3 years', years: 2, tone: 'sun', photo: 'props', at: '36% 50%',
+  { id: 'play', name: 'Play Group', years: 2, tone: 'sun', photo: 'props', at: '36% 50%',
     headline: 'Where learning meets fun and friendship', joining: '2 years or older on 1 June',
     lead: 'Play Group is one of the most delightful ways for your child to begin a journey of discovery. It is a place to learn about the world, make friends and practise essential social skills.',
     text: ['We gently support children as they transition from home to school, offering reassurance, familiar routines, warm interactions, and individual attention to help them settle in comfortably.'],
     focusTitle: 'What children build',
     focus: ['Physical development', 'Problem-solving', 'Communication', 'Sensory and social skills', 'Creative Expression and Imagination', 'Health, Hygiene, and Healthy Routines'] },
-  { id: 'nursery', name: 'Nursery', ages: '3 – 4 years', years: 3, tone: 'green', photo: 'paint', at: '46% 50%',
+  { id: 'nursery', name: 'Nursery', years: 3, tone: 'green', photo: 'paint', at: '46% 50%',
     headline: 'Where comfort and confidence flourish', joining: '3 years or older on 1 June',
     lead: 'The Nursery years mark an exciting stage where curiosity blossoms, communication grows, and children begin discovering their own abilities.',
     text: ['Through Montessori-inspired activities, storytelling, music, art, movement, and collaborative play, children develop essential skills in a way that feels engaging, natural, and enjoyable.'],
     focusTitle: 'What children build',
     focus: ['Self-discovery and self-esteem', 'Effective communication', 'Early academic foundations', 'Creativity and thematic exploration', 'Physical Development and Motor Skills', 'Social and Emotional Development', 'Environmental Awareness and Real-World Learning', 'Health, Hygiene, and Healthy Routines'] },
-  { id: 'junior', name: 'Junior KG', also: 'LKG', ages: '4 – 5 years', years: 4, tone: 'coral', photo: 'circle', at: '52% 50%',
+  { id: 'junior', name: 'Junior KG', also: 'LKG', years: 4, tone: 'coral', photo: 'circle', at: '52% 50%',
     headline: 'Nurturing all-round development', joining: '4 years or older on 1 June',
     lead: 'The Junior KG years are a wonderful stage of growing confidence, expanding curiosity, and discovering new possibilities.',
     text: ['Our teachers introduce children to foundational literacy and numeracy through engaging, age-appropriate activities that build phonics awareness, vocabulary, early reading and writing readiness, number sense, pattern recognition, and logical thinking.'],
     focusTitle: 'Focus areas',
     focus: ['Numeracy', 'Literacy', 'Fine motor skills', 'Logical thinking', 'Problem-solving', 'Montessori and Practical Life Skills', 'Art, Creativity, and Imagination', 'Communication and Confidence Building', 'Cultural Awareness and Values'] },
-  { id: 'senior', name: 'Senior KG', also: 'UKG', ages: '5 – 6 years', years: 5, tone: 'sky', photo: 'friends', at: '50% 50%',
+  { id: 'senior', name: 'Senior KG', also: 'UKG', years: 5, tone: 'sky', photo: 'friends', at: '50% 50%',
     headline: 'Preparing for school success', joining: '5 years or older on 1 June',
     lead: 'Senior KG marks the beginning of an exciting transition from foundational learning to a world of deeper understanding, independent thinking, and growing responsibility.',
     text: ['Through storytelling, show-and-tell, presentations, group discussions, role-play, and collaborative activities, children learn to articulate their thoughts, express their opinions, ask meaningful questions, and communicate with clarity.'],
@@ -99,7 +99,7 @@ export const programs = [
 ];
 
 export const daycare = {
-  name: 'Day Care', ages: '2 – 8 years', headline: 'Day care and enrichment, where learning meets safety', joining: '2 to 8 years, with or without a Crossmaze class',
+  name: 'Day Care', ages: '2 to 8 years', headline: 'Day care and enrichment, where learning meets safety', joining: '2 to 8 years, with or without a Crossmaze class',
   lead: 'Dedicated, trained caregivers keep children safe at all times, so working parents have peace of mind while they are at work.',
   ways: [['sun', 'The full day', 'Children can spend the full day with us'], ['sunset', 'After class', 'stay on after their morning class'], ['heart', 'Day care alone', 'or come for day care alone, without joining a class'], ['bus', 'After school', 'Children from other schools, up to the age of 8, join us after school']],
   includes: ['Live CCTV for day care parents', 'The Crossmaze Care parents’ app', 'An air-conditioned sleeping room and indoor play areas', 'A clean, professional and welcoming atmosphere', 'Visiting instructors for art, craft, dance and more (additional charges may apply)', 'Pick-up from the nearest drop point of other schools’ buses'],
