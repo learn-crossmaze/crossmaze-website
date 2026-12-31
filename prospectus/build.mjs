@@ -142,7 +142,6 @@ export async function build() {
   `, { name: 'How children learn' });
 
   /* 6 Find your class */
-  const born = (years) => [`2 June ${start - years - 1}`, `1 June ${start - years}`];
   const stops = [[42, 98], [150, 122], [55, 158], [138, 186]];
   page('sun', `
     ${svg(`<path d="M-6 72C10 100 24 98 42 98C90 98 104 122 150 122C214 122 190 158 150 157C118 156 92 158 55 158C8 158 6 186 52 187C92 188 116 186 157 186C186 186 196 194 216 190" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M-6 72C10 100 24 98 42 98C90 98 104 122 150 122C214 122 190 158 150 157C118 156 92 158 55 158C8 158 6 186 52 187C92 188 116 186 157 186C186 186 196 194 216 190" fill="none" stroke="#ffc21a" stroke-width="1.2" stroke-dasharray="0 4" stroke-linecap="round"/>`)}
@@ -150,7 +149,7 @@ export async function build() {
     ${box(15, 50, 150, `<p class="lead">Classes go by your child’s age on 1 June, when the school year starts.</p>`)}
     ${doodle('planet', 168, 22, 28)}
     ${P.map((p, i) => { const [x, y] = stops[i]; return `<a href="#p${7 + i}">${box(x - 13, y - 13, 26, `<span class="bead b${[3, 2, 0, 1][i]}" style="width:26mm;height:26mm;border-width:1.6mm;font-size:23pt">${p.years}+</span>`)}${box(x + 15, y - 6.5, 50, `<h3 style="font-size:16pt;background:#fff;border-radius:8mm;padding:1mm 4mm;display:inline-block" class="nw">${p.name}</h3>`)}</a>`; }).join('')}
-    ${box(15, 212, 180, `<table><tr><th>Class for ${YEAR}</th><th>Age requirement</th><th>Your child was born between</th></tr>${P.map((p, i) => `<tr><td><b>${p.name}${p.also ? ` (${p.also})` : ''}</b></td><td>${p.joining}</td><td>${born(p.years).join(' and ')}</td></tr>`).join('')}<tr><td><b>${DC.name}</b></td><td>${DC.ages}</td><td>With or without a Crossmaze class</td></tr></table>`, 'padding:3mm 5mm', 'glass')}
+    ${box(15, 212, 180, `<table style="font-size:11pt"><tr><th>Class for ${YEAR}</th><th>Age requirement</th></tr>${P.map((p, i) => `<tr><td><b>${p.name}${p.also ? ` (${p.also})` : ''}</b></td><td>${p.joining}</td></tr>`).join('')}<tr><td><b>${DC.name}</b></td><td>${DC.joining}</td></tr></table>`, 'padding:3mm 5mm', 'glass')}
   `, { name: 'Find your child’s class' });
 
   /* 7–10 Programs */
