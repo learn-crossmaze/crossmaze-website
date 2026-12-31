@@ -512,6 +512,10 @@ On 27 October 2026 the school asked for:
 
 - **WhatsApp per centre**: no common WhatsApp number (+91 72599 21508 is no longer used for WhatsApp). The WhatsApp buttons ask which centre, and a centre's own page goes straight to that centre (see [WhatsApp](#whatsapp)).
 
+On 31 December 2026 the school confirmed:
+
+- **Ananth Nagar** has in-house transport too. Its page on the website doesn't list it yet: tick **In-house transport** under admin panel → Branches → Ananth Nagar → Amenities, then publish.
+
 ## Please verify before launch
 
 - [ ] **Branch phone numbers, addresses and map pins** come from the branch records behind the old www.crossmaze.in: The Hub +91 72040 21508, Neotown +91 73380 45201, SNN Greenbay +91 72595 10758, Neeladri Nagar +91 97409 21508 and Ananth Nagar +91 87225 70895. Call each number once to check it reaches the right centre. Neeladri Nagar's address changed from "Malligue Residency, 16th Cross Road" to "128, Gargeshwari, 13th Cross Road", as on the old site.

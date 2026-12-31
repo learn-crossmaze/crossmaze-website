@@ -164,7 +164,7 @@ export const centres = [
     lead: 'Step into a charming world crafted especially for children, where bright, airy classrooms, colourful surroundings, and thoughtfully curated spaces invite exploration and discovery.',
     text: 'Close to major offices and residential communities such as Concorde Epitome, Daadys Elixir, Prakruthi Solitaire, and Mahendra Aarna.',
     head: 'Dr. Megha Anand', bio: 'An educationist with over 13 years of experience, respected for her commitment to inspiring a love of learning. She builds strong teamwork among teachers and involves parents closely in their child’s education.',
-    batches, amenities: has('montessori', 'indoor', 'cctv', 'sleep', 'app', 'fire', 'classes', 'pantry'), photos: ['ananthHall', 'ananthTree', 'ananthClass', 'ananthSlide'] },
+    batches, amenities: has('montessori', 'indoor', 'cctv', 'sleep', 'app', 'fire', 'transport', 'pantry'), photos: ['ananthHall', 'ananthTree', 'ananthClass', 'ananthSlide'] },
 ];
 
 export const testimonials = [
