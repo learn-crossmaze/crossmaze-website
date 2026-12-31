@@ -1,0 +1,64 @@
+/* A4 pages, in millimetres. .sheet is the trimmed page; anything meant to run off the edge reaches 3mm past it. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --navy: #0a2463; --ink: #14234f; --muted: #46507a; --red: #ee4136; --sky: #169fe0; --green: #6dbb45; --sun: #ffc21a; --orange: #f7931e; --violet: #7b5bd6; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 400 10.2pt/1.5 Nunito; color: var(--ink); font-variant-numeric: lining-nums; }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+.sheet { position: absolute; left: 0; top: 0; width: 210mm; height: 297mm; }
+.print .page { width: 216mm; height: 303mm; }
+.print .sheet { left: 3mm; top: 3mm; }
+.bg { position: absolute; inset: -3mm; background: linear-gradient(170deg, var(--g1), var(--g2) 55%, var(--g3)); }
+.abs { position: absolute; }
+svg.over { position: absolute; left: 0; top: 0; width: 210mm; height: 297mm; overflow: visible; }
+
+.t-sun { --c: #ffc21a; --d: #8a5300; --l: #fff0c2; --g1: #fff6da; --g2: #fff1e4; --g3: #fdeef5; }
+.t-green { --c: #6dbb45; --d: #2f6d1c; --l: #dcf3cf; --g1: #eaf8e2; --g2: #f4faec; --g3: #e6f5fb; }
+.t-coral { --c: #ee4136; --d: #ab231a; --l: #ffdcd5; --g1: #ffece6; --g2: #fff3e8; --g3: #fff7dd; }
+.t-sky { --c: #169fe0; --d: #06608f; --l: #cfecfb; --g1: #e3f4fd; --g2: #eef4ff; --g3: #f1ecff; }
+.t-violet { --c: #7b5bd6; --d: #4b32b2; --l: #e2d9ff; --g1: #efeaff; --g2: #f6eefc; --g3: #ffeef0; }
+.t-navy { --c: #0a2463; --d: #0a2463; --l: #dbe4ff; --g1: #eaf0ff; --g2: #f3f0ff; --g3: #fff1e6; }
+
+h1, h2, h3, .display { font-family: Fredoka; color: var(--navy); font-weight: 600; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-size: 40pt; }
+h2 { font-size: 31pt; }
+h3 { font-size: 13.5pt; line-height: 1.2; letter-spacing: 0; }
+p { text-wrap: pretty; }
+.lead { font-size: 13pt; line-height: 1.5; color: var(--ink); text-wrap: balance; }
+.muted { color: var(--muted); }
+.glass { background: rgb(255 255 255 / 78%); border: .3mm solid #fff; border-radius: 6mm; }
+.photo { background-size: cover; background-position: center; border-radius: 6mm; }
+.ring { border: 1.6mm solid #fff; }
+.round { border-radius: 50%; }
+
+/* The coloured beads of the logo */
+.bead { display: grid; place-items: center; flex: none; width: 12mm; height: 12mm; border-radius: 50%; background: var(--b, var(--c)); border: .9mm solid #fff; color: var(--bt, #fff); font: 600 12pt/1 Fredoka; }
+.bead svg { width: 54%; height: 54%; stroke-width: 2.2; }
+.b0 { --b: #ee4136; } .b1 { --b: #169fe0; } .b2 { --b: #57a532; } .b3 { --b: #ffc21a; --bt: #0a2463; } .b4 { --b: #f7931e; --bt: #0a2463; } .b5 { --b: #7b5bd6; } .b6 { --b: #0a2463; }
+
+.folio { position: absolute; bottom: 8.5mm; font: 600 9pt/1 Fredoka; color: var(--navy); display: flex; align-items: center; gap: 2.5mm; }
+.folio b { display: grid; place-items: center; width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 600; }
+.folio.l { left: 15mm; } .folio.r { right: 15mm; flex-direction: row-reverse; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 2mm; }
+.chip { display: inline-flex; align-items: center; gap: 1.8mm; padding: 1.5mm 3.6mm; border-radius: 9mm; background: rgb(255 255 255 / 85%); font-weight: 700; font-size: 9.4pt; line-height: 1.25; color: var(--ink); }
+.chip svg { width: 4mm; height: 4mm; color: var(--d); flex: none; }
+.pill { display: inline-block; padding: 1.6mm 5mm; border-radius: 9mm; background: var(--navy); color: #fff; font: 600 12pt/1.2 Fredoka; }
+
+.item { display: flex; gap: 4mm; align-items: flex-start; }
+.item h3 { margin-bottom: .8mm; }
+.item p { font-size: 9.8pt; line-height: 1.45; color: var(--muted); }
+
+table { border-collapse: collapse; width: 100%; font-size: 9.8pt; }
+th { text-align: left; font: 600 9pt/1.2 Fredoka; color: var(--muted); }
+td, th { padding: 1.9mm 2mm; border-bottom: .25mm solid rgb(10 36 99 / 13%); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+td b, .strong { font-weight: 800; color: var(--navy); }
+.nw { white-space: nowrap; }
+
+.ticks { list-style: none; }
+.ticks li { position: relative; padding: .75mm 0 .75mm 7mm; font-weight: 700; font-size: 10pt; line-height: 1.35; }
+.ticks svg { position: absolute; left: 0; top: 1mm; width: 4.6mm; height: 4.6mm; padding: .8mm; border-radius: 50%; background: var(--c); color: #fff; stroke-width: 4; }
+.t-sun .ticks svg { color: var(--navy); }
+.tight { font-size: 9.2pt; } .tight td { padding: 1.02mm 2mm; line-height: 1.35; }
+a.nw { word-spacing: .12em; }

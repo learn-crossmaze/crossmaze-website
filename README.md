@@ -457,6 +457,10 @@ FIREBASE_STORAGE_BUCKET=demo-crossmaze.appspot.com ADMIN_EMAILS=you@example.com 
 - The admin panel lives in `src/admin/`. Its forms are generated from `src/admin/schemas.ts`, so adding a field there and in `src/data/content.ts` is all it takes.
 - Who can do what is decided by `firestore.rules` and `storage.rules`: full admins are listed in `admins/{email}`, branch admins in `branchAdmins/{email}` (`branches`: the branch slugs whose `centerHead` they may change). Blog posts record their writer in `createdBy`. The panel's menu (`NAV` in `src/admin/AdminApp.tsx`) only hides pages; the rules are what stop a branch admin, so test them with `npm run test:rules`.
 
+## Prospectus
+
+`prospectus/` builds the school's 24-page prospectus (one PDF to share, one for the printer) from the live website's words and photos: see [prospectus/README.md](prospectus/README.md).
+
 ## Search (SEO)
 
 What the code does, from the content in the admin panel:
