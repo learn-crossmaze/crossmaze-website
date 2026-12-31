@@ -34,5 +34,17 @@
     "@types/react-dom": "^19.3.0",
     "firebase-admin": "^14.5.0",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "~1.14.7"
+    },
+    "satori": {
+      "fflate": "^0.7.5"
+    },
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }
