@@ -5,7 +5,7 @@
 // with its ages and its batch times there, the address and phone, and a QR code to the centre's "Book a visit"
 // form, tagged so that enquiries from the poster show up as coming from it.
 import { branchPlace, branchUrl, shortName, type Branch } from '../data/branches';
-import { formatDays, rangeParts, type Batch } from '../data/batches';
+import { formatDays, formatTime, type Batch } from '../data/batches';
 import { programs } from '../data/programs';
 import { admissionsYear } from '../greetings/calendar';
 import { BACKGROUND, CARD, FOOT_RULE, INK, MUTED, TEXT, TITLE, glow, h, hasIcon, icon, img, label, loadLogo, measure, qrBox, star, unbroken, type Picture } from './picture';
@@ -45,8 +45,8 @@ const TONES: Record<string, [string, string]> = {
   navy: ['#e3ecff', '#14307f'],
 };
 
-/** A time range as the site shows it ("9:00 am – 12:30 pm", "9:00 – 11:30 am"), kept on one line. */
-const timeText = (b: Batch) => rangeParts(b.from, b.to).map((t) => t.replace(' ', '\u00a0')).join('\u00a0– ');
+/** A time range as the site shows it ("9:00 am – 12:30 pm"), kept on one line. */
+const timeText = (b: Batch) => [b.from, b.to].map((t) => formatTime(t).replace(' ', '\u00a0')).join('\u00a0– ');
 
 const MAX_LINES = 4;
 const NOTE_CHARS = 18;

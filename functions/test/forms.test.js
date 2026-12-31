@@ -23,9 +23,9 @@ test('accepts a complete admission enquiry and trims values', () => {
 });
 
 test('keeps the batch picked on a branch page, and does without one', () => {
-  const r = validateSubmission({ ...enquiry, batch: 'Morning · 9:00 – 11:30 am' });
+  const r = validateSubmission({ ...enquiry, batch: 'Morning · 9:00 am – 11:30 am' });
   assert.equal(r.ok, true);
-  assert.equal(r.data.batch, 'Morning · 9:00 – 11:30 am');
+  assert.equal(r.data.batch, 'Morning · 9:00 am – 11:30 am');
   assert.equal('batch' in validateSubmission(enquiry).data, false);
   assert.deepEqual(validateSubmission({ ...enquiry, batch: 'x'.repeat(121) }).errors, ['Batch is too long']);
 });

@@ -33,14 +33,8 @@ export function formatTime(hhmm: string): string {
   return `${h % 12 || 12}:${hhmm.slice(3)} ${h < 12 ? 'am' : 'pm'}`;
 }
 
-/** The two ends of a time range as shown: ["9:00", "11:30 am"] when both fall in the morning (or afternoon), else ["9:00 am", "12:30 pm"]. */
-export function rangeParts(from: string, to: string): [string, string] {
-  const [a, b] = [formatTime(from), formatTime(to)];
-  return [a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a, b];
-}
-
-/** "9:00 – 11:30 am", "9:00 am – 12:30 pm". */
-export const formatRange = (from: string, to: string) => rangeParts(from, to).join(' – ');
+/** "9:00 am – 11:30 am": both times say am or pm, also when it is the same (the school asked for it). */
+export const formatRange = (from: string, to: string) => `${formatTime(from)} – ${formatTime(to)}`;
 
 const order = weekdays.map(([key]) => key) as DayKey[];
 const short = (key: DayKey) => weekdays.find(([k]) => k === key)![1].slice(0, 3);
@@ -120,5 +114,5 @@ export const openingHoursSpecification = (batches: Batch[]) =>
     .filter((t) => t.dayKeys.length)
     .map((t) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: t.dayKeys.map(dayName), opens: t.from, closes: t.to }));
 
-/** The label a batch has in the enquiry form: "Morning · 9:00 – 11:30 am". */
+/** The label a batch has in the enquiry form: "Morning · 9:00 am – 11:30 am". */
 export const batchLabel = (b: Batch) => [b.name, formatRange(b.from, b.to)].filter(Boolean).join(' · ');
