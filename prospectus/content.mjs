@@ -132,38 +132,33 @@ export const facilities = [
 
 const amenity = { montessori: ['shapes', 'Montessori area'], indoor: ['blocks', 'Indoor play space'], outdoor: ['trees', 'Outdoor play area'], cctv: ['cctv', 'CCTV surveillance'], sleep: ['bed-double', 'Sleeping room'], app: ['smartphone', 'Mobile app for parents'], fire: ['flame', 'Fire safety'], transport: ['bus', 'In-house transport'], classes: ['building-2', 'Age-appropriate classrooms'], pantry: ['utensils', 'Dry pantry'] };
 const has = (...keys) => keys.map((k) => amenity[k]);
-const batches = [['Play Group', '9:00 – 11:30 am'], ['Nursery', '9:00 am – 12:30 pm'], ['Junior KG', '9:00 am – 1:00 pm'], ['Senior KG', '9:00 am – 1:00 pm'], ['Day Care', '9:00 am – 6:00 pm']];
+const batches = [['Play Group', '9:00 am – 11:30 am'], ['Nursery', '9:00 am – 12:30 pm'], ['Junior KG', '9:00 am – 1:00 pm'], ['Senior KG', '9:00 am – 1:00 pm'], ['Day Care', '9:00 am – 6:00 pm']];
 
 export const centres = [
   { slug: 'crossmaze-neotown', name: 'Neotown', area: 'Neotown, Thirupalya, Electronic City', tone: 'coral', size: '12,000 sq ft', capacity: '180 children', phone: '+91 73380 45201', pin: '560099', at: [12.8187096, 77.6641007],
     address: ['Kusumkunj, Site No. 3/4, opposite G.M. Infinite, Phase 1', 'Neotown, Thirupalya, Electronic City', 'Bengaluru, Karnataka'],
     lead: 'Crossmaze’s largest centre combines spacious, thoughtfully designed facilities with vibrant creative corners for little explorers.',
     text: 'Conveniently located near GM Infinite, GM Techie Town, Mahendra Arto Helix, The Green Terrace, Smondoville, and several other residential communities.',
-    head: 'Mrs. Aishwarya Sharma', bio: 'She holds a Master’s degree in English and Chemistry and a Bachelor of Education, and is a certified Montessori educator, with its focus on hands-on, personalised learning that sparks curiosity.',
     batches, amenities: has('montessori', 'indoor', 'cctv', 'sleep', 'app', 'fire', 'transport', 'pantry'), photos: ['stars', 'neoPlay', 'neoClass', 'neoHall'] },
   { slug: 'crossmaze-the-hub', name: 'The Hub', area: 'SNN – The Hub, Begur', tone: 'sun', size: '4,200 sq ft', capacity: '150 children', phone: '+91 72040 21508', pin: '560068', at: [12.8599357, 77.6131698],
     address: ['The Hub, in front of SNN Raj Serenity', 'Suraksha Nagar, Yelenahalli, Begur', 'Bengaluru, Karnataka'],
     lead: 'A thoughtfully designed preschool and daycare where every corner reflects care, comfort, and a love for little learners.',
     text: 'Easy access for families living at SNN Raj Serenity, Prestige Song of the South, and Windsor Troika, as well as nearby offices and residential communities.',
-    head: 'Mrs. Ruchika Bansal', bio: 'She leads with structure, fresh ideas and a people-first approach that benefits children and staff alike. Her love of yoga and mindfulness helps her create a calm, balanced and nurturing environment for every child.',
-    batches: [['Play Group (Morning)', '9:00 – 11:30 am'], ['Play Group (Afternoon)', '11:00 am – 1:30 pm'], ...batches.slice(1)], amenities: has('montessori', 'indoor', 'cctv', 'sleep', 'app', 'fire', 'transport', 'pantry'), photos: ['hubPlay', 'hubHall', 'hubClass', 'hubClass2'] },
+    batches: [['Play Group (Morning)', '9:00 am – 11:30 am'], ['Play Group (Afternoon)', '11:00 am – 1:30 pm'], ...batches.slice(1)], amenities: has('montessori', 'indoor', 'cctv', 'sleep', 'app', 'fire', 'transport', 'pantry'), photos: ['hubPlay', 'hubHall', 'hubClass', 'hubClass2'] },
   { slug: 'crossmaze-snn-greenbay', name: 'SNN Greenbay', area: 'SNN Raj Greenbay, Electronic City', tone: 'green', size: '3,200 sq ft', capacity: '144 children', phone: '+91 72595 10758', pin: '560100', at: [12.8529968, 77.6784227],
     address: ['G1, Commercial Complex (Creche), SNN Raj Greenbay', 'First Main Road, Electronic City Phase 2', 'Bengaluru, Karnataka'],
     lead: 'Spacious, well-ventilated classrooms filled with natural light, creating a comfortable and cheerful atmosphere for little learners.',
     text: 'Well-maintained classrooms, hygienic restrooms, and fully equipped indoor and outdoor play areas support children’s overall development.',
-    head: 'Mrs. Sheerin Seethara', bio: 'Her MBA gives her a broad view of educational management, and her warm, approachable manner makes her a trusted guide for children and parents alike.',
     batches, amenities: has('montessori', 'indoor', 'outdoor', 'cctv', 'sleep', 'app', 'fire', 'transport'), photos: ['bayGarden', 'bayMural', 'bayClass', 'bayPlay'] },
   { slug: 'crossmaze-neeladri', name: 'Neeladri Nagar', area: 'Neeladri Nagar, Electronic City', tone: 'sky', size: '7,200 sq ft', capacity: '200 children', phone: '+91 97409 21508', pin: '560100', at: [12.8406478, 77.6470351],
     address: ['128, Gargeshwari, 13th Cross Road', 'Neeladri Nagar, Electronic City Phase 1', 'Bengaluru, Karnataka'],
     lead: 'Step into a magical world of learning, where spacious, beautifully designed classrooms, vibrant interiors, and thoughtfully planned play areas spark curiosity and imagination.',
     text: 'Carefully designed play zones offer exciting opportunities for physical activity, social development, and imaginative play.',
-    head: 'Mrs. Pallavi Priya', bio: 'She holds a Master’s degree and a Diploma in Child Psychology, and has volunteered in schools in the UK, giving her a global view of education.',
     batches, amenities: has('montessori', 'indoor', 'outdoor', 'cctv', 'sleep', 'app', 'fire', 'transport'), photos: ['neelGarden', 'neelTree', 'neelMountains', 'neelClass'] },
   { slug: 'crossmaze-ananth-nagar', name: 'Ananth Nagar', area: 'Ananth Nagar, Electronic City', tone: 'violet', size: '3,000 sq ft', capacity: '144 children', phone: '+91 87225 70895', pin: '560100', at: [12.8360501, 77.6938421],
     address: ['Oleti Homes, 9th Cross Road', 'Ananth Nagar Phase 1, Kammasandra, Electronic City', 'Bengaluru, Karnataka'],
     lead: 'Step into a charming world crafted especially for children, where bright, airy classrooms, colourful surroundings, and thoughtfully curated spaces invite exploration and discovery.',
     text: 'Close to major offices and residential communities such as Concorde Epitome, Daadys Elixir, Prakruthi Solitaire, and Mahendra Aarna.',
-    head: 'Dr. Megha Anand', bio: 'An educationist with over 13 years of experience, respected for her commitment to inspiring a love of learning. She builds strong teamwork among teachers and involves parents closely in their child’s education.',
     batches, amenities: has('montessori', 'indoor', 'cctv', 'sleep', 'app', 'fire', 'transport', 'pantry'), photos: ['ananthHall', 'ananthTree', 'ananthClass', 'ananthSlide'] },
 ];
 

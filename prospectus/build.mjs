@@ -47,7 +47,6 @@ const photo = (name) => {
   if (!existsSync(out) || statSync(out).mtimeMs < statSync(src).mtimeMs) execFileSync('convert', [src, '-resize', '1500x1500>', '-quality', '80', out]);
   return pathToFileURL(out).href;
 };
-const headPhoto = (slug) => pathToFileURL(join(here, '../src/assets/heads', `${slug}.jpg`)).href;
 
 const icon = (name) => readFileSync(require.resolve(`lucide-static/icons/${name}.svg`), 'utf8').replace(/<!--.*?-->/s, '').replace(/\s(width|height)="24"/g, '').trim();
 const QRCode = require('qrcode');
@@ -235,13 +234,12 @@ export async function build() {
       ${box(15, 109, 118, `<h2 style="font-size:38pt" class="nw">${c.name}</h2><p class="display" style="font-size:13pt;font-weight:500;color:var(--d);margin-top:1mm">${c.area}</p>`)}
       ${box(137, 111, 58, `<div style="display:flex;gap:3mm">${[[c.size.split(' ')[0], 'sq ft carpet area'], [c.capacity.split(' ')[0], 'child capacity']].map(([n, t]) => `<div style="text-align:center;flex:1;padding:2.6mm 1mm" class="glass"><span class="display" style="font-size:18pt">${n}</span><br><span style="font-weight:700;font-size:8.4pt;line-height:1.2;display:block">${t}</span></div>`).join('')}</div>`)}
       ${box(15, 136, 100, `<p style="font-size:11pt;font-weight:600">${c.lead}</p><p class="muted" style="margin-top:2mm">${c.text}</p>`)}
-      ${pic(c.photos[1], 121, 137, 74, 43)}
-      ${pic(c.photos[2], 121, 183, 35.5, 28)}
-      ${pic(c.photos[3], 159.5, 183, 35.5, 28)}
-      ${box(15, 180, 101, `<div style="display:flex;gap:4mm;align-items:center"><div class="photo round ring" style="width:31mm;height:31mm;flex:none;background-image:url(${headPhoto(c.slug)})"></div><div><p style="font-weight:700;font-size:9pt;color:var(--d)">Centre head</p><h3>${c.head}</h3><p class="muted" style="font-size:9pt;line-height:1.38;margin-top:.6mm">${c.bio}</p></div></div>`)}
-      ${box(15, 216, 78, `<h3 style="margin:.6mm 0 .4mm 2mm">Timings</h3><table class="tight">${c.batches.map(([n, t]) => `<tr><td><b class="nw">${n}</b></td><td style="text-align:right" class="nw">${t}</td></tr>`).join('')}</table>`, 'padding:2mm 2.4mm;height:49mm', 'glass')}
-      ${box(97, 216, 98, `<div style="display:flex;gap:4mm;height:100%"><div style="flex:1"><h3>Visit us</h3><p style="font-size:9.4pt;line-height:1.4;margin:1mm 0 2mm">${c.address.join('<br>')} ${c.pin}</p><p class="display" style="font-size:15pt">${tel(c.phone)}</p></div><a href="${C.SITE}${url}?utm_source=prospectus&utm_medium=pdf" style="width:31mm;flex:none;text-align:center;font-weight:700;font-size:8.8pt;line-height:1.25">${await qr(url)}<span style="display:block;margin-top:1.4mm">Scan to book a visit</span></a></div>`, 'padding:4mm 5mm;height:49mm', 'glass')}
-      ${box(15, 269, 180, `<div class="chips" style="gap:1.4mm">${c.amenities.filter(([, t]) => /play|Montessori|Sleeping|transport/.test(t)).map(([ic, t]) => `<span class="chip nw" style="font-size:8.6pt;padding:1.2mm 2.6mm;gap:1.3mm">${icon(ic)}${t}</span>`).join('')}</div>`)}
+      ${pic(c.photos[1], 121, 137, 74, 46)}
+      ${pic(c.photos[2], 121, 186, 35.5, 31)}
+      ${pic(c.photos[3], 159.5, 186, 35.5, 31)}
+      ${box(15, 181, 101, `<h3 style="font-size:15pt;margin-bottom:1.6mm">At this centre</h3><ul class="ticks" style="columns:2;column-gap:4mm">${c.amenities.map(([ic, t]) => `<li class="nw">${icon('check')}${t}</li>`).join('')}</ul>`)}
+      ${box(15, 223, 78, `<h3 style="margin:.6mm 0 .4mm 2mm">Timings</h3><table class="tight">${c.batches.map(([n, t]) => `<tr><td><b class="nw">${n}</b></td><td style="text-align:right" class="nw">${t}</td></tr>`).join('')}</table>`, 'padding:2mm 2.4mm;height:49mm', 'glass')}
+      ${box(97, 223, 98, `<div style="display:flex;gap:4mm;height:100%"><div style="flex:1"><h3>Visit us</h3><p style="font-size:9.4pt;line-height:1.4;margin:1mm 0 2mm">${c.address.join('<br>')} ${c.pin}</p><p class="display" style="font-size:15pt">${tel(c.phone)}</p></div><a href="${C.SITE}${url}?utm_source=prospectus&utm_medium=pdf" style="width:31mm;flex:none;text-align:center;font-weight:700;font-size:8.8pt;line-height:1.25">${await qr(url)}<span style="display:block;margin-top:1.4mm">Scan to book a visit</span></a></div>`, 'padding:4mm 5mm;height:49mm', 'glass')}
     `, { name: c.name });
   }
 
