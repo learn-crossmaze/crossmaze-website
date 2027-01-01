@@ -5,6 +5,7 @@
 // with its ages and its batch times there, the address and phone, and a QR code to the centre's "Book a visit"
 // form, tagged so that enquiries from the poster show up as coming from it.
 import { branchPlace, branchUrl, shortName, type Branch } from '../data/branches';
+import { defaultIcon } from '../data/amenities';
 import { formatDays, formatTime, type Batch } from '../data/batches';
 import { programs } from '../data/programs';
 import { admissionsYear } from '../greetings/calendar';
@@ -108,7 +109,7 @@ export async function centrePoster(branch: Branch, today = todayInIndia()): Prom
         h(
           'div',
           { width: s(68), height: s(68), flexShrink: 0, borderRadius: s(22), alignItems: 'center', justifyContent: 'center', backgroundColor: bg },
-          img(icon(hasIcon(program.icon) ? program.icon : 'Star', s(34), fg), s(34), s(34)),
+          img(icon(hasIcon(program.icon) ? program.icon : defaultIcon, s(34), fg), s(34), s(34)),
         ),
         h(
           'div',

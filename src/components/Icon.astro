@@ -1,5 +1,6 @@
 ---
 import * as icons from 'lucide-static';
+import { defaultIcon } from '../data/amenities';
 
 interface Props {
   name: string;
@@ -10,7 +11,8 @@ interface Props {
 }
 
 const { name, size = 24, strokeWidth = 2, label, class: className } = Astro.props;
-const svg = (icons as Record<string, unknown>)[name];
+// An item stored without an icon shows the default one, so it can't stop a publish. A misspelt name still does.
+const svg = (icons as Record<string, unknown>)[name || defaultIcon];
 if (typeof svg !== 'string') throw new Error(`Unknown lucide icon "${name}"`);
 
 const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"';
