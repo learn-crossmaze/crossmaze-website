@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
 import { clean, markChanged, same, useDoc } from '../data';
 import type { Field } from '../schemas';
 import { Icon, SchemaForm, forStorage, formProblem } from './fields';
@@ -14,8 +14,7 @@ export function DocEditor({ path, title, intro, schema }: { path: string; title:
   const { data, loading, error } = useDoc<Obj>(services.db, path);
   const [draft, setDraft] = useState<Obj | null>(null);
   const [saving, setSaving] = useState(false);
-  // Other pages save into the same document (the “Ask us” chat's switch): this form has only its own fields, and
-  // what the others have saved stays as it is, also when that was after this form was opened.
+  // Other pages save into the same document (the “Ask us” chat's switch): this form has and saves only its own fields.
   const own = (value: Obj = {}) => Object.fromEntries(Object.entries(value).filter(([key]) => schema.some((field) => field.key === key)));
   const dirty = draft !== null && !same(forStorage(schema, draft, true), forStorage(schema, own(data), true));
   useUnsavedWarning(dirty);
@@ -38,7 +37,7 @@ export function DocEditor({ path, title, intro, schema }: { path: string; title:
     }
     setSaving(true);
     try {
-      await setDoc(doc(services.db, path), clean({ ...data, ...forStorage(schema, draft) }));
+      await updateDoc(doc(services.db, path), clean(forStorage(schema, draft)));
       await markChanged(services.db, email);
       toast('ok', 'Saved. Press Publish when you’re ready to update the website.');
     } catch (e) {

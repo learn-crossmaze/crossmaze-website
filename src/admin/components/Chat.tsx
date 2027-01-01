@@ -154,14 +154,19 @@ const TRY_LINK = `${SITE_URL}/?chat=try`;
 function ShowCard({ show }: { show: (typeof SHOW)[number]['value'] }) {
   const { services, email } = useSession();
   const toast = useToast();
+  const [saving, setSaving] = useState(false);
+  useUnsavedWarning(saving);
 
   const pick = async (choice: (typeof SHOW)[number]) => {
+    setSaving(true);
     try {
       await setDoc(doc(services.db, 'content/site'), { chat: { show: choice.value } }, { merge: true });
       await markChanged(services.db, email);
       toast('ok', show === 'on' ? `${choice.saved} Press Publish to take the button off the website.` : choice.saved);
     } catch (e) {
       toast('error', errorText(e));
+    } finally {
+      setSaving(false);
     }
   };
   const copy = () =>
@@ -172,7 +177,7 @@ function ShowCard({ show }: { show: (typeof SHOW)[number]['value'] }) {
 
   return (
     <section className="card">
-      <h2 id="chat-show">On the website</h2>
+      <h2 id="chat-show">On the website{saving && ' (saving…)'}</h2>
       <div className="choices" role="radiogroup" aria-labelledby="chat-show">
         {SHOW.map((choice) => (
           <div key={choice.value} className={`choice ${show === choice.value ? 'on' : ''}`}>
@@ -211,25 +216,30 @@ const AI_NOTES: Record<Ai, string> = {
 };
 const ALL_AIS = Object.keys(AIS) as Ai[];
 
+/** What was changed but not saved yet: still there after a look at another page of the panel. */
+let unsaved: Partial<ChatSettings> = {};
+
 function SettingsCard({ saved }: { saved: ChatSettings }) {
   const { services } = useSession();
   const toast = useToast();
   // Only what was changed here, so the rest follows what is stored.
-  const [changes, setChanges] = useState<Partial<ChatSettings>>({});
+  const [changes, setChanges] = useState(unsaved);
   const [saving, setSaving] = useState(false);
   const draft = { ...saved, ...changes };
   const dirty = !same(draft, saved);
-  const change = (next: Partial<ChatSettings>) => setChanges({ ...changes, ...next });
-  useUnsavedWarning(dirty);
+  const change = (next: Partial<ChatSettings>) => setChanges((unsaved = { ...unsaved, ...next }));
+  useUnsavedWarning(dirty || saving);
 
   const save = async () => {
-    const { model, dailyLimit, extra } = draft;
+    const { model, dailyLimit } = draft;
+    const extra = draft.extra.trim();
     if (!Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > MAX_DAILY) return toast('error', `Questions a day must be a whole number from 1 to ${MAX_DAILY}.`);
+    if (extra.length > MAX_EXTRA) return toast('error', `Extra facts can have ${MAX_EXTRA} characters at most. Make them shorter, then save.`);
     setSaving(true);
     try {
-      await setDoc(doc(services.db, 'private/chat'), { model, dailyLimit, extra: extra.trim() });
+      await setDoc(doc(services.db, 'private/chat'), { model, dailyLimit, extra });
       // What was typed in the meantime stays, not saved yet.
-      setChanges((now) => Object.fromEntries(Object.entries(now).filter(([key, value]) => value !== draft[key as keyof ChatSettings])));
+      setChanges((unsaved = Object.fromEntries(Object.entries(unsaved).filter(([key, value]) => value !== draft[key as keyof ChatSettings]))));
       toast('ok', 'Saved. The chat works with it within a minute.');
     } catch (e) {
       toast('error', errorText(e));
@@ -269,7 +279,6 @@ function SettingsCard({ saved }: { saved: ChatSettings }) {
         <textarea
           id="chat-extra"
           rows={10}
-          maxLength={MAX_EXTRA}
           value={draft.extra}
           placeholder={'For example:\nAdmissions for the next school year open on [date].\nThe centres are closed on [dates].'}
           onChange={(e) => change({ extra: e.target.value })}

@@ -147,14 +147,18 @@ export function ClaudePage() {
               Call, WhatsApp and Book a visit.
             </li>
             <li>
-              <ConsoleLink path="/keys/api-keys">API keys</ConsoleLink> → <b>Create key</b>: name “Crossmaze website”, Expires “Never”, Linked account: your
-              own name, Scope: the “Crossmaze website” workspace. Copy the key: Anthropic shows it only once.
+              <ConsoleLink path="/keys/api-keys">API keys</ConsoleLink> → <b>Create key</b> (if it first offers other ways to connect, choose{' '}
+              <b>Somewhere else</b>): name “Crossmaze website”, Expires “Never”, Linked account: your own name, Scope: the “Crossmaze website”
+              workspace. Copy the key: Anthropic shows it only once.
             </li>
             <li>
               Paste it here, press <b>Save</b>, then <b>Test</b>.
             </li>
           </ol>
-          <p className="muted">LITMUS keeps its own key, so the two never get in each other’s way.</p>
+          <p className="muted">
+            LITMUS has its own key, so the costs stay apart and each can be stopped alone. Both are paid from the same Anthropic account: when its
+            credit, or a monthly limit set for the whole account, is used up, both stop.
+          </p>
         </div>
       </div>
     </>

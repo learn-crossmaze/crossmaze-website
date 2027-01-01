@@ -177,10 +177,10 @@ An **Ask us** button (beside the WhatsApp button; on phones, in the bar at the b
 - **Extra facts:** things parents ask that the website doesn't say, such as holidays, documents or fees if the school wants them known. The chat tells them to anyone who asks. Write amounts in full (₹45,000, not 45k). They work within a minute, without Publish.
 - **What parents asked**, with the answers. **Not answered** shows the questions the chat had no answer to: the best guide to what to add to the website or the Extra facts. Conversations are deleted after 30 days.
 
-**Setting it up, once.** The website has its own key in the school's Anthropic account (LITMUS has another), so the costs stay apart and each can be limited or stopped alone.
+**Setting it up, once.** The website has its own key in the school's Anthropic account (LITMUS has another), so the costs stay apart and each can be limited or stopped alone. Both are paid from that account: when its credit, or a monthly limit set for the whole account, is used up, both stop.
 
 1. Deploy the database rules and functions ([step 3](#3-deploy-the-database-rules-and-functions) below), then press **Publish** once.
-2. In the [Claude Console](https://platform.claude.com) (as an admin of the school's Anthropic organization): **Settings → Workspaces → Create workspace**, named “Crossmaze website”; **Spend limits → Workspace limits** → that workspace → **Set limit** beside Monthly spend limit; **API keys → Create key** with that workspace as its scope and **Never** as its expiry. The key is shown once.
+2. In the [Claude Console](https://platform.claude.com) (as an admin of the school's Anthropic organization): **Settings → Workspaces → Create workspace**, named “Crossmaze website”; **Spend limits → Workspace limits** → that workspace → **Set limit** beside Monthly spend limit; **API keys → Create key** (if it first offers other ways to connect: **Somewhere else**) with that workspace as its scope and **Never** as its expiry. The key is shown once.
 3. Admin panel → **Connections → Claude AI**: paste the key, **Save**, then **Test**.
 4. **Ask us chat → Try it** with the questions parents really ask, in every language you care about. Then choose **Only with the private link** and try it on your phone (no Publish needed). When you are happy with it, choose **On** and press **Publish**.
 

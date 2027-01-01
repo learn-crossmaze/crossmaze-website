@@ -76,9 +76,9 @@ const suggestions = centre
       id="ask-field"
       rows="1"
       maxlength="500"
+      dir="auto"
       placeholder="Type your question…"
-      enterkeyhint="send"
-      autocomplete="off"></textarea>
+      enterkeyhint="send"></textarea>
     <button type="submit" class="ask__send" aria-label="Send" disabled>
       <Icon name="SendHorizontal" size={20} />
     </button>
@@ -183,9 +183,9 @@ const suggestions = centre
   }
 
   /* Room under the footer, so the button never covers its last links. */
-  @media (min-width: 761px) {
+  @media (min-width: 761px), (max-height: 480px) {
     :global(:root[data-ask] body) {
-      padding-bottom: 20px;
+      padding-bottom: 40px;
     }
   }
 
@@ -196,9 +196,9 @@ const suggestions = centre
     position: fixed;
     inset: auto max(16px, env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 72px) auto;
     z-index: 45;
-    /* In rem, so it is wider for larger letters. */
+    /* In rem, as larger letters need a wider window, and make the menu bar above it higher. */
     width: min(25rem, 100% - 32px);
-    height: min(620px, 100vh - 190px);
+    height: min(620px, 100vh - 78px - 7rem);
     max-width: none;
     max-height: none;
     margin: 0;
@@ -232,13 +232,33 @@ const suggestions = centre
     background: transparent;
   }
 
-  /* Low windows (a phone held sideways): all the height under the menu bar, over the two buttons, and wider. */
+  /* Low windows: all the height under the menu bar, over the two buttons, and wider. */
   @media (max-height: 560px) {
     .ask {
       top: var(--top);
       bottom: max(10px, env(safe-area-inset-bottom));
       width: min(43rem, 100% - 32px);
       height: auto;
+    }
+  }
+
+  /* A phone held sideways, or a page made two or three times as large: over the menu bar, too. */
+  @media (max-height: 480px) {
+    .ask {
+      z-index: 60;
+      top: 8px;
+    }
+  }
+
+  /* Larger still: the window scrolls, with room for some lines of an answer. */
+  @media (max-height: 260px) {
+    .ask:not([data-typing]) {
+      overflow-y: auto;
+    }
+
+    .ask:not([data-typing]) .ask__log {
+      flex: none;
+      height: 140px;
     }
   }
 
@@ -455,6 +475,13 @@ const suggestions = centre
     animation-delay: 0.36s;
   }
 
+  /* Windows high contrast would give them the background's colour. */
+  @media (forced-colors: active) {
+    .ask__bubble--writing i {
+      background: CanvasText;
+    }
+  }
+
   @keyframes ask-dot {
     0%,
     60%,
@@ -484,6 +511,9 @@ const suggestions = centre
 
   /* ---------- The field and the small print */
   .ask__form {
+    /* Above the tap areas of the links below it. */
+    position: relative;
+    z-index: 1;
     display: flex;
     flex: none;
     align-items: flex-end;
@@ -493,6 +523,10 @@ const suggestions = centre
     border: 1.5px solid var(--field-edge);
     border-radius: 27px;
     background: var(--glass-thick);
+  }
+
+  .ask__form:has(.ask__field:disabled) {
+    opacity: 0.5;
   }
 
   .ask__form:focus-within {

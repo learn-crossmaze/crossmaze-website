@@ -140,7 +140,8 @@ function draw({ text, mine, lang, again, page, contact, centre, visit }: Bubble)
       button('ask-page').remove();
     }
     if (contact) {
-      if (visit) button('ask-visit').href = visit;
+      // On the contact page it stays with the form there (#enquire): another address would load the page again and empty it.
+      if (visit && location.pathname !== '/contact') button('ask-visit').href = visit;
       if (centre) {
         reach(button('call-picker'), 'call-picker', centre);
         reach(button('whatsapp-picker'), 'whatsapp-picker', centre);
@@ -297,10 +298,13 @@ export function carryOn() {
 /** A link was followed: the page it leads to gets the focus, not the button. */
 let leaving = false;
 dialog.addEventListener('close', () => {
+  // Unless the keyboard is on the page by now: it stays there.
+  const at = document.activeElement;
+  const back = !leaving && (!at || at === document.body || dialog.contains(at));
   for (const button of buttons) {
     button.setAttribute('aria-expanded', 'false');
     // Only the one on screen takes it.
-    if (!leaving) button.focus({ preventScroll: true });
+    if (back) button.focus({ preventScroll: true });
   }
   leaving = false;
   keep('cm-ask-open', '');
@@ -323,11 +327,13 @@ dialog.addEventListener('click', (event) => {
     show({ bubbles: [], draft: '' });
     cursor();
   } else if (link) {
-    // Out of the way of the form it leads to; on phones, of every place on this page.
-    const samePage = link.pathname === location.pathname && link.search === location.search;
+    // Out of the way of the form it leads to; on phones, of every place on this page. (WhatsApp opens the list of centres.)
+    const samePage = link.pathname === location.pathname && link.search === location.search && !link.matches('[data-whatsapp-picker]');
     if (link.matches('[data-ask-visit]') || (samePage && dialog.matches(':modal'))) {
       leaving = true;
       dialog.close();
+      // Now: the next page can be there before the browser says that the window has closed.
+      keep('cm-ask-open', '');
     }
   } else if (target.closest('[data-ask-close]')) {
     dialog.close();
@@ -338,17 +344,22 @@ dialog.addEventListener('click', (event) => {
   }
 });
 
-// The browser does this for phones, where the window is modal. Here it may belong to something else on the page.
+// The browser does this for phones, where the window is modal. Here it may be meant for another pop-up or for the menu.
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || event.isComposing || !dialog.open || document.querySelector('dialog:modal')) return;
-  const at = document.activeElement;
-  if (!at || at === document.body || dialog.contains(at) || at.matches('[data-ask-open]')) dialog.close();
+  if (!document.activeElement?.closest('.site-header')) dialog.close();
+});
+
+// Out of the way of the page's own fields, which the window may lie over.
+document.addEventListener('focusin', (event) => {
+  if (dialog.open && (event.target as Element).matches('input, select, textarea:not(.ask__field)')) dialog.close();
 });
 
 field.addEventListener('input', settle);
 field.addEventListener('keydown', (event) => {
-  // Keyboards for Hindi, Kannada and others use Enter to finish a word (229: older Safaris say so this way).
-  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+  // 229: the Enter that only finishes a word, on keyboards for Hindi, Kannada and others. (Not isComposing: on Android
+  // the last word is still open when someone taps "Send" on the keyboard.)
+  if (event.key !== 'Enter' || event.shiftKey || event.keyCode === 229) return;
   event.preventDefault();
   send();
 });
@@ -384,4 +395,3 @@ addEventListener('pageshow', (event) => {
 });
 
 show(kept() ?? talk);
-
