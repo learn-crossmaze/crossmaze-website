@@ -420,14 +420,14 @@ Link previews when the site is shared keep the usual picture: changing them on t
 
 ## Developing
 
-Requires Node.js 22.12 or newer.
+Requires Node.js 22.23.4 or newer (Astro stops on older versions).
 
 ```sh
 npm install && npm install --prefix functions
 npm run dev            # http://localhost:4321 (forms fall back to email; /admin needs .env, see below)
 npm run build          # type-check + build to dist/
 npm test               # functions unit tests
-npm run test:rules     # Firestore + Storage security rules tests (needs Java for the emulators)
+npm run test:rules     # Firestore + Storage security rules tests (needs Java 25 or newer for the emulators)
 ```
 
 **Full local copy with the Firebase emulators** (no real data touched):
@@ -441,6 +441,14 @@ npx firebase-tools emulators:start --project demo-crossmaze      # site + /admin
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 FIREBASE_PROJECT_ID=demo-crossmaze \
 FIREBASE_STORAGE_BUCKET=demo-crossmaze.appspot.com ADMIN_EMAILS=you@example.com node scripts/sync-content.mjs --seed-if-empty
 ```
+
+**Updating packages:** run `npm audit` here and in `functions/` (two separate lists), then `npm audit fix` without `--force`. `overrides` in `package.json` gives a few packages a newer version than their parents ask for. In December 2026 the parents had the security fix only in a bigger update (`firebase` 13, a later `satori`) or not at all (`svgo`):
+
+- `@grpc/grpc-js`, for Firestore in `firebase`. Only the rules tests use it; the admin panel runs Firestore's browser version.
+- `css-select` and `css-what`, for `svgo`. Astro brings it along; this site doesn't use it.
+- `fflate`, for `satori`, which draws the share pictures.
+
+After updating `firebase`, `svgo` or `satori`, take its entry out, run `npm install` and `npm audit`, and put it back only if the warning returns. Package updates in `functions/` reach the server only when the functions are deployed (step 3).
 
 ### How content flows
 
