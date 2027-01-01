@@ -17,7 +17,10 @@ import {
 
 const token = newToken();
 const V = versionOf({ seconds: 1794053000, nanoseconds: 12345 });
-const review = (extra = {}) => ({ tokenHash: hashToken(token), postVersion: V, status: 'emailed', expiresAt: { toMillis: () => Date.now() + 1000 }, ...extra });
+// One fixed moment to test at: a test that reads the clock twice can see it move on in between.
+const NOW = 1794053000000;
+const at = (ms) => ({ toMillis: () => ms });
+const review = (extra = {}) => ({ tokenHash: hashToken(token), postVersion: V, status: 'emailed', expiresAt: at(NOW + 1000), ...extra });
 const draft = { title: 'Calm <bedtimes>', summary: 'Sleep & "routines"', previewKey: '0123456789abcdef', hidden: true };
 
 test('review links carry a long random secret, stored only as a hash', () => {
@@ -40,21 +43,26 @@ test('malformed links are refused before anything is looked up', () => {
 });
 
 test('a link publishes only the hidden draft it was sent for, once, before it expires', () => {
+  const stateOf = (...args) => linkState(...args, NOW);
   assert.equal(V, '1794053000.000012345');
   assert.equal(versionOf(undefined), '');
-  assert.equal(linkState(review(), draft, token, V), 'ok');
-  assert.equal(linkState(undefined, draft, token, V), 'invalid');
-  assert.equal(linkState(review(), draft, newToken(), V), 'invalid');
-  assert.equal(linkState(review(), undefined, token, ''), 'gone');
-  assert.equal(linkState(review({ status: 'approved' }), draft, token, V), 'used');
-  assert.equal(linkState(review(), { ...draft, hidden: false }, token, V), 'live');
+  assert.equal(stateOf(review(), draft, token, V), 'ok');
+  assert.equal(stateOf(undefined, draft, token, V), 'invalid');
+  assert.equal(stateOf(review(), draft, newToken(), V), 'invalid');
+  assert.equal(stateOf(review(), undefined, token, ''), 'gone');
+  assert.equal(stateOf(review({ status: 'approved' }), draft, token, V), 'used');
+  assert.equal(stateOf(review(), { ...draft, hidden: false }, token, V), 'live');
   // Edited, published and hidden again, or deleted and made again since the email: a different version.
-  assert.equal(linkState(review(), draft, token, versionOf({ seconds: 1794053999, nanoseconds: 0 })), 'changed');
-  assert.equal(linkState(review({ postVersion: undefined }), draft, token, V), 'changed');
-  assert.equal(linkState(review({ expiresAt: { toMillis: () => Date.now() - 1 } }), draft, token, V), 'expired');
-  assert.equal(linkState(review({ expiresAt: undefined }), draft, token, V), 'expired');
+  assert.equal(stateOf(review(), draft, token, versionOf({ seconds: 1794053999, nanoseconds: 0 })), 'changed');
+  assert.equal(stateOf(review({ postVersion: undefined }), draft, token, V), 'changed');
+  assert.equal(stateOf(review({ expiresAt: at(NOW) }), draft, token, V), 'ok');
+  assert.equal(stateOf(review({ expiresAt: at(NOW - 1) }), draft, token, V), 'expired');
+  assert.equal(stateOf(review({ expiresAt: undefined }), draft, token, V), 'expired');
   // A wrong secret never learns anything about the post.
-  assert.equal(linkState(review({ status: 'approved' }), undefined, newToken(), ''), 'invalid');
+  assert.equal(stateOf(review({ status: 'approved' }), undefined, newToken(), ''), 'invalid');
+  // On the site it is the real clock that counts.
+  assert.equal(linkState(review({ expiresAt: at(Date.now() + 60_000) }), draft, token, V), 'ok');
+  assert.equal(linkState(review({ expiresAt: at(Date.now() - 60_000) }), draft, token, V), 'expired');
 });
 
 test('the email links to the review page and the preview, with the text escaped', () => {
