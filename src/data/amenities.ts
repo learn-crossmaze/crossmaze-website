@@ -22,3 +22,5 @@ export const iconChoices = [
   'Users', 'Utensils', 'Bike', 'Camera', 'Carrot', 'Dumbbell', 'Gift', 'Globe', 'Leaf', 'Medal', 'Mic',
   'Paintbrush', 'Pencil', 'Rocket', 'Rainbow', 'School', 'Shirt', 'Stethoscope', 'Theater', 'Trophy', 'Wifi',
 ];
+/** The icon a new item starts with in the admin panel, and the one shown for an item stored without any. */
+export const defaultIcon = 'Star';

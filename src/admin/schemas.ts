@@ -1,6 +1,6 @@
 // Describes every editable piece of content. The admin panel builds its forms from these schemas,
 // and the field keys match content/*.json (which the website is built from).
-import { amenityList, iconChoices } from '../data/amenities';
+import { amenityList, defaultIcon, iconChoices } from '../data/amenities';
 import { darkModes, themes, themeModes, weekdays } from '../data/themes';
 import { categories, templates } from '../data/blogOptions';
 import { endsAfterStart, formatTime, seatLabels } from '../data/batches';
@@ -700,7 +700,7 @@ export const collections: Record<CollectionConfig['name'], CollectionConfig> = {
     titleField: 'name',
     subtitleField: 'ages',
     slug: { prefix: '', urlPrefix: '/our-programs#' },
-    blank: () => ({ name: '', alsoCalled: '', ages: '', joining: '', icon: 'Star', color: 'navy', photo: '', photoAlt: '', headline: '', summary: '', paragraphs: [], focusTitle: 'Focus areas', focus: [] }),
+    blank: () => ({ name: '', alsoCalled: '', ages: '', joining: '', icon: defaultIcon, color: 'navy', photo: '', photoAlt: '', headline: '', summary: '', paragraphs: [], focusTitle: 'Focus areas', focus: [] }),
   },
   jobs: {
     name: 'jobs',
