@@ -2,6 +2,7 @@ import { createContext, useContext, useId, useRef, useState, type ReactNode } fr
 import { icons } from '../icons';
 import { uploadImage, useImageUrl } from '../data';
 import type { FirebaseServices } from '../firebase';
+import { defaultIcon } from '../../data/amenities';
 import { iconOptions, templateOptions, type Field, type Option } from '../schemas';
 import { MapPlaceField } from './MapPlace';
 
@@ -255,12 +256,14 @@ export function FieldEditor({ field, value, onChange }: { field: Exclude<Field, 
           </select>
         </Row>
       );
-    case 'icon':
+    case 'icon': {
+      // Stored without an icon, an item shows the one the website gives it (src/components/Icon.astro).
+      const icon = asText(value) || defaultIcon;
       return (
         <Row label={field.label} help={field.help} htmlFor={id}>
           <span className="icon-select">
-            <Icon name={asText(value) || 'Star'} size={22} />
-            <select id={id} value={asText(value)} onChange={(e) => onChange(e.target.value)}>
+            <Icon name={icon} size={22} />
+            <select id={id} value={icon} onChange={(e) => onChange(e.target.value)}>
               {iconOptions.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -270,6 +273,7 @@ export function FieldEditor({ field, value, onChange }: { field: Exclude<Field, 
           </span>
         </Row>
       );
+    }
     case 'checkboxes': {
       const options = field.optionsFrom === 'programs' ? programOptions : field.options ?? [];
       const selected = asList<string>(value);
@@ -489,7 +493,9 @@ function ObjectsField({ field, value, onChange }: { field: Extract<Field, { type
         type="button"
         className="btn btn-light btn-sm"
         onClick={() => {
-          onChange([...value, {}]);
+          // Empty, except that it stores the icon its form shows as chosen.
+          const icon = field.fields.filter((f) => f.type === 'icon').map((f) => [f.key, defaultIcon]);
+          onChange([...value, Object.fromEntries(icon)]);
           setOpen(value.length);
         }}
       >
