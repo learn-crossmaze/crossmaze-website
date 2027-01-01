@@ -165,6 +165,9 @@
     "picks": {}
   },
   "events": [],
+  "chat": {
+    "show": "off"
+  },
   "parents": {
     "portal": "https://parent.crossmaze.in/",
     "appAndroid": "",

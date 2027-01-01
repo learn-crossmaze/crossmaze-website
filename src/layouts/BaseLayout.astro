@@ -7,6 +7,7 @@ import '../styles/seasons.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CallPicker from '../components/CallPicker.astro';
+import Ask from '../components/Ask.astro';
 import Greetings from '../components/Greetings.astro';
 import EventBar from '../components/EventBar.astro';
 import Icon from '../components/Icon.astro';
@@ -126,6 +127,9 @@ const organization = {
 };
 const structuredData = [organization, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 
+// The "Ask us" chat (components/Ask.astro), for every visitor (admin panel: Ask us chat).
+const askOn = site.chat?.show === 'on';
+
 // Which colour theme to show (admin panel: Site settings → Look and feel). The browser picks it
 // before the page is drawn, by the script in <head> below.
 const themeSettingsNow = themeSettings(site.theme);
@@ -138,7 +142,7 @@ const themeConfig = {
 ---
 
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-ask={askOn ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -296,6 +300,12 @@ const themeConfig = {
           });
         }
         if (season) document.documentElement.dataset.season = season;
+
+        // ?chat=try shows the "Ask us" chat (components/Ask.astro) for the rest of the visit, to try it out before
+        // every visitor sees it.
+        var tryChat = new URLSearchParams(location.search).get('chat') === 'try';
+        if (tryChat) put(session, 'cm-ask-try', '1');
+        if (tryChat || get(session, 'cm-ask-try')) document.documentElement.dataset.ask = '';
         // Print in light colours: the night palette would come out as pale text on white paper.
         var printedDark = false;
         window.addEventListener('beforeprint', function () {
@@ -324,6 +334,7 @@ const themeConfig = {
     <Footer />
     <CallPicker />
     <CallPicker channel="whatsapp" />
+    <Ask visitHref={visitHref} />
 
     {/* On a branch page, a chat with that centre; elsewhere the list of centres (CallPicker.astro). */}
     <aside class="whatsapp-corner" aria-label="WhatsApp">
@@ -341,10 +352,14 @@ const themeConfig = {
     </aside>
 
     {/* Phones: Call, WhatsApp and Book a visit always within reach at the bottom of the screen (it takes the
-        WhatsApp button's place). On a branch page Call and WhatsApp reach that centre; elsewhere they open the
-        list of centres. It moves out of the way while the enquiry form is on screen, while typing and while
-        the menu is open (scripts/action-bar.ts). */}
-    <nav class="action-bar" aria-label="Call, WhatsApp or book a visit" data-action-bar>
+        WhatsApp button's place), after "Ask us" while there is a chat (Ask.astro). On a branch page Call and
+        WhatsApp reach that centre; elsewhere they open the list of centres. It moves out of the way while the
+        enquiry form is on screen, while typing and while the menu is open (scripts/action-bar.ts). */}
+    <nav class="action-bar" aria-label={askOn ? 'Ask us, call, WhatsApp or book a visit' : 'Call, WhatsApp or book a visit'} data-action-bar>
+      <a class="action-bar__item action-bar__item--ask" href="/contact" data-ask-open>
+        <Icon name="Sparkles" size={20} />
+        <span>Ask us</span>
+      </a>
       {
         callHref ? (
           <a class="action-bar__item" href={callHref}>
@@ -385,6 +400,7 @@ const themeConfig = {
       import '../scripts/scroll-bar';
       import '../scripts/admissions';
       import '../scripts/visit-source';
+      import '../scripts/ask';
     </script>
 
     <style>
@@ -458,10 +474,16 @@ const themeConfig = {
            is open. Hidden this way it can't be tapped or reached with the keyboard either. */
         .action-bar[data-hidden],
         :global(body:has(.site-header.is-open)) .action-bar,
-        :global(body:has(:is(input, textarea, select):focus)) .action-bar {
+        :global(body:has(:is(input, textarea:not(.ask__field), select):focus)) .action-bar {
           transform: translateY(calc(100% + 24px));
           opacity: 0;
           visibility: hidden;
+        }
+
+        /* Nor seen through the glass of the chat's window, which lies over it. (Not hidden: the window gives the
+           keyboard back to "Ask us" when it closes.) */
+        :global(body:has(.ask:modal)) .action-bar {
+          opacity: 0;
         }
 
         .action-bar__item {
@@ -495,6 +517,25 @@ const themeConfig = {
         .action-bar__item--visit {
           background: var(--g-sun);
           color: var(--sun-btn-fg);
+        }
+
+        .action-bar__item--ask {
+          display: none;
+        }
+
+        /* With "Ask us": four of the same width, icons over the words, which stay on one line on the narrowest phones
+           and however large the letters are ("Book a visit" takes 5.4 times the size of its letters). */
+        :global(:root[data-ask]) .action-bar {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        :global(:root[data-ask]) .action-bar__item {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          min-height: 54px;
+          padding-inline: 2px;
+          font-size: min(0.78rem, 3.6vw);
         }
 
         .action-bar__item:hover,

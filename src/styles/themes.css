@@ -13,7 +13,7 @@
 }
 
 /* …with a hairline outline that makes them as strong as the other themes' bold (the widths stay the same). */
-:root[data-theme='space'] :is(main h3, .btn, .action-bar__item, .stats__list strong, .stat strong, .hero__badge strong, .call-picker__name strong, .job__title strong, .faq__item summary) {
+:root[data-theme='space'] :is(main h3, .btn, .action-bar__item, .ask-pill, .ask__title, .stats__list strong, .stat strong, .hero__badge strong, .call-picker__name strong, .job__title strong, .faq__item summary) {
   -webkit-text-stroke: 0.4px currentColor;
 }
 

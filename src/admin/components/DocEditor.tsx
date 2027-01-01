@@ -14,15 +14,18 @@ export function DocEditor({ path, title, intro, schema }: { path: string; title:
   const { data, loading, error } = useDoc<Obj>(services.db, path);
   const [draft, setDraft] = useState<Obj | null>(null);
   const [saving, setSaving] = useState(false);
-  const dirty = draft !== null && !same(forStorage(schema, draft, true), forStorage(schema, data ?? {}, true));
+  // Other pages save into the same document (the “Ask us” chat's switch): this form has only its own fields, and
+  // what the others have saved stays as it is, also when that was after this form was opened.
+  const own = (value: Obj = {}) => Object.fromEntries(Object.entries(value).filter(([key]) => schema.some((field) => field.key === key)));
+  const dirty = draft !== null && !same(forStorage(schema, draft, true), forStorage(schema, own(data), true));
   useUnsavedWarning(dirty);
 
   // Follow the stored document until the editor starts changing things.
   const synced = useRef<Obj | undefined>(undefined);
   useEffect(() => {
     if (loading) return;
-    const previous = synced.current ?? {};
-    setDraft((current) => (current === null || same(forStorage(schema, current, true), forStorage(schema, previous, true)) ? (data ?? {}) : current));
+    const [previous, stored] = [own(synced.current), own(data)];
+    setDraft((current) => (current === null || same(forStorage(schema, current, true), forStorage(schema, previous, true)) ? stored : current));
     synced.current = data;
   }, [data, loading]);
 
@@ -35,7 +38,7 @@ export function DocEditor({ path, title, intro, schema }: { path: string; title:
     }
     setSaving(true);
     try {
-      await setDoc(doc(services.db, path), clean(forStorage(schema, draft)));
+      await setDoc(doc(services.db, path), clean({ ...data, ...forStorage(schema, draft) }));
       await markChanged(services.db, email);
       toast('ok', 'Saved. Press Publish when you’re ready to update the website.');
     } catch (e) {
@@ -53,7 +56,7 @@ export function DocEditor({ path, title, intro, schema }: { path: string; title:
         actions={
           <>
             {dirty && (
-              <button className="btn btn-light" onClick={() => setDraft(data ?? {})}>
+              <button className="btn btn-light" onClick={() => setDraft(own(data))}>
                 Discard changes
               </button>
             )}

@@ -282,13 +282,14 @@ body {
 }
 
 /* While a pop-up or the menu is open the page behind it stays where it is, and keeps the room of its scroll bar
-   (scripts/scroll-bar.ts), so nothing jumps sideways. */
-body:is(.no-scroll, :has(dialog[open])) {
+   (scripts/scroll-bar.ts), so nothing jumps sideways. (Modal ones only: on computers the page stays in use beside the
+   "Ask us" window.) */
+body:is(.no-scroll, :has(dialog:modal)) {
   overflow: hidden;
   padding-right: var(--scroll-bar, 0px);
 }
 
-body:is(.no-scroll, :has(dialog[open])) :is(.whatsapp-fab, .action-bar) {
+body:is(.no-scroll, :has(dialog:modal)) :is(.whatsapp-fab, .action-bar, .ask-pill, .ask:not(:modal)) {
   margin-right: var(--scroll-bar, 0px);
 }
 
@@ -1473,7 +1474,7 @@ form[data-sending] :is(input, select, textarea) {
     background: #fff !important;
   }
 
-  :is(.fx, .site-nav, .menu-toggle, .mode-toggle, .whatsapp-fab, .action-bar, .strip__nav, .strip__count, .event-bar, .greet-bar),
+  :is(.fx, .site-nav, .menu-toggle, .mode-toggle, .whatsapp-fab, .action-bar, .ask-pill, .ask, .strip__nav, .strip__count, .event-bar, .greet-bar),
   main > section::before,
   main > section::after,
   body::before,

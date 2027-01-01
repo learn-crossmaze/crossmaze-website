@@ -1,0 +1,593 @@
+---
+// The "Ask us" chat: a parent types a question in any language and an AI answers from this website
+// (functions/lib/chat.js, at /api/ask). This is the button beside the round WhatsApp one (phones have theirs in
+// the bar at the bottom, layouts/BaseLayout.astro), the window and its looks. scripts/ask.ts opens the window and
+// scripts/ask-panel.ts does the talking, with the bubbles and buttons it copies from the <template> below.
+//
+// The buttons only show when <html> has data-ask: while the chat is on for everyone (admin panel: Ask us chat),
+// or after the private link ?chat=try (the script in BaseLayout's <head>).
+import Icon from './Icon.astro';
+import { branches, shortName } from '../data/branches';
+import { site } from '../data/site';
+import { cleanPath } from '../utils';
+
+interface Props {
+  /** The page's own "Book a visit" address, for when the service can't say where to go. */
+  visitHref: string;
+}
+
+const { visitHref } = Astro.props;
+
+// On a centre's own page the first suggestion asks about that centre, and Call and WhatsApp reach it.
+const path = cleanPath(Astro.url.pathname);
+const centre = branches.find((b) => path === `/branch/${b.slug}`);
+const childsClass = { label: 'My child’s class', question: 'Which class is right for my child?' };
+const dayCare = { label: 'Day care', question: 'Tell me about your day care.' };
+const suggestions = centre
+  ? [{ label: 'Timings here', question: `What are the timings at ${shortName(centre)}?` }, dayCare, childsClass]
+  : [childsClass, dayCare, { label: 'Nearest centre', question: 'Which centre is nearest to me?' }];
+---
+
+<aside class="ask-corner" aria-label="Ask us">
+  <a class="ask-pill" href="/contact" data-ask-open>
+    <Icon name="Sparkles" size={20} />
+    Ask us
+  </a>
+</aside>
+
+<dialog
+  class="ask"
+  aria-labelledby="ask-title"
+  aria-describedby="ask-about"
+  data-centre={centre && JSON.stringify({ slug: centre.slug, name: shortName(centre) })}
+>
+  <div class="ask__head">
+    <span class="ask__doodle" aria-hidden="true"></span>
+    <div class="ask__who">
+      <h2 class="ask__title" id="ask-title">Ask Crossmaze</h2>
+      <p id="ask-about">AI assistant · replies in your language</p>
+    </div>
+    <button type="button" class="ask__close" data-ask-close aria-label="Close">
+      <Icon name="X" size={20} />
+    </button>
+  </div>
+
+  {/* The conversation. It starts with the greeting, whose suggestions go once there is anything below it. */}
+  <div class="ask__log" role="log" aria-label="Conversation" tabindex="0" data-ask-log>
+    <div class="ask__bubble">
+      <span class="sr-only">Assistant:</span>
+      <p>Hi! Ask me about our classes, ages, timings, day care or transport.</p>
+      <div class="ask__row">
+        {
+          suggestions.map(({ label, question }) => (
+            <button type="button" class="ask__chip" data-ask-say={question}>
+              {label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <form class="ask__form" data-ask-form>
+    <label class="sr-only" for="ask-field">Your question</label>
+    <textarea
+      class="ask__field"
+      id="ask-field"
+      rows="1"
+      maxlength="500"
+      placeholder="Type your question…"
+      enterkeyhint="send"
+      autocomplete="off"></textarea>
+    <button type="submit" class="ask__send" aria-label="Send" disabled>
+      <Icon name="SendHorizontal" size={20} />
+    </button>
+  </form>
+  <p class="ask__foot">
+    Answers come from this website and can be wrong. Please don’t share personal details here.{' '}
+    <a href="/privacy-policy">Privacy</a>{' '}
+    <button type="button" data-ask-restart hidden>Start again</button>
+  </p>
+
+  {/* What scripts/ask-panel.ts copies. An answer has every button here, and loses those it has no use for. Call and
+      WhatsApp open the lists of centres (CallPicker.astro), unless the answer is about one centre. */}
+  <template>
+    <div class="ask__bubble ask__bubble--mine">
+      <span class="sr-only">You:</span>
+      <p dir="auto"></p>
+    </div>
+    <div class="ask__bubble ask__bubble--answer">
+      <span class="sr-only">Assistant:</span>
+      <p dir="auto"></p>
+      <div class="ask__row">
+        <button type="button" class="ask__chip" data-ask-again>
+          <Icon name="RotateCcw" size={16} />
+          <span>Try again</span>
+        </button>
+        <a class="ask__chip" data-ask-page>
+          <Icon name="ArrowRight" size={16} />
+          <span></span>
+        </a>
+        <a class="ask__chip" href={site.phoneHref} data-call-picker>
+          <Icon name="Phone" size={16} />
+          <span>Call</span>
+        </a>
+        <a class="ask__chip" href="/branch" data-whatsapp-picker>
+          <Icon name="MessageCircle" size={16} />
+          <span>WhatsApp</span>
+        </a>
+        <a class="ask__chip" href={visitHref} data-ask-visit>
+          <Icon name="CalendarCheck" size={16} />
+          <span>Book a visit</span>
+        </a>
+      </div>
+    </div>
+    <div class="ask__bubble ask__bubble--writing">
+      <span class="ask__words">Writing an answer…</span>
+      <i></i><i></i><i></i>
+    </div>
+  </template>
+</dialog>
+
+<style>
+  /* ---------- The button: a glass pill beside the round WhatsApp button (whose size and place are in
+     BaseLayout.astro). Phones have "Ask us" in the bar at the bottom instead. */
+  .ask-corner {
+    display: none;
+  }
+
+  :global(:root[data-ask]) .ask-corner {
+    display: block;
+  }
+
+  .ask-pill {
+    position: fixed;
+    right: calc(max(16px, env(safe-area-inset-right)) + 70px);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 3px);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 20px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass-thick);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-rim), var(--shadow);
+    color: var(--navy);
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    transition: transform 0.15s ease;
+  }
+
+  .ask-pill:hover {
+    color: var(--navy);
+    transform: scale(1.04);
+  }
+
+  /* Out of the way while typing in a form, like the WhatsApp button. */
+  @media (max-width: 760px) {
+    :global(body:has(:is(input, textarea:not(.ask__field), select):focus)) .ask-corner {
+      visibility: hidden;
+    }
+  }
+
+  @media (max-width: 760px) and (min-height: 481px) {
+    :global(:root[data-ask]) .ask-corner {
+      display: none;
+    }
+  }
+
+  /* Room under the footer, so the button never covers its last links. */
+  @media (min-width: 761px) {
+    :global(:root[data-ask] body) {
+      padding-bottom: 20px;
+    }
+  }
+
+  /* ---------- The window. On computers it floats above the button and leaves the page usable, below the menu bar
+     and what opens from it (z-index 50). */
+  .ask {
+    --top: calc(var(--header-gap) + var(--header-h) + 8px);
+    position: fixed;
+    inset: auto max(16px, env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 72px) auto;
+    z-index: 45;
+    /* In rem, so it is wider for larger letters. */
+    width: min(25rem, 100% - 32px);
+    height: min(620px, 100vh - 190px);
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    /* The parts below fit themselves into a low window (@container). */
+    container: ask / size;
+    border: 1px solid var(--glass-edge);
+    border-radius: 28px;
+    background: var(--glass-sheet);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-rim), var(--shadow-lift);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .ask[open] {
+    display: flex;
+    flex-direction: column;
+    animation: ask-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes ask-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+  }
+
+  .ask::backdrop {
+    background: transparent;
+  }
+
+  /* Low windows (a phone held sideways): all the height under the menu bar, over the two buttons, and wider. */
+  @media (max-height: 560px) {
+    .ask {
+      top: var(--top);
+      bottom: max(10px, env(safe-area-inset-bottom));
+      width: min(43rem, 100% - 32px);
+      height: auto;
+    }
+  }
+
+  /* Phones: from just under the menu bar to the bottom of the screen, over the bar there. */
+  @media (max-width: 760px) and (min-height: 481px) {
+    .ask {
+      inset: var(--top) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      width: auto;
+      height: auto;
+    }
+  }
+
+  /* While the phone's keyboard covers the lower part of the screen: in the part above it, also over the menu bar
+     (ask-panel.ts measures it). */
+  .ask[data-typing] {
+    z-index: 60;
+    top: max(var(--seen-top) + 8px, var(--seen-top) + var(--seen-height) - 628px);
+    bottom: auto;
+    height: min(620px, var(--seen-height) - 16px);
+  }
+
+  .ask[data-typing] .ask__form {
+    margin-bottom: 12px;
+  }
+
+  .ask[data-typing] .ask__foot {
+    display: none;
+  }
+
+  .ask__head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
+  }
+
+  /* One of the theme's own drawings: this place has a cheerful little character in every theme (a waving alien, a
+     light bulb, a drum, a balloon, a hatching dinosaur, the moon, an acorn). */
+  .ask__doodle {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    background: var(--doodle-page-3) no-repeat center / contain;
+  }
+
+  .ask__who {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .ask__title {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: inherit;
+  }
+
+  .ask__who p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .ask__close {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--navy-50) 0%, var(--navy-100) 100%);
+    color: var(--navy);
+    cursor: pointer;
+  }
+
+  /* ---------- The conversation: the newest at the foot, as in any chat. */
+  .ask__log {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    /* What goes on below fades out above the field. */
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  .ask__log:focus-visible {
+    outline-offset: -3px;
+    border-radius: 12px;
+  }
+
+  .ask__bubble {
+    position: relative;
+    flex: none;
+    align-self: flex-start;
+    max-width: 86%;
+    padding: 10px 14px;
+    border-radius: 20px 20px 20px 6px;
+    background: linear-gradient(135deg, var(--navy-50), var(--navy-100));
+  }
+
+  .ask__bubble:first-child {
+    margin-top: auto;
+  }
+
+  .ask__bubble--mine {
+    align-self: flex-end;
+    border-radius: 20px 20px 6px;
+    background: var(--g-sun);
+    color: var(--sun-btn-fg);
+    font-weight: 600;
+  }
+
+  .ask__bubble p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .ask__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* The suggestions are for the first question, and "Try again" for the last one. */
+  .ask__bubble:first-child:not(:last-child) .ask__row,
+  .ask__bubble:not(:last-child) [data-ask-again] {
+    display: none;
+  }
+
+  .ask__chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    max-width: 100%;
+    padding: 4px 13px;
+    border: 1px solid color-mix(in srgb, var(--navy) 16%, transparent);
+    border-radius: 18px;
+    background: var(--glass-sheet);
+    color: var(--navy);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  /* Room for a finger: 44px, up to the next button. */
+  .ask__chip::after,
+  .ask__close::after,
+  .ask__send::after,
+  .ask__foot :is(a, button)::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+
+  .ask__foot :is(a, button)::after {
+    inset: -14px -4px -12px;
+  }
+
+  .ask__chip:hover,
+  .ask__close:hover,
+  .ask__send:enabled:hover {
+    color: var(--navy-700);
+    filter: brightness(1.04);
+  }
+
+  .ask__chip :global(svg) {
+    flex: none;
+  }
+
+  /* Waiting for the answer: three dots that rise in turn. */
+  .ask__bubble--writing {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 42px;
+  }
+
+  .ask__bubble--writing i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--navy);
+    animation: ask-dot 1.3s ease-in-out infinite;
+  }
+
+  .ask__bubble--writing i:nth-of-type(2) {
+    animation-delay: 0.18s;
+  }
+
+  .ask__bubble--writing i:nth-of-type(3) {
+    animation-delay: 0.36s;
+  }
+
+  @keyframes ask-dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.45;
+      transform: none;
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+  }
+
+  /* The same in words: for screen readers, and for everyone in place of the dots when nothing should move. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ask__words {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ask__bubble--writing i {
+      display: none;
+    }
+  }
+
+  /* ---------- The field and the small print */
+  .ask__form {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 0 12px;
+    padding: 5px 5px 5px 16px;
+    border: 1.5px solid var(--field-edge);
+    border-radius: 27px;
+    background: var(--glass-thick);
+  }
+
+  .ask__form:focus-within {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--navy) 14%, transparent);
+  }
+
+  .ask__field {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    /* Four lines; longer questions scroll. */
+    max-height: calc(4 * 1.4em + 21px);
+    padding: 10px 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    /* Under 16px iPhones zoom in on a field. */
+    font-size: max(16px, 1rem);
+    line-height: 1.4;
+    resize: none;
+  }
+
+  .ask__field::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .ask__send {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--g-sun);
+    color: var(--sun-btn-fg);
+    cursor: pointer;
+  }
+
+  .ask__send:enabled:hover {
+    color: var(--sun-btn-fg);
+  }
+
+  .ask__send:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .ask__foot {
+    flex: none;
+    margin: 0;
+    padding: 8px 18px 12px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .ask__foot :is(a, button) {
+    position: relative;
+    margin-left: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* A low window (a phone held sideways, or what its keyboard leaves): less around the conversation. */
+  @container ask (max-height: 360px) {
+    .ask__head {
+      padding-block: 6px;
+    }
+
+    .ask__doodle {
+      width: 32px;
+      height: 32px;
+    }
+
+    .ask__who p {
+      display: none;
+    }
+
+    .ask__foot {
+      padding-block: 4px 8px;
+    }
+  }
+</style>

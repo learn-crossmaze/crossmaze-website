@@ -30,6 +30,9 @@ beforeEach(async () => {
     await setDoc(doc(db, 'content/site'), { name: 'Crossmaze' });
     await setDoc(doc(db, 'submissions/s1'), { type: 'admission_enquiry', data: { phone: '1' } });
     await setDoc(doc(db, 'calls/c1'), { channel: 'phone', number: '7338045201', branch: 'Neotown' });
+    await setDoc(doc(db, 'chats/k1'), { questions: 1, turns: [{ q: 'Timings?', a: '9 to 12:30' }] });
+    await setDoc(doc(db, 'chatDays/2027-01-01'), { questions: 1, usd: 0.02 });
+    await setDoc(doc(db, 'private/claude'), { key: 'secret' });
     await setDoc(doc(db, 'private/litmus'), { url: 'https://x', headerValue: 'secret' });
     await setDoc(doc(db, 'private/zeptomail'), { enabled: true, token: 'secret', fromAddress: 'noreply@crossmaze.test' });
     await setDoc(doc(db, 'meta/publish'), { status: 'live' });
@@ -62,6 +65,9 @@ test('visitors and strangers cannot read or change anything', async () => {
     await assertFails(setDoc(doc(db, 'posts/hacked'), { title: 'Hacked' }));
     await assertFails(getDoc(doc(db, 'submissions/s1')));
     await assertFails(getDoc(doc(db, 'calls/c1')));
+    await assertFails(getDoc(doc(db, 'chats/k1')));
+    await assertFails(getDoc(doc(db, 'chatDays/2027-01-01')));
+    await assertFails(getDoc(doc(db, 'private/claude')));
     await assertFails(getDoc(doc(db, 'private/litmus')));
     await assertFails(getDoc(doc(db, 'private/zeptomail')));
     await assertFails(setDoc(doc(db, 'private/zeptomail'), { enabled: true, token: 'mine' }));
@@ -82,6 +88,24 @@ test('admins can read and delete the call log but not change it', async () => {
   await assertSucceeds(getDocs(collection(db, 'calls')));
   await assertFails(updateDoc(doc(db, 'calls/c1'), { branch: 'Somewhere else' }));
   await assertSucceeds(deleteDoc(doc(db, 'calls/c1')));
+});
+
+test('admins can read the chats and delete one, but only the chat itself writes them and counts', async () => {
+  const db = admin().firestore();
+  await assertSucceeds(getDocs(collection(db, 'chats')));
+  await assertSucceeds(getDocs(collection(db, 'chatDays')));
+  await assertFails(setDoc(doc(db, 'chats/new'), { questions: 1 }));
+  await assertFails(updateDoc(doc(db, 'chats/k1'), { questions: 2 }));
+  await assertFails(setDoc(doc(db, 'chatDays/2027-01-01'), { questions: 0 }));
+  await assertFails(deleteDoc(doc(db, 'chatDays/2027-01-01')));
+  await assertSucceeds(deleteDoc(doc(db, 'chats/k1')));
+  // The website's Claude key and the chat's settings are the full admins'.
+  await assertSucceeds(setDoc(doc(db, 'private/claude'), { key: 'new' }));
+  await assertSucceeds(setDoc(doc(db, 'private/chat'), { model: 'opus', dailyLimit: 150, extra: '' }));
+  for (const ctx of [anon(), stranger(), head()]) {
+    await assertFails(setDoc(doc(ctx.firestore(), 'chats/new'), { questions: 1 }));
+    await assertFails(setDoc(doc(ctx.firestore(), 'private/chat'), { extra: 'mine' }));
+  }
 });
 
 test('admins can edit content, submissions, LITMUS and email settings', async () => {
@@ -182,7 +206,7 @@ test('branch admins can see publish status and mark a change, and nothing else',
   await assertFails(setDoc(doc(db, 'content/site'), { name: 'X' }));
   // The program list is readable, for choosing each batch's program; nothing else is.
   await assertSucceeds(getDocs(collection(db, 'programs')));
-  for (const name of ['jobs', 'testimonials', 'submissions', 'calls', 'private', 'admins', 'branchAdmins']) {
+  for (const name of ['jobs', 'testimonials', 'submissions', 'calls', 'chats', 'chatDays', 'private', 'admins', 'branchAdmins']) {
     await assertFails(getDocs(collection(db, name)));
   }
   await assertFails(getDocs(collection(headUnverified().firestore(), 'programs')));

@@ -1241,6 +1241,12 @@ a.item-main:hover strong {
   color: var(--a-ink);
 }
 
+.test-result p {
+  margin: 6px 0 0;
+  white-space: pre-line;
+  color: var(--a-ink);
+}
+
 .card .check + .field,
 .card .field + .field {
   margin-top: 16px;
@@ -1710,7 +1716,7 @@ a.item-main:hover strong {
   flex: 1;
 }
 
-/* Google Maps page: whether a key is saved, and how to get one. */
+/* Google Maps and Claude AI pages: whether a key is saved, and how to get one. */
 .maps-key-status {
   display: flex;
   align-items: center;
@@ -1843,4 +1849,247 @@ a.item-main:hover strong {
   border-left: 3px solid var(--a-navy);
   background: #fff;
   border-radius: 0 8px 8px 0;
+}
+
+/* ---------- Ask us chat ---------- */
+.chat-page > .card {
+  margin-bottom: 16px;
+}
+
+.chat-page h2 {
+  font-size: 1.25rem;
+}
+
+/* Indian scripts are taller than Latin letters. */
+.chat-page [lang]:not(:lang(en), [lang$='-Latn']) {
+  line-height: 1.75;
+}
+
+/* Something to do first, rather than something that went wrong. */
+.error-box.notice {
+  background: var(--a-amber-50);
+  color: #6b4700;
+}
+
+/* One of a few choices, each with what it means. */
+.choices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.choice {
+  border: 1.5px solid var(--a-line);
+  border-radius: 12px;
+}
+
+.choice:hover,
+.choice.on {
+  border-color: var(--a-navy);
+}
+
+.choice.on {
+  background: var(--a-navy-50);
+}
+
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--a-sun);
+  outline-offset: 2px;
+}
+
+.choice label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+.choice input[type='radio'] {
+  flex: none;
+  width: 18px;
+  min-height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--a-navy);
+  box-shadow: none;
+}
+
+.choice span {
+  display: grid;
+}
+
+.choice small {
+  color: var(--a-muted);
+  font-size: 0.9rem;
+}
+
+.choice__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0 14px 12px 42px;
+  overflow-wrap: anywhere;
+}
+
+/* Fields side by side where there's room. */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.field-row .field + .field {
+  margin-top: 0;
+}
+
+.field-row + .field,
+.card-actions {
+  margin-top: 16px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-actions + .help {
+  margin-top: 10px;
+}
+
+/* Typical questions: a press fills in the field above. */
+.chat-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chat-examples button {
+  padding: 6px 14px;
+  border: 1px solid var(--a-line);
+  border-radius: 18px;
+  background: var(--a-bg);
+  color: var(--a-navy);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-examples button:hover {
+  border-color: var(--a-navy);
+}
+
+.chat-tried {
+  margin: 20px 0 10px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.chat-answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.chat-answers article {
+  padding: 14px 16px;
+  border: 1px solid var(--a-line);
+  border-radius: 12px;
+  background: #fcfcfe;
+}
+
+.chat-answers p {
+  margin: 0 0 8px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.chat-answers p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-note {
+  max-width: 80ch;
+  margin: 0 0 14px;
+}
+
+.chat-page .stat {
+  align-content: start;
+}
+
+.filters select {
+  width: auto;
+}
+
+.field select {
+  text-overflow: ellipsis;
+}
+
+.chat-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-list .card {
+  padding: 12px 16px 14px;
+}
+
+.chat-list__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-list__head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  margin: 5px 0;
+  color: var(--a-muted);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.chat-list .chip {
+  margin-left: 0;
+}
+
+.chat-turn + .chat-turn {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--a-line);
+}
+
+.chat-turn p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.chat-turn__q {
+  font-weight: 800;
+}
+
+.chat-turn__a button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--a-navy);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
