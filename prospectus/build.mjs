@@ -217,6 +217,8 @@ export async function build() {
   for (const [i, c] of C.centres.entries()) {
     const flip = i % 2 === 1;
     const url = `/branch/${c.slug}`;
+    // A centre with more than five classes (two Play Groups, say) gets a taller box.
+    const boxes = 49 + Math.max(0, c.batches.length - 5) * 4;
     page(c.tone, `
       ${pic(c.photos[0], -3, -3, 216, 108, flip ? 'border-radius:0 0 0 40mm' : 'border-radius:0 0 40mm 0')}
       ${box(15, 109, 118, `<h2 style="font-size:38pt" class="nw">${c.name}</h2><p class="display" style="font-size:13pt;font-weight:500;color:var(--d);margin-top:1mm">${c.area}</p>`)}
@@ -226,8 +228,8 @@ export async function build() {
       ${pic(c.photos[2], 121, 186, 35.5, 31)}
       ${pic(c.photos[3], 159.5, 186, 35.5, 31)}
       ${box(15, 181, 101, `<h3 style="font-size:15pt;margin-bottom:1.6mm">At this centre</h3><ul class="ticks" style="columns:2;column-gap:4mm">${c.amenities.map(([ic, t]) => `<li class="nw">${icon('check')}${t}</li>`).join('')}</ul>`)}
-      ${box(15, 223, 78, `<h3 style="margin:.6mm 0 .4mm 2mm">Timings</h3><table class="tight">${c.batches.map(([n, t]) => `<tr><td><b class="nw">${n}</b></td><td style="text-align:right" class="nw">${t}</td></tr>`).join('')}</table>`, 'padding:2mm 2.4mm;height:49mm', 'glass')}
-      ${box(97, 223, 98, `<div style="display:flex;gap:4mm;height:100%"><div style="flex:1"><h3>Visit us</h3><p style="font-size:9.4pt;line-height:1.4;margin:1mm 0 2mm">${c.address.join('<br>')} ${c.pin}</p><p class="display" style="font-size:15pt">${tel(c.phone)}</p></div><a href="${C.SITE}${url}?utm_source=prospectus&utm_medium=pdf" style="width:31mm;flex:none;text-align:center;font-weight:700;font-size:8.8pt;line-height:1.25">${await qr(url)}<span style="display:block;margin-top:1.4mm">Scan to book a visit</span></a></div>`, 'padding:4mm 5mm;height:49mm', 'glass')}
+      ${box(15, 223, 78, `<h3 style="margin:.6mm 0 .4mm 2mm">Timings</h3><table class="tight">${c.batches.map(([n, t]) => `<tr><td><b class="nw">${n}</b></td><td style="text-align:right" class="nw">${t}</td></tr>`).join('')}</table>`, `padding:2mm 2.4mm;height:${boxes}mm`, 'glass')}
+      ${box(97, 223, 98, `<div style="display:flex;gap:4mm;height:100%"><div style="flex:1"><h3>Visit us</h3><p style="font-size:9.4pt;line-height:1.4;margin:1mm 0 2mm">${c.address.join('<br>')} ${c.pin}</p><p class="display" style="font-size:15pt">${tel(c.phone)}</p></div><a href="${C.SITE}${url}?utm_source=prospectus&utm_medium=pdf" style="width:31mm;flex:none;text-align:center;font-weight:700;font-size:8.8pt;line-height:1.25">${await qr(url)}<span style="display:block;margin-top:1.4mm">Scan to book a visit</span></a></div>`, `padding:4mm 5mm;height:${boxes}mm`, 'glass')}
     `, { name: c.name });
   }
 
