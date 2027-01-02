@@ -157,7 +157,8 @@ export interface BranchContent {
   email: string;
   centerHead?: { name: string; bio: string[]; photo?: string };
   carpetArea?: string;
-  capacity?: number;
+  /** Adults to children in day care ("1:6"), shown on the centre's page and cards. */
+  daycareRatio?: string;
   amenities: string[];
   programs: string[];
   /** Each program's batches and timings at this branch (src/data/batches.ts). */

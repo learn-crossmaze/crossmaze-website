@@ -30,7 +30,7 @@
       "photo": "heads/crossmaze-the-hub.jpg"
     },
     "carpetArea": "4,200 sq ft",
-    "capacity": 150,
+    "daycareRatio": "1:6",
     "amenities": [
       "fire",
       "infra",
@@ -132,7 +132,7 @@
       "photo": "heads/crossmaze-neotown.jpg"
     },
     "carpetArea": "12,000 sq ft",
-    "capacity": 180,
+    "daycareRatio": "1:6",
     "amenities": [
       "fire",
       "infra",
@@ -234,7 +234,7 @@
       "photo": "heads/crossmaze-snn-greenbay.jpg"
     },
     "carpetArea": "3,200 sq ft",
-    "capacity": 144,
+    "daycareRatio": "1:6",
     "amenities": [
       "fire",
       "infra",
@@ -335,7 +335,7 @@
       "photo": "heads/crossmaze-neeladri.jpg"
     },
     "carpetArea": "7,200 sq ft",
-    "capacity": 200,
+    "daycareRatio": "1:6",
     "amenities": [
       "fire",
       "infra",
@@ -437,7 +437,7 @@
       "photo": "heads/crossmaze-ananth-nagar.jpg"
     },
     "carpetArea": "3,000 sq ft",
-    "capacity": 144,
+    "daycareRatio": "1:6",
     "amenities": [
       "fire",
       "infra",

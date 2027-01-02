@@ -210,7 +210,7 @@ export async function build() {
       <g stroke="#0a2463" stroke-width=".7" stroke-linecap="round"><path d="M22 160h${2 * km}M22 158.4v3.2M${22 + 2 * km} 158.4v3.2"/></g><path d="M72 160.5l-3.4-8-3.4 8 3.4-2z" fill="#0a2463"/></svg>
     ${box(22, 153, 40, '2 km', 'font:600 9pt/1 Fredoka')}${box(71.5, 155, 10, 'N', 'font:600 9pt/1 Fredoka;text-align:center')}
     ${C.centres.map((c) => { const [x, y] = at(c.at); const [dx, dy, al] = label[c.slug] ? [-58, -4.6, 'right'] : [8, -4.6, 'left']; return `<a href="#p${centrePage(c.slug)}">${box(x - 8, y - 8, 16, iconBead(tones[c.tone], 'map-pin', 16))}${box(x + dx, y + dy, 50, `<div style="text-align:${al}"><span class="display" style="background:#fff;border-radius:6mm;padding:1.4mm 3.4mm;font-size:13pt;display:inline-block">${c.name}</span></div>`)}</a>`; }).join('')}
-    ${box(15, 177, 180, `<table><tr><th>Centre</th><th>Carpet area</th><th>Capacity</th><th>Call</th><th>Page</th></tr>${C.centres.map((c) => `<tr><td><a href="#p${centrePage(c.slug)}"><b style="font-size:11.5pt">${c.name}</b><br><span class="muted" style="font-size:9pt">${c.area}</span></a></td><td class="nw">${c.size}</td><td class="nw">${c.capacity}</td><td><b>${tel(c.phone)}</b></td><td>${centrePage(c.slug)}</td></tr>`).join('')}</table>`, 'padding:3mm 5mm', 'glass')}
+    ${box(15, 177, 180, `<table><tr><th>Centre</th><th>Carpet area</th><th>Day care ratio</th><th>Call</th><th>Page</th></tr>${C.centres.map((c) => `<tr><td><a href="#p${centrePage(c.slug)}"><b style="font-size:11.5pt">${c.name}</b><br><span class="muted" style="font-size:9pt">${c.area}</span></a></td><td class="nw">${c.size}</td><td class="nw">${c.ratio && `${c.ratio} adult-to-child`}</td><td><b>${tel(c.phone)}</b></td><td>${centrePage(c.slug)}</td></tr>`).join('')}</table>`, 'padding:3mm 5mm', 'glass')}
   `, { name: 'Our five centres' });
 
   /* 16–20 Centres */
@@ -222,7 +222,7 @@ export async function build() {
     page(c.tone, `
       ${pic(c.photos[0], -3, -3, 216, 108, flip ? 'border-radius:0 0 0 40mm' : 'border-radius:0 0 40mm 0')}
       ${box(15, 109, 118, `<h2 style="font-size:38pt" class="nw">${c.name}</h2><p class="display" style="font-size:13pt;font-weight:500;color:var(--d);margin-top:1mm">${c.area}</p>`)}
-      ${box(137, 111, 58, `<div style="display:flex;gap:3mm">${[[c.size.split(' ')[0], 'sq ft carpet area'], [c.capacity.split(' ')[0], 'child capacity']].map(([n, t]) => `<div style="text-align:center;flex:1;padding:2.6mm 1mm" class="glass"><span class="display" style="font-size:18pt">${n}</span><br><span style="font-weight:700;font-size:8.4pt;line-height:1.2;display:block">${t}</span></div>`).join('')}</div>`)}
+      ${box(137, 111, 58, `<div style="display:flex;gap:3mm">${[[c.size.split(' ')[0], 'sq ft<br>carpet area'], ...(c.ratio ? [[c.ratio, 'adult-to-child<br>ratio in day care']] : [])].map(([n, t]) => `<div style="text-align:center;flex:1;padding:2.6mm 1mm" class="glass"><span class="display" style="font-size:18pt">${n}</span><br><span style="font-weight:700;font-size:8.4pt;line-height:1.2;display:block">${t}</span></div>`).join('')}</div>`)}
       ${box(15, 136, 100, `<p style="font-size:11pt;font-weight:600">${c.lead}</p><p class="muted" style="margin-top:2mm">${c.text}</p>`)}
       ${pic(c.photos[1], 121, 137, 74, 46)}
       ${pic(c.photos[2], 121, 186, 35.5, 31)}

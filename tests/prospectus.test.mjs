@@ -19,7 +19,7 @@ function website() {
       { slug: 'day-care', name: 'Day Care', headline: daycare.headline, joining: daycare.joining, focus: ['One adult for every six children', ...daycare.includes], paragraphs: [daycare.lead, daycare.ways.map((x) => x[2]).join('. ')] },
     ],
     branches: base.centres.map((c) => ({
-      slug: c.slug, name: `Crossmaze – ${c.name}`, area: c.area, intro: '', description: [c.lead, c.text], address: c.address, pincode: c.pin, mapQuery: c.at.join(','), phone: c.phone, carpetArea: c.size, capacity: parseInt(c.capacity),
+      slug: c.slug, name: `Crossmaze – ${c.name}`, area: c.area, intro: '', description: [c.lead, c.text], address: c.address, pincode: c.pin, mapQuery: c.at.join(','), phone: c.phone, carpetArea: c.size, daycareRatio: c.ratio,
       amenities: c.amenities.map((a) => AMENITY[a[1]]), programs: Object.values(SLUG),
       batches: c.batches.map(([n, t]) => ({ program: SLUG[n.replace(/ \(.*/, '')], name: /\((.*)\)/.exec(n)?.[1] ?? '', from: time(t.split('–')[0]), to: time(t.split('–')[1]), days: [] })),
     })),
@@ -44,7 +44,7 @@ test('facts follow the website', () => {
   const { content, changed, notes, problems } = after(({ branches, programs, site }) => {
     branches[0].phone = '+91 90000 00000';
     branches[0].batches[0].to = '12:00';
-    branches[1].capacity = 160;
+    branches[1].daycareRatio = '1:5';
     branches[2].amenities.pop();
     programs[0].joining = '18 months or older on 1 June';
     site.stats[0].value = '1500+';
@@ -53,6 +53,12 @@ test('facts follow the website', () => {
   assert.equal(content.centres[0].batches[0][1], '9:00 am – 12:00 pm');
   assert.equal(changed.length, 6, changed.join('\n'));
   assert.ok(changed.includes('Neotown, phone: +91 73380 45201 → +91 90000 00000'), changed.join('\n'));
+});
+
+test('a centre whose day care ratio is left empty shows none', () => {
+  const { content, changed, problems } = after(({ branches }) => delete branches[0].daycareRatio);
+  assert.deepEqual([content.centres[0].ratio, problems], ['', []]);
+  assert.deepEqual(changed, ['Neotown, day care ratio: 1:6 → nothing']);
 });
 
 test('a reworded sentence follows, a removed one goes, and an addition elsewhere changes nothing', () => {

@@ -41,7 +41,7 @@ The sidebar groups the pages: **Website** (Site settings, Page sections, Branche
 | --- | --- |
 | Site settings | Logo, school name, phone, emails, address, social links, colour theme, [festival greetings](#festival-greetings), home-page banner, numbers strip, about paragraphs (each with an optional subheading), quote, photos, founders (see below) |
 | Page sections | Core values, teaching approach, a day at Crossmaze, how admission works, day care highlights, extra-curriculars, facilities (with the photos for the scrolling strip on the home page), careers perks, FAQs |
-| Branches | Add, hide, reorder or delete branches; name, area, short introduction (also shown on the Branches page), **Title in Google** (see [Search](#search-seo)), address, map, phone, **WhatsApp number** (empty: the phone; see below), size, capacity, amenities, programs offered, timings and batches (see below), photos (first = cover; the page shows six, and all of them open in a swipeable album), centre head with photo and bio |
+| Branches | Add, hide, reorder or delete branches; name, area, short introduction (also shown on the Branches page), **Title in Google** (see [Search](#search-seo)), address, map, phone, **WhatsApp number** (empty: the phone; see below), size, day care ratio (adults to children), amenities, programs offered, timings and batches (see below), photos (first = cover; the page shows six, and all of them open in a swipeable album), centre head with photo and bio |
 | Programs | Add, hide, reorder; name, **Also called** (another name parents know it by, shown in brackets after the name on Our Programs and the program cards: “Junior KG (LKG)”; empty for none), age group, who can join (e.g. “2 years or older on 1 June”), icon, colour, photo, description, focus list (timings are set per branch) |
 | Jobs | Open positions on the careers page |
 | Blog | Write posts with photos in six designs, keep them as drafts with a private preview link, then publish (see below) |
@@ -560,6 +560,10 @@ On 27 October 2026 the school asked for:
 On 31 December 2026 the school confirmed:
 
 - **Ananth Nagar** has in-house transport too. Its page on the website doesn't list it yet: tick **In-house transport** under admin panel → Branches → Ananth Nagar → Amenities, then publish.
+
+On 2 January 2027 the school asked for:
+
+- **No capacity**: how many children a centre has room for isn't shown on the website or in the prospectus, and the chat doesn't know it, because parents could take it for crowding. Each centre shows its **day care ratio** instead (admin panel → Branches → Day care ratio): 1:6, one adult for every six children, at every centre.
 
 ## Please verify before launch
 

@@ -1,0 +1,36 @@
+{
+  "id": "2027-01-02-day-care-ratio",
+  "description": "Each centre's page and card show the day care ratio (one adult for every six children) instead of the number of children it has room for",
+  "changes": [
+    {
+      "doc": "branches/crossmaze-the-hub",
+      "field": "daycareRatio",
+      "from": null,
+      "to": "1:6"
+    },
+    {
+      "doc": "branches/crossmaze-neotown",
+      "field": "daycareRatio",
+      "from": null,
+      "to": "1:6"
+    },
+    {
+      "doc": "branches/crossmaze-snn-greenbay",
+      "field": "daycareRatio",
+      "from": null,
+      "to": "1:6"
+    },
+    {
+      "doc": "branches/crossmaze-neeladri",
+      "field": "daycareRatio",
+      "from": null,
+      "to": "1:6"
+    },
+    {
+      "doc": "branches/crossmaze-ananth-nagar",
+      "field": "daycareRatio",
+      "from": null,
+      "to": "1:6"
+    }
+  ]
+}

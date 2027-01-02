@@ -60,10 +60,10 @@ const pin = mapLocation(branch.mapQuery).coords;
       )
     }
     {
-      branch.capacity && (
+      branch.daycareRatio && (
         <li>
           <Icon name="Users" size={18} />
-          {branch.capacity} children
+          {branch.daycareRatio} day care ratio
         </li>
       )
     }
@@ -207,6 +207,11 @@ const pin = mapLocation(branch.mapQuery).coords;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+  }
+  /* The carpet area as wide in every card as the longest one ("12,000 sq ft"), so the two facts share a row in
+     all the cards or in none. */
+  .branch-card__facts li:first-child:not(:last-child) {
+    min-width: 7.4em;
   }
   .branch-card__facts :global(svg) {
     flex: none;

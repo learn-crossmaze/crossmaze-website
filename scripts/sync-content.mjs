@@ -169,7 +169,8 @@ const normalize = {
         (k) => [k, list(s[k])],
       ),
     ),
-  branches: (b) => ({
+  // Older entries still hold the number of children a centre has room for, which the school no longer shows.
+  branches: ({ capacity, ...b }) => ({
     ...b,
     description: list(b.description),
     address: list(b.address),
@@ -177,7 +178,6 @@ const normalize = {
     programs: list(b.programs),
     batches: list(b.batches),
     photos: list(b.photos),
-    capacity: b.capacity ? Number(b.capacity) : undefined,
     centerHead: b.centerHead?.name ? { ...b.centerHead, bio: list(b.centerHead.bio) } : undefined,
   }),
   programs: (p) => ({ ...p, paragraphs: list(p.paragraphs), focus: list(p.focus) }),

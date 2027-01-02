@@ -130,14 +130,14 @@ const tileSizes = (i: number) =>
 
 const facts = [
   branch.carpetArea && { icon: 'Ruler', label: 'Carpet area', value: branch.carpetArea },
-  branch.capacity && { icon: 'Users', label: 'Capacity', value: `${branch.capacity} children` },
+  branch.daycareRatio && { icon: 'Users', label: 'Adult-to-child ratio', value: `${branch.daycareRatio} in day care` },
   branch.centerHead && { icon: 'UserRound', label: 'Centre head', value: branch.centerHead.name, href: '#centre-head' },
   // One range when the days share their hours ("Open Mon – Fri", "9:00 am – 6:00 pm"), else one per group of days.
   open.length === 1 && { icon: 'Clock', label: openLabel(open[0]!.days), hours: [{ ...open[0]!, days: '' }] },
   open.length > 1 && { icon: 'Clock', label: 'Open', hours: open },
 ].filter(Boolean) as { icon: string; label: string; value?: string; href?: string; hours?: { days: string; from: string; to: string }[] }[];
 // All the facts in one row on wide screens, each as wide as its text needs (a long name gets more room
-// than "180 children"); two to a row on tablets (three when there are three) and phones. On phones from
+// than "1:6 in day care"); two to a row on tablets (three when there are three) and phones. On phones from
 // 381px the two columns share the width the same way, so a centre head's name keeps to one line where
 // it can; narrower, they share it equally, so the opening hours keep to one line.
 const RANGE_CHARS = '9:00 am – 6:00 pm'.length;
@@ -586,7 +586,7 @@ const jsonLd = {
                       </a>
                     </h3>
                     <p class="other__area muted">{b.area}</p>
-                    {(b.carpetArea || b.capacity) && (
+                    {(b.carpetArea || b.daycareRatio) && (
                       <ul class="other__facts">
                         {b.carpetArea && (
                           <li>
@@ -594,10 +594,10 @@ const jsonLd = {
                             {b.carpetArea}
                           </li>
                         )}
-                        {b.capacity && (
+                        {b.daycareRatio && (
                           <li>
                             <Icon name="Users" size={18} />
-                            {b.capacity} children
+                            {b.daycareRatio} day care ratio
                           </li>
                         )}
                       </ul>
@@ -1527,17 +1527,16 @@ const jsonLd = {
     font-weight: 700;
   }
 
-  /* Four narrow cards in a row: one under the other in each, not in some of them only. */
-  @container (min-width: 960px) and (max-width: 1150px) {
-    .other__facts {
-      flex-direction: column;
-    }
-  }
-
   .other__facts li {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+  }
+
+  /* The carpet area as wide in every card as the longest one ("12,000 sq ft"), so the two facts share a row in
+     all the cards or in none. */
+  .other__facts li:first-child:not(:last-child) {
+    min-width: 7.4em;
   }
 
   .other__facts :global(svg) {

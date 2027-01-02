@@ -468,7 +468,14 @@ export const branchSchema: Field[] = [
 
   { type: 'heading', label: 'Facts and facilities' },
   { key: 'carpetArea', label: 'Carpet area', type: 'text', placeholder: '4,200 sq ft' },
-  { key: 'capacity', label: 'Capacity (children)', type: 'number' },
+  {
+    key: 'daycareRatio',
+    label: 'Day care ratio',
+    type: 'text',
+    placeholder: '1:6',
+    maxLength: 6,
+    help: 'Adults to children: 1:6 is one adult for every six children. Shown on this centre’s page and card, and in the prospectus. Leave it empty to show nothing.',
+  },
   { key: 'amenities', label: 'Amenities', type: 'checkboxes', options: amenityOptions },
   { key: 'programs', label: 'Programs offered', type: 'checkboxes', optionsFrom: 'programs' },
 

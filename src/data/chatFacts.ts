@@ -114,8 +114,8 @@ function centre(branch: Branch) {
     `Phone: ${branch.phone || site.phone}.${whatsappLabel(branch) ? ` WhatsApp: ${whatsappLabel(branch)}.` : ''}`,
     ...timings(branch),
     branch.amenities.length > 0 && `Facilities listed for this centre: ${branch.amenities.map((key) => amenityList[key]!.label).join(', ')}.`,
-    (branch.carpetArea || branch.capacity) &&
-      `Size: ${[branch.carpetArea, branch.capacity && `room for ${branch.capacity} children`].filter(Boolean).join(', ')}.`,
+    branch.carpetArea && `Size: ${branch.carpetArea}.`,
+    branch.daycareRatio && `Adult-to-child ratio in day care: ${branch.daycareRatio}.`,
     [branch.intro, ...branch.description].filter(Boolean).map(sentence).join(' '),
     branch.centerHead?.name && `Centre head: ${branch.centerHead.name} (profile on the centre’s page).`,
   ]

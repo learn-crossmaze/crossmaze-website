@@ -145,7 +145,7 @@ export function fromSite({ site, sections, programs, branches, testimonials }) {
     const pin = mapLocation(live.mapQuery).coords;
     const ticked = [...live.amenities, ...(b.confirmed ?? [])];
     return {
-      ...b, name, area: live.area, size: need(live.carpetArea, `The size of ${name}`) || b.size, capacity: `${need(live.capacity, `The capacity of ${name}`)} children`,
+      ...b, name, area: live.area, size: need(live.carpetArea, `The size of ${name}`) || b.size, ratio: clean(live.daycareRatio),
       phone: need(live.phone, `The phone number of ${name}`) || b.phone, pin: live.pincode, address: need(live.address, `The address of ${name}`),
       at: pin ? [pin.lat, pin.lng] : b.at, lead: need(excerpt(b.lead, about) || sentences(clean(live.description[0]))[0], `The description of ${name}`), text: excerpt(b.text, about),
       amenities: AMENITIES.filter((k) => ticked.includes(k)).slice(0, 8).map((k) => [ICONS[k] ?? kebab(amenityList[k].icon), amenityList[k].label]),
@@ -176,7 +176,7 @@ export function fromSite({ site, sections, programs, branches, testimonials }) {
 /** What changed between two versions, in words: ["Neotown, phone: +91 1 → +91 2", …]. */
 export function changes(before, after) {
   const out = [];
-  const NAMES = { centres: '', programs: '', faqs: 'Questions', testimonials: 'Parents’ quotes', daycare: 'Day care', stats: 'numbers', batches: 'timings', at: 'place on the map', pin: 'pincode', joining: 'who can join', text: 'text', lead: 'description', focus: 'skills', amenities: 'facilities', size: 'carpet area', contact: 'School contact', facilities: 'Facilities', values: 'Our values', steps: 'How admission works', day: 'A day at Crossmaze', extras: 'Activities', photos: 'Photos', approach: 'How children learn', welcome: 'Welcome' };
+  const NAMES = { centres: '', programs: '', faqs: 'Questions', testimonials: 'Parents’ quotes', daycare: 'Day care', stats: 'numbers', batches: 'timings', at: 'place on the map', pin: 'pincode', joining: 'who can join', text: 'text', lead: 'description', focus: 'skills', amenities: 'facilities', size: 'carpet area', ratio: 'day care ratio', contact: 'School contact', facilities: 'Facilities', values: 'Our values', steps: 'How admission works', day: 'A day at Crossmaze', extras: 'Activities', photos: 'Photos', approach: 'How children learn', welcome: 'Welcome' };
   const say = (k) => NAMES[k] ?? k;
   const short = (v) => { const s = (Array.isArray(v) ? v.map((x) => (Array.isArray(x) ? x.slice(x.length > 1 && /^[a-z]+(-[a-z0-9]+)*$/.test(x[0]) ? 1 : 0).join(': ') : x)).join('; ') : String(v ?? '')).trim(); return s.length > 70 ? `${s.slice(0, 67)}…` : s || 'nothing'; };
   const SKIP = ['tone', 'photo', 'photos', 'slug', 'id', 'years', 'confirmed', 'SITE', 'photoPlaces', 'lines', 'default'];
