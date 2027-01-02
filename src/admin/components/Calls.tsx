@@ -28,7 +28,7 @@ const CHANNEL_LABEL = { phone: 'Call', whatsapp: 'WhatsApp' } as const;
 /** 917338045201 → +91 73380 45201 */
 const prettyNumber = (n: string) => (n.length === 12 && n.startsWith('91') ? `+91 ${n.slice(2, 7)} ${n.slice(7)}` : n);
 const centreOf = (c: CallTap) => c.branch || prettyNumber(c.number);
-const pageOf = (c: CallTap) => (c.page === '/' ? 'Home' : (c.page ?? ''));
+export const pageOf = (c: { page?: string }) => (c.page === '/' ? 'Home' : (c.page ?? ''));
 
 /** Counts by a key, largest first. */
 function tally(rows: CallTap[], key: (c: CallTap) => string) {

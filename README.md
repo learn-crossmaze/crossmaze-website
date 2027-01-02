@@ -4,6 +4,7 @@ The website for **Crossmaze Preschool and Day Care**, Bengaluru (www.crossmaze.i
 
 - **Website:** a fast static site built with [Astro](https://astro.build), hosted on Firebase Hosting.
 - **Admin panel:** staff sign in with their email and password to edit branches, programs, the logo, contact details, jobs, testimonials and page text, upload photos, and press **Publish**.
+- **“Ask us” chat:** an AI (Claude, from Anthropic) answers visitors' questions from the website's own content, in their language, and sends them to the centres for the rest. Until its service and key are set up, its window says that it is resting and offers Call, WhatsApp and Book a visit (see [Ask us chat](#ask-us-chat)).
 - **Forms → LITMUS:** every admission enquiry and job application is saved in Firebase (so nothing is lost), the visitor is thanked straight away, and it is then forwarded to LITMUS. If LITMUS can't take one, the full admins get an email with its details.
 
 ```
@@ -11,6 +12,7 @@ The website for **Crossmaze Preschool and Day Care**, Bengaluru (www.crossmaze.i
                                                                     (pulls content + photos)
  Website forms ──POST /api/submit──▶ `submit` Cloud Function ──▶ Firestore "submissions" ──▶ `forwardSubmission` ──▶ LITMUS
                                                                                                       └─ fails ──▶ email to the admins (Zoho CPaaS)
+ “Ask us” chat ──POST /api/ask──▶ `ask` Cloud Function ──▶ Claude (the website's facts + the question) ──▶ answer, kept 30 days in Firestore "chats"
 ```
 
 ## Pages
@@ -33,7 +35,7 @@ The URLs match the old site, so existing links and Google results keep working.
 
 Go to **www.crossmaze.in/admin** and sign in (until the domain moves, step 6 below: **crossmaze-website.web.app/admin**).
 
-The sidebar groups the pages: **Website** (Site settings, Page sections, Branches, Programs, Jobs), **Stories** (Blog, Festival greetings, Testimonials), **Enquiries** (Submissions, Calls) and **Settings** (Connections, Admins). Branch admins see only Dashboard, Your branch and Blog.
+The sidebar groups the pages: **Website** (Site settings, Page sections, Branches, Programs, Jobs), **Stories** (Blog, Festival greetings, Testimonials), **Enquiries** (Submissions, Calls, Ask us chat) and **Settings** (Connections, Admins). Branch admins see only Dashboard, Your branch and Blog.
 
 | Section | What you can change |
 | --- | --- |
@@ -47,7 +49,8 @@ The sidebar groups the pages: **Website** (Site settings, Page sections, Branche
 | Testimonials | Parent quotes on the home page |
 | Submissions | Every enquiry and application; mark as handled, resend to LITMUS, export to CSV |
 | Calls | Every tap on a call or WhatsApp button: which centre, page, device and how the visitor found the site; totals by centre; export to CSV (see below) |
-| Connections | Every outside service and its key, one tab each (full admins only; the keys are only ever read by admins): **LITMUS** (where submissions are sent, its API key and a **Send test** button), **Email alerts** (the Zoho CPaaS settings for the email the full admins get when a submission can't be sent to LITMUS, and **Send me a test**; see [Email alerts](#email-alerts-zoho-cpaas)) and **Google Maps** (the school's one key for every branch's **Search Google Maps**) |
+| Ask us chat | The website's AI chat: switch it on or off, choose the AI and the daily limit, give it extra facts, try a question, and read what parents asked (see [Ask us chat](#ask-us-chat)) |
+| Connections | Every outside service and its key, one tab each (full admins only; the keys are only ever read by admins): **LITMUS** (where submissions are sent, its API key and a **Send test** button), **Email alerts** (the Zoho CPaaS settings for the email the full admins get when a submission can't be sent to LITMUS, and **Send me a test**; see [Email alerts](#email-alerts-zoho-cpaas)), **Google Maps** (the school's one key for every branch's **Search Google Maps**) and **Claude AI** (the website's own Anthropic key, for the [Ask us chat](#ask-us-chat), and a **Test**) |
 | Admins | Who can sign in: full admins, and branch admins (see below) |
 
 **Save** stores a change; it goes live when someone presses **Publish** (top right). Publishing rebuilds the whole site in about 3 minutes, and the Dashboard shows when it's done or if it failed. New branches, programs and jobs start hidden, so you can finish them before unticking “Hide from website”.
@@ -122,7 +125,7 @@ The search needs the school's **Google Maps key**, one for all branches, added o
 
 There is no school-wide WhatsApp number: each centre has its own (**Branches → WhatsApp number**, e.g. +91 73380 45201; empty uses the centre's phone number). However it's typed (with or without +91, a leading 0 or spaces), the site turns it into the right WhatsApp link and shows it like the phone numbers. The WhatsApp buttons on the home page, Contact and the round green button in the corner open a list of the centres, like the call buttons do, so parents pick theirs. On a centre's own page the green button opens a chat with that centre straight away.
 
-**On phones** a bar at the bottom of every page keeps **Call**, **WhatsApp** and **Book a visit** in reach (it takes the round green button's place; `BaseLayout.astro`, `src/scripts/action-bar.ts`). On a centre's page Call and WhatsApp reach that centre; elsewhere they open the list of centres. Book a visit goes to the page's own enquiry form, or Contact's. The bar steps aside while the form is on screen, while typing and while the menu is open, and the Calls page records its taps as “Phone action bar”.
+**On phones** a bar at the bottom of every page keeps **Call**, **WhatsApp** and **Book a visit** in reach, and **Ask us** while the [chat](#ask-us-chat) is on (it takes the round green button's place; `BaseLayout.astro`, `src/scripts/action-bar.ts`). On a centre's page Call and WhatsApp reach that centre; elsewhere they open the list of centres. Book a visit goes to the page's own enquiry form, or Contact's. The bar steps aside while the form is on screen, while typing and while the menu is open, and the Calls page records its taps as “Phone action bar”.
 
 ### Which class, and the nearest centre
 
@@ -157,6 +160,36 @@ A website can't see who phoned or whether the call got through: tapping a call b
 Several taps in one visit count as one person. Nothing that identifies the visitor is stored (no phone number, name or IP address), and taps from preview links aren't counted. Compare the counts with the centres' own call logs to see how many website visitors got through. The Dashboard shows the number of taps in the last 7 days.
 
 To know who called (their number) you'd need call-tracking numbers from a telephony provider, shown on the website in place of the centres' own numbers.
+
+### Ask us chat
+
+An **Ask us** button (beside the WhatsApp button; on phones, in the bar at the bottom) opens a chat in which an AI, Claude from Anthropic, answers questions about the school: classes, ages, centres, timings, day care, food, transport, safety, jobs.
+
+- It knows **only what the website says**, plus the **Extra facts** typed on the Ask us chat page. Change the website in the admin panel and press Publish, and the chat knows it within five minutes. Nothing has to be taught twice.
+- It answers in the language the parent writes in, in two or three sentences, with buttons to the right page.
+- When it doesn't know, it says so and offers **Call**, **WhatsApp** and **Book a visit** (the enquiry form, with the class and centre it was about already chosen). It can't book, take enquiries or look up a child. Enquiries still come only from the form, and reach Submissions and LITMUS as before.
+- It says it is an AI and can be wrong. Two things an AI slips on are worked out by the website instead: **the class** for every month of birth (the same rule as the class finder) and **the nearest centre** (two, when they are about equally near) for about 170 areas in and around Electronic City and Begur. For an area that isn't in that list it says that it can't tell, and points to **Find the nearest centre**.
+- Every answer is checked before the parent sees it: the class and the nearest centre it looked up against those two lists, and phone numbers, email and web addresses and prices against the website's facts and the chat. When something is wrong, the AI is asked once more with what is right; when it is wrong again, the parent sees the contact buttons instead. (With Extra facts filled in, a class or centre that still differs from the lists is shown: your note may be the reason.) That catches most slips, not every one.
+
+**Admin panel → Ask us chat** (full admins):
+- **On the website:** **Off**, **Only with the private link** (`https://www.crossmaze.in/?chat=try`, to try it on the real site while visitors see nothing) or **On**. The button appears or goes with the next **Publish**; switching the chat off stops its answers within a minute, even before that.
+- **Questions a day** (150 to start with), for the whole school. Every question counts, answered or not. When they are used up, the chat says so and offers the buttons until midnight. Besides that, each visitor can ask 30 questions an hour, and a chat holds 15.
+- **Which AI answers:** Claude Opus 5.6 (the most capable), Claude Sonnet 5.6 (about half the cost) or Claude Haiku 5.5 (the cheapest). **Try it → Ask all three AIs** shows their answers to one question, with the seconds and the cost, side by side.
+- **Extra facts:** things parents ask that the website doesn't say, such as holidays, documents or fees if the school wants them known. The chat tells them to anyone who asks. Write amounts in full (₹45,000, not 45k). They work within a minute, without Publish. They come before what the website says, so they can also put the chat right, for example “For families in Hebbagodi, suggest Ananth Nagar.”
+- **What parents asked**, with the answers. **Not answered** shows the questions the chat had no answer to: the best guide to what to add to the website or the Extra facts. Conversations are deleted after 30 days.
+
+**Setting it up, once.** The website has its own key in the school's Anthropic account (LITMUS has another), so the costs stay apart and each can be limited or stopped alone. Both are paid from that account: when its credit, or a monthly limit set for the whole account, is used up, both stop.
+
+1. Deploy the database rules and functions ([step 3](#3-deploy-the-database-rules-and-functions) below), then press **Publish** once.
+2. In the [Claude Console](https://platform.claude.com) (as an admin of the school's Anthropic organization): **Settings → Workspaces → Create workspace**, named “Crossmaze website”; **Spend limits → Workspace limits** → that workspace → **Set limit** beside Monthly spend limit; **API keys → Create key** (if it first offers other ways to connect: **Somewhere else**) with that workspace as its scope and **Never** as its expiry. The key is shown once.
+3. Admin panel → **Connections → Claude AI**: paste the key, **Save**, then **Test**.
+4. Try it straight away, on your phone and under **Ask us chat → Try it**, with the questions parents really ask, in every language you care about, and choose which AI answers.
+
+The chat is **On** since it was first published. Until the service and the key are there, its window says that it is resting and offers the contact buttons; from then on it answers every visitor. To check the answers before visitors get them, choose **Off** before you save the key, use **Try it** (it works while the chat is off), then choose **On**; the button stays on the website as long as nobody presses Publish in between.
+
+When the chat has a problem (the key, an empty Anthropic balance, a limit), visitors see the contact buttons instead, and the Ask us chat page says what is wrong.
+
+How it works: each publish writes the website's facts to `/chat-facts.json` (`src/data/chatFacts.ts`, from the same content as the pages), with the two lists: the classes go by each program's **Age group**, the nearest centres by the map positions of the centres and of the areas (`src/data/areas.json`; how to add one is in `areas.ts`). `ask` (`functions/index.js`) checks the limits and sends the facts, the rules (`functions/lib/chat.js`) and the chat so far to Claude (`functions/lib/claude.js`), checks the answer (`corrections` and `readAnswer` in `chat.js`) and keeps it in `chats/{id}`. `chatDays/{day}` counts the day's questions and estimates their cost. The browser's part is `src/components/Ask.astro` and `src/scripts/ask.ts`, which loads `ask-panel.ts` when the chat is first opened. Phone numbers and email addresses are taken out of a question before it is sent or kept, where they are recognised, and no name or IP address is kept with a chat. When Opus or Sonnet declines a question by mistake, Anthropic asks another of its AIs by itself (`fallbacks`). What Anthropic may do with the questions is in the privacy policy.
 
 ### Sharing a job
 
@@ -257,10 +290,12 @@ When the token expires, create a new one the same way and run the last command a
 ### 3. Deploy the database rules and functions
 
 ```powershell
+git pull
+npm ci --prefix functions
 npx firebase-tools deploy --only firestore,storage,functions
 ```
 
-Run this again whenever `firestore.rules`, `storage.rules` or anything in `functions/` changes. The deploy needs every secret the functions use: besides `GITHUB_DISPATCH_TOKEN` (step 2) that is `BLOG_WRITER_TOKEN` (Blog → “Ask for a draft”); if it asks for one you don't use, type any word, and that feature simply stays off. Website changes deploy automatically (step 5).
+Run these again whenever `firestore.rules`, `storage.rules` or anything in `functions/` changes. The first time a function gets its own address on the website (`/api/…` in `firebase.json`), press **Publish** once afterwards, which connects the two. The deploy needs every secret the functions use: besides `GITHUB_DISPATCH_TOKEN` (step 2) that is `BLOG_WRITER_TOKEN` (Blog → “Ask for a draft”); if it asks for one you don't use, type any word, and that feature simply stays off. Website changes deploy automatically (step 5).
 
 The first deploy that includes `forwardSubmission` (the function that sends each saved submission to LITMUS) also sets up Firestore events for the project. If it stops and asks you to retry in a few minutes, wait and run the same command again.
 
@@ -420,14 +455,14 @@ Link previews when the site is shared keep the usual picture: changing them on t
 
 ## Developing
 
-Requires Node.js 22.12 or newer.
+Requires Node.js 22.23.4 or newer (Astro stops on older versions).
 
 ```sh
 npm install && npm install --prefix functions
 npm run dev            # http://localhost:4321 (forms fall back to email; /admin needs .env, see below)
 npm run build          # type-check + build to dist/
-npm test               # functions unit tests
-npm run test:rules     # Firestore + Storage security rules tests (needs Java for the emulators)
+npm test               # functions unit tests, and the chat's two lists
+npm run test:rules     # security rules tests, and the chat's switch, limits, second try and privacy (needs Java 25 or newer for the emulators)
 ```
 
 **Full local copy with the Firebase emulators** (no real data touched):
@@ -441,6 +476,14 @@ npx firebase-tools emulators:start --project demo-crossmaze      # site + /admin
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 FIREBASE_PROJECT_ID=demo-crossmaze \
 FIREBASE_STORAGE_BUCKET=demo-crossmaze.appspot.com ADMIN_EMAILS=you@example.com node scripts/sync-content.mjs --seed-if-empty
 ```
+
+**Updating packages:** run `npm audit` here and in `functions/` (two separate lists), then `npm audit fix` without `--force`. `overrides` in `package.json` gives a few packages a newer version than their parents ask for. In December 2026 the parents had the security fix only in a bigger update (`firebase` 13, a later `satori`) or not at all (`svgo`):
+
+- `@grpc/grpc-js`, for Firestore in `firebase`. Only the rules tests use it; the admin panel runs Firestore's browser version.
+- `css-select` and `css-what`, for `svgo`. Astro brings it along; this site doesn't use it.
+- `fflate`, for `satori`, which draws the share pictures.
+
+After updating `firebase`, `svgo` or `satori`, take its entry out, run `npm install` and `npm audit`, and put it back only if the warning returns. Package updates in `functions/` reach the server only when the functions are deployed (step 3).
 
 ### How content flows
 
@@ -539,6 +582,8 @@ On 31 December 2026 the school confirmed:
 - [x] **Leaving Wix** (26 October 2026): the domain was removed from Wix the evening of the switch, the old Wix site stays on its free Wix address with search engines turned off (SEO Settings → Hide Site), and its form submissions and contacts remain in its Wix dashboard. Moving the website back to Wix is no longer possible through GoDaddy alone.
 - [ ] **Crossmaze Care app links**: add the app's Google Play and App Store links in admin panel → Site settings → For parents at Crossmaze, so the footer shows them.
 - [ ] **Privacy policy and enquiry sources** (December 2026): the website now remembers in the visitor's browser how they found it (the first page, the site they came from and the campaign tags on the link, nothing that identifies them) and sends it with an enquiry. Decide whether the privacy policy (`src/pages/privacy-policy.md`) should say so.
+- [ ] **Ask us chat** (January 2027): as soon as the key is saved, try the questions parents really ask (admin panel → Ask us chat → Try it), also in Kannada and Hindi, and let someone who reads them check the answers. Look over the nearest centre it gives for each area. Read its paragraph in the privacy policy (`src/pages/privacy-policy.md`) too. The website gives no fees, so the chat sends those questions to the centres; put them in its Extra facts if it may answer them.
+- [ ] **Transport at Ananth Nagar**: its page doesn't list “In-house transport”, while the FAQ says transport runs within 5 km of each centre. Tick it (admin panel → Branches) or reword the FAQ: the chat repeats what the website says.
 - [ ] **Firebase project ID**: `.firebaserc` and the workflow use `crossmaze-website`. If the console shows a different ID, update both.
 
 ## Credits
@@ -546,4 +591,5 @@ On 31 December 2026 the school confirmed:
 - **Fonts in the job share pictures** (`src/careers/fonts/`): Fredoka Bold and Nunito Bold and ExtraBold, from Google Fonts, under the SIL Open Font License 1.1 (https://openfontlicense.org). Cut down to the Latin letters the pictures use.
 - **Aurora's heading font** (`src/assets/fonts/`): M PLUS Rounded 1c Bold and ExtraBold, from Google Fonts, under the same licence. Only the Latin letters: it is a Japanese font, and Google's list of all its character sets alone (90 KB) would double what that theme downloads.
 
+- **Where the areas of Bengaluru are** (`src/data/areas.json`, for the chat's nearest centres): © OpenStreetMap contributors, under the Open Database License (https://www.openstreetmap.org/copyright). `/chat-facts.json` says so too.
 - **Owl illustration** on the “page not found” page (`src/assets/brand/owl.svg`): “Owl” by anarres, from Openclipart (https://openclipart.org/detail/328460/owl), dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), so no credit is needed on the site. Only editor metadata was removed and a viewBox added.

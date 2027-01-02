@@ -1,0 +1,86 @@
+{
+  "id": "2027-01-01-blog-ready-for-big-school",
+  "description": "New blog draft: Getting ready for Grade 1: what really matters",
+  "changes": [
+    {
+      "doc": "posts/ready-for-big-school",
+      "add": {
+        "slug": "ready-for-big-school",
+        "title": "Getting ready for Grade 1: what really matters",
+        "date": "2027-01-01",
+        "category": "tips",
+        "template": "tips",
+        "summary": "Big school is coming. Seven everyday ways to help your child feel ready for Grade 1, and why neat handwriting is not at the top of the list.",
+        "cover": "blog/ready-for-big-school/walking-together.jpg",
+        "coverAlt": "Two children seen from behind, walking hand in hand down a paved path lined with trees and green hedges",
+        "intro": "When Grade 1 is a few months away, it is easy to start counting: how many words can she read, how far can he write his numbers? Those things will come. What helps most in the first weeks of big school is quieter: a child who can open a tiffin box, ask for help and bounce back from a small upset.",
+        "sections": [
+          {
+            "heading": "Take the pressure off reading and writing",
+            "text": "Your child does not need to read fluently or fill pages with sums before the first day. India's own guidance expects Grade 1 to start gently. Vidya Pravesh, the school preparation guideline from NCERT, suggests that Grade 1 begins with about three months of play-based learning. It also places the goal of reading with understanding and basic number skills at the end of Grade 3, not the start of Grade 1.\n\nSchools do differ, so ask yours what the first term looks like. Then keep early learning light at home: point out letters on shop signs, count the stairs, and write a shopping list together.\n\nIf your child shows no interest in a worksheet today, put it away. A child who still enjoys learning is better prepared than one who is already tired of it.",
+            "photo": "",
+            "caption": ""
+          },
+          {
+            "heading": "Practise the \"I can do it\" jobs",
+            "text": "In a bigger class, there are fewer spare hands to help with zips and lids. Small self-care skills save a child a lot of worry.\n\n- **Ages 2 to 3:** take off shoes, put a bag on its hook, wash hands with help\n- **Ages 3 to 4:** open a tiffin box, drink from an open cup, pull clothes up and down at the toilet\n- **Ages 4 to 6:** manage buttons and zips, use the toilet and wash hands without reminders, pack and unpack a school bag\n\nPractise with the real things: the actual steel tiffin, water bottle and shoes. Choose a slow Sunday rather than a rushed Monday, and give your child time to struggle a little before you step in. If laces are still tricky, shoes with straps are perfectly fine.",
+            "photo": "blog/ready-for-big-school/brushing-school-shoe.jpg",
+            "caption": "A child’s hands brush a black lace-up shoe on a sunny step. Looking after their own things helps children feel grown-up."
+          },
+          {
+            "heading": "Build strong hands through play",
+            "text": "Writing needs strong fingers and steady wrists, and those are built long before a pencil comes out. Ten minutes of busy hands is worth more than a page of tracing.\n\n- Knead and roll chapati dough\n- Tear and stick paper, or cut along thick lines with child-safe scissors\n- Peg small clothes on a low line\n- Thread large beads on a shoelace\n- Draw, colour and paint, with no need to stay inside the lines\n\nSit nearby when scissors are out. Keep beads, buttons and other small things away from children under three, and from younger brothers and sisters, because they are a choking risk.",
+            "photo": "blog/ready-for-big-school/coloured-pencils.jpg",
+            "caption": "A bunch of sharpened coloured pencils seen from above. Drawing and colouring build the finger strength that writing needs."
+          },
+          {
+            "heading": "Grow listening and talking",
+            "text": "A Grade 1 teacher will give instructions to the whole class at once. Following them takes practice, and games are the easiest way.\n\n1. Play \"Simon says\", starting with one action and building up to three\n2. Give small two-step jobs: \"Put your plate in the sink, then bring me the red towel\"\n3. Read a story every day, and stop to ask, \"What do you think happens next?\"\n4. Let your child tell a grandparent about the day, without finishing the sentences for them\n\nUse the language your family is most at home in. Vidya Pravesh also encourages learning through the home language, so stories in Kannada, Tamil, Hindi or Telugu all count.\n\nIf your child often seems not to hear you, sits very close to the screen or is hard to understand, talk to your paediatrician. It is good to check early.",
+            "photo": "",
+            "caption": ""
+          },
+          {
+            "heading": "Make room for feelings and friends",
+            "text": "School asks a lot of a small person: waiting for a turn, losing a game, sharing a teacher, finding someone to sit with. Board games, park visits and playing with cousins are all good practice.\n\nTeach a few useful sentences and act them out with soft toys:\n\n- \"Can I play too?\"\n- \"Please stop, I don't like that.\"\n- \"I need help, please.\"\n- \"I need to go to the toilet.\"\n\nUNICEF's parenting guidance suggests simple steps to get ready for school: practise daily routines, play together, share stories and talk about how your child feels about starting. Try asking, \"What are you looking forward to? Is there anything you are wondering about?\" Then listen. A worry does not always need fixing. Often it just needs company.",
+            "photo": "",
+            "caption": ""
+          },
+          {
+            "heading": "Try out the new day before it starts",
+            "text": "New things feel smaller once they are familiar. In the last few weeks before school opens:\n\n- Walk or drive past the school and, if it is allowed, visit the classroom, the toilets and the play area\n- Move bedtime and wake-up time a little earlier, a few minutes at a time\n- Do one or two practice mornings: uniform on, breakfast eaten, bag packed, out of the door\n- Have a pretend tiffin break, with everything opened and eaten without help\n- Agree who will drop and collect your child, and tell them each day\n\nKeep the bag light, with only what the school asks for. Let your child carry it around the house to be sure it is comfortable.",
+            "photo": "",
+            "caption": ""
+          },
+          {
+            "heading": "Speak about big school with a smile",
+            "text": "Children borrow our feelings. \"You won't be able to do this in big school\" makes Grade 1 sound like a punishment. \"You'll have a new teacher, and a library to explore\" makes it sound like an adventure.\n\nTry not to compare your child with a cousin or a neighbour. Children grow at their own pace, and a child who is slower with letters may be the one who comforts a friend or asks the best questions.\n\nIn Senior KG at Crossmaze, we work on thinking, communication and problem-solving alongside language and maths, because all of them go along to big school. If you are unsure about anything, talk to your child's present teacher, who sees them every day and can tell you what is going well and what to practise.\n\nThere may still be tears in the first week, perhaps yours too. That is all right. A hug, a clear goodbye and a favourite snack at home time go a long way.",
+            "photo": "",
+            "caption": ""
+          }
+        ],
+        "quote": {
+          "text": "A child who still enjoys learning is better prepared than one who is already tired of it.",
+          "by": ""
+        },
+        "takeaways": [
+          "Keep letters and numbers light and playful",
+          "Practise tiffin boxes, zips and toilet trips",
+          "Build strong hands with dough, paper and paint",
+          "Teach a few sentences for asking for help",
+          "Try out the new routine before the first day"
+        ],
+        "author": {
+          "name": "The Crossmaze team",
+          "role": "",
+          "photo": ""
+        },
+        "cta": {
+          "label": "Book a school visit",
+          "link": "/contact#enquire"
+        },
+        "hidden": true,
+        "previewKey": "db6eb6a708434f88"
+      }
+    }
+  ]
+}

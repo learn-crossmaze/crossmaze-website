@@ -15,6 +15,17 @@
       "fieldPath": "expireAt",
       "ttl": true,
       "indexes": []
+    },
+    {
+      "collectionGroup": "chats",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "chats",
+      "fieldPath": "turns",
+      "indexes": []
     }
   ]
 }

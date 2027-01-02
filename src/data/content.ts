@@ -81,6 +81,12 @@ export interface SiteContent {
    * closes it (components/EventBar.astro).
    */
   events?: SiteEvent[];
+  /**
+   * The “Ask us” chat (components/Ask.astro): "off" unless set; "link" shows it only to whoever opens ?chat=try;
+   * "on" shows it to everyone. Set on the admin panel's Ask us chat page; the service (functions/lib/chat.js)
+   * reads it too, so switching it off stops the answers at once.
+   */
+  chat?: { show?: 'off' | 'link' | 'on' };
   /** For parents already at Crossmaze (the footer's Parent login): the LITMUS parents' page and the parents' app. */
   parents?: { portal?: string; appAndroid?: string; appIos?: string };
 }
@@ -221,7 +227,9 @@ export const siteContent: SiteContent = {
   founders: founders(siteRaw.founders),
   showFounders: siteRaw.showFounders === true,
 };
-export const sectionsContent = sectionsJson as SectionsContent;
+// `unknown` first: an item may lack a field nobody filled in, such as its icon, and the type-check (part of every
+// publish) can refuse a list in which no item has it.
+export const sectionsContent = sectionsJson as unknown as SectionsContent;
 export const programsContent = programsJson as ProgramContent[];
 export const branchesContent = branchesJson as BranchContent[];
 export const jobsContent = jobsJson as JobContent[];

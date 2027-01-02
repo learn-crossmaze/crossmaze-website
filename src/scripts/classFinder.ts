@@ -33,10 +33,10 @@ export interface ClassAnswer {
   care?: FinderProgram;
 }
 
-/** The two numbers of an age group ("2 – 3 years"), or null when it has none. */
+/** The two whole numbers of an age group in years ("2 – 3 years"), or null when it has none. */
 export function ageRange(ages: string): [number, number] | null {
-  const m = ages.match(/(\d+)\s*(?:–|—|-|to)\s*(\d+)/i);
-  return m && Number(m[1]) < Number(m[2]) ? [Number(m[1]), Number(m[2])] : null;
+  const m = ages.match(/(?:^|[^.\d])(\d+)\s*(?:–|—|-|to)\s*(\d+)(?![.\d])/i);
+  return m && Number(m[1]) < Number(m[2]) && !/month/i.test(ages) ? [Number(m[1]), Number(m[2])] : null;
 }
 
 const parse = (iso: string) => iso.split('-').map(Number) as [number, number, number];

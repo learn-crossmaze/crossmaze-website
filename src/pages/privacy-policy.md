@@ -4,6 +4,8 @@ title: Privacy Policy
 description: How Crossmaze Education India Private Limited collects, uses and protects information on www.crossmaze.in.
 ---
 
+Effective date: 2 January 2027
+
 ## Introduction
 
 Welcome to Crossmaze Education India Private Limited.
@@ -26,6 +28,17 @@ Our Terms and Conditions (“Terms”) govern all use of our Service and togethe
 ## Information Collection and Use
 
 We collect several different types of information for various purposes to provide and improve our Service to you.
+
+## The “Ask us” Chat
+
+The “Ask us” chat on our website is answered by an AI (Claude, made by Anthropic), not by a person. It can make mistakes, so please check anything important with the centre.
+
+Nothing is sent until you ask a question. When you do:
+
+- **Anthropic writes the answer for us.** We send your question, the earlier questions and answers of the same chat, and the address of the page you are on to Anthropic, PBC, a company in the United States, which may process them outside India. Anthropic does not use them to train its AI and deletes them after about 30 days, unless the law or its checks against misuse require it to keep them longer.
+- **We keep the chat for 30 days after its last question**, with the page and the kind of device (phone, tablet or computer) it came from, to check the answers and to learn what parents need to know. Then it is deleted. We do not keep your name or your internet (IP) address with it.
+
+Please do not type names, phone numbers or health details into the chat. Phone numbers and email addresses that we recognise are taken out of a question before it is sent or kept. If you would like us to call you, please use the enquiry form.
 
 ## Use of Data
 
