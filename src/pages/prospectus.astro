@@ -1,0 +1,169 @@
+---
+// The prospectus to read on the website, page by page, as pictures: the PDFs aren't on the website (the school doesn't
+// want it downloaded). Saving a picture, right-clicking and printing are switched off too; a screenshot can't be.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { prospectus } from '../data/prospectus';
+
+const pages = prospectus?.pages ?? [];
+const picture = (n: number, size = '') => `/prospectus-pages/${prospectus!.version}/${n}${size}.webp`;
+---
+
+<BaseLayout title="Prospectus" description={`The prospectus of ${site.fullName}.`} noindex>
+  <section class="section prospectus" data-prospectus>
+    <div class="container">
+      <header class="prospectus__head">
+        <h1>Our prospectus</h1>
+        {
+          pages.length ? (
+            <label class="prospectus__jump">
+              <span>Go to</span>
+              <select aria-label="Go to a page">
+                {pages.map((p, i) => (
+                  <option value={i + 1}>
+                    {i + 1}. {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <p class="lead">It is being updated. Please call us on {site.phone} or send us an enquiry.</p>
+          )
+        }
+      </header>
+      <noscript>
+        <p>The prospectus needs JavaScript. Please call us on {site.phone}.</p>
+      </noscript>
+      <div class="prospectus__pages">
+        {
+          pages.map((p, i) => (
+            <section class="prospectus__page" id={`p${i + 1}`} aria-label={`Page ${i + 1}: ${p.name}`} data-small={picture(i + 1, '-s')} data-large={picture(i + 1)}>
+              <p class="sr-only">{p.text}</p>
+              {p.links.map(([href, label, left, top, width, height]) => (
+                <a href={href.replace(/^https:\/\/www\.crossmaze\.in/, '')} aria-label={label} style={`left:${left}%;top:${top}%;width:${width}%;height:${height}%`} />
+              ))}
+            </section>
+          ))
+        }
+      </div>
+      <div class="btn-row prospectus__end">
+        <a class="btn" href="/contact#enquire">
+          <Icon name="CalendarDays" />
+          Book a visit
+        </a>
+      </div>
+    </div>
+  </section>
+  <p class="prospectus__noprint">To read the prospectus, please open www.crossmaze.in/prospectus.</p>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-prospectus]');
+  if (root) {
+    const pages = [...root.querySelectorAll<HTMLElement>('.prospectus__page')];
+    const jump = root.querySelector('select');
+    // Pages load a little before they come into view, large enough for the screen (and for zooming in on a phone).
+    const load = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          const page = target as HTMLElement;
+          const sharp = page.clientWidth * Math.min(window.devicePixelRatio, 3) > 800;
+          page.style.backgroundImage = `url(${sharp ? page.dataset.large : page.dataset.small})`;
+          load.unobserve(page);
+        }
+      },
+      { rootMargin: '1200px 0px' },
+    );
+    const current = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) if (isIntersecting && jump) jump.value = target.id.slice(1);
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    for (const page of pages) {
+      load.observe(page);
+      current.observe(page);
+    }
+    jump?.addEventListener('change', () => document.getElementById(`p${jump.value}`)?.scrollIntoView());
+    for (const type of ['contextmenu', 'dragstart', 'copy']) root.addEventListener(type, (e) => e.preventDefault());
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) e.preventDefault();
+    });
+  }
+</script>
+
+<style>
+  .prospectus__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    max-width: 860px;
+    margin: 0 auto 20px;
+  }
+  .prospectus__head h1 {
+    margin: 0;
+  }
+  .prospectus__jump {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .prospectus__jump select {
+    max-width: 240px;
+    padding: 10px 14px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 12px;
+    background: var(--glass-thick);
+    color: inherit;
+    font: inherit;
+    text-overflow: ellipsis;
+  }
+  .prospectus__pages {
+    display: grid;
+    gap: 20px;
+    max-width: 860px;
+    margin-inline: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .prospectus__page {
+    position: relative;
+    aspect-ratio: 210 / 297;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--glass) center / 100% 100% no-repeat;
+    box-shadow: var(--shadow), var(--glass-rim);
+    scroll-margin-top: calc(var(--header-gap) + var(--header-h) + 16px);
+  }
+  .prospectus__page a {
+    position: absolute;
+    border-radius: 8px;
+  }
+  .prospectus__end {
+    justify-content: center;
+    margin-top: 32px;
+  }
+  .prospectus__noprint {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .prospectus :global(.container),
+    .container {
+      padding-inline: 10px;
+    }
+  }
+  @media print {
+    .prospectus {
+      display: none;
+    }
+    .prospectus__noprint {
+      display: block;
+    }
+  }
+</style>

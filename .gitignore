@@ -25,3 +25,6 @@ firebase-debug.log
 # photos pulled from the admin panel at build time
 src/assets/cms/
 *-debug.log
+
+# the prospectus's pages, made or fetched at build time (scripts/prospectus.mjs)
+public/prospectus-pages/

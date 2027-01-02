@@ -1308,6 +1308,12 @@ main:has(> .event-bar:not([hidden])) > :is(.hero, .page-hero):nth-child(1 of :no
   display: none;
 }
 
+.form-status__link {
+  display: flex;
+  width: fit-content;
+  margin-top: 10px;
+}
+
 .form-status[data-state='success'] {
   background: var(--green-50);
   color: var(--success-fg);

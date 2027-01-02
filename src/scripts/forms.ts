@@ -36,6 +36,18 @@ function showStatus(form: HTMLFormElement, state: 'success' | 'error', message: 
   status.focus();
 }
 
+/** With an enquiry's thank-you: the school's prospectus, to read meanwhile. */
+function offerProspectus(form: HTMLFormElement) {
+  const href = form.dataset.prospectusLink;
+  if (!href) return;
+  const link = document.createElement('a');
+  link.className = 'btn btn--sm form-status__link';
+  link.href = href;
+  link.target = '_blank';
+  link.textContent = 'See our prospectus';
+  form.querySelector('.form-status')?.append(link);
+}
+
 /** The filled-in fields as "Label: value" lines, for a WhatsApp message or an email. */
 function detailsText(form: HTMLFormElement, data: FormData) {
   return [...data.entries()]
@@ -361,6 +373,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-cm-form
           'success',
           missed ? `${thanks} We couldn’t attach your file, so please also email it to ${form.dataset.mailto}.` : thanks,
         );
+        offerProspectus(form);
       } else if (status === 400 && Array.isArray(result.errors)) {
         showStatus(form, 'error', `Please check: ${result.errors.join('; ')}.`);
       } else if (status === 429) {

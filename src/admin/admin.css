@@ -1265,6 +1265,20 @@ a.item-main:hover strong {
   }
 }
 
+.prospectus-card {
+  margin-top: 16px;
+}
+
+.prospectus-card details {
+  margin-bottom: 12px;
+}
+
+.prospectus-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .publish-card p {
   margin: 0 0 10px;
 }

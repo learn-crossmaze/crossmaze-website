@@ -138,6 +138,77 @@ function PublishCard() {
   );
 }
 
+interface ProspectusMeta {
+  version?: string;
+  madeAt?: { toMillis: () => number };
+  changedAt?: { toMillis: () => number };
+  changes?: string[];
+  notes?: string[];
+  problems?: string[];
+  pdf?: string;
+  print?: string;
+}
+
+/** The prospectus: made again at each publish when something in it changed (scripts/prospectus.mjs). */
+function ProspectusCard() {
+  const { services } = useSession();
+  const { data } = useDoc<ProspectusMeta>(services.db, 'private/prospectus');
+  if (!data) return null;
+  const { problems = [], notes = [], changes = [] } = data;
+  const look = [...problems, ...notes];
+  return (
+    <div className="card publish-card prospectus-card">
+      <h3>Prospectus</h3>
+      <p>
+        <span className={`chip chip-${problems.length ? 'failed' : notes.length ? 'pending' : 'sent'}`}>
+          {problems.length ? 'Not updated: needs attention' : notes.length ? 'Something to look at' : 'Matches the website'}
+        </span>
+      </p>
+      <p className="muted">
+        {data.madeAt && <>Last made {formatDate(data.madeAt)}. </>}Parents can read it at www.crossmaze.in/prospectus, but not download it. These files
+        are only for the school.
+      </p>
+      {look.length > 0 && (
+        <details>
+          <summary>What to look at ({look.length})</summary>
+          <ul>
+            {look.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {changes.length > 0 && data.changedAt && (
+        <details>
+          <summary>What changed on {formatDate(data.changedAt)}</summary>
+          <ul>
+            {changes.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <div className="prospectus-files">
+        {data.version && (
+          <a className="btn btn-light" href="/prospectus" target="_blank" rel="noopener">
+            <Icon name="ExternalLink" /> Open
+          </a>
+        )}
+        {data.pdf && (
+          <a className="btn btn-light" href={data.pdf}>
+            <Icon name="Download" /> PDF
+          </a>
+        )}
+        {data.print && (
+          <a className="btn btn-light" href={data.print}>
+            <Icon name="Download" /> For the printer
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function LinkGrid({ items }: { items: typeof links }) {
   return (
     <div className="link-grid">
@@ -183,6 +254,7 @@ function AdminDashboard() {
           <span>taps on call and WhatsApp buttons this week</span>
         </a>
       </div>
+      <ProspectusCard />
       <h2 className="section-title">Edit the website</h2>
       <LinkGrid items={links} />
       <HowItWorks />

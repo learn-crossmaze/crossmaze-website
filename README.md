@@ -500,6 +500,12 @@ After updating `firebase`, `svgo` or `satori`, take its entry out, run `npm inst
 - The admin panel lives in `src/admin/`. Its forms are generated from `src/admin/schemas.ts`, so adding a field there and in `src/data/content.ts` is all it takes.
 - Who can do what is decided by `firestore.rules` and `storage.rules`: full admins are listed in `admins/{email}`, branch admins in `branchAdmins/{email}` (`branches`: the branch slugs whose `centerHead` they may change). Blog posts record their writer in `createdBy`. The panel's menu (`NAV` in `src/admin/AdminApp.tsx`) only hides pages; the rules are what stop a branch admin, so test them with `npm run test:rules`.
 
+## Prospectus
+
+Families read the school's 24-page prospectus at `www.crossmaze.in/prospectus`. The enquiry form's thank-you message links to it, and so do LITMUS's emails to new enquiries. It can be read but not downloaded: the website only has pictures of its pages, and search engines are told to skip it.
+
+It follows the website by itself: each **Publish** makes it again when something in it changed (`scripts/prospectus.mjs`), and the full admins get an email with what changed, because printed copies are then out of date. If it can't be updated, the last good version stays online and the email says what needs attention. The emails use **Connections → Email alerts**. Dashboard → **Prospectus** shows its state and has the PDFs, for the school and for the printer. How it is made: [prospectus/README.md](prospectus/README.md).
+
 ## Search (SEO)
 
 What the code does, from the content in the admin panel:
@@ -550,6 +556,10 @@ Later on 26 October 2026 the school confirmed:
 On 27 October 2026 the school asked for:
 
 - **WhatsApp per centre**: no common WhatsApp number (+91 72599 21508 is no longer used for WhatsApp). The WhatsApp buttons ask which centre, and a centre's own page goes straight to that centre (see [WhatsApp](#whatsapp)).
+
+On 31 December 2026 the school confirmed:
+
+- **Ananth Nagar** has in-house transport too. Its page on the website doesn't list it yet: tick **In-house transport** under admin panel → Branches → Ananth Nagar → Amenities, then publish.
 
 ## Please verify before launch
 
