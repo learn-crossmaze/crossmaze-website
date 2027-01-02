@@ -49,6 +49,7 @@ import {
   chatSettings,
   cleanPage,
   cleanQuestion,
+  corrections,
   dayOf,
   messagesFor,
   quotable,
@@ -553,7 +554,9 @@ async function chatConfig({ fresh = false } = {}) {
 const chatDay = (date) => db.doc(`chatDays/${dayOf(date)}`);
 
 /**
- * One question, answered by Claude from the website's facts and the admin's extra ones.
+ * One question, answered by Claude from the website's facts and the admin's extra ones. An answer that differs from the
+ * website's own lists (the class for a date of birth, the centre near an area) or makes something up is never shown:
+ * Claude is asked once more, with what is right.
  * @param {Awaited<ReturnType<typeof chatConfig>>} config
  * @param {{ at: Date, page: string, q: string }} question
  * @param {{ at: Date, page: string, q: string, a: string }[]} turns the chat so far
@@ -561,12 +564,26 @@ const chatDay = (date) => db.doc(`chatDays/${dayOf(date)}`);
  */
 async function answerQuestion({ key, model, extra }, question, turns, facts) {
   const system = systemPrompt(facts, extra);
-  const messages = messagesFor(turns, question);
-  const { json, usd } = await askClaude({ key, model, system, messages, schema: ANSWER_SCHEMA, ms: CHAT_WAIT_MS });
+  const source = quotable(system, extra, messagesFor(turns, question));
+  const until = Date.now() + CHAT_WAIT_MS;
+  let usd = 0;
+  const reply = async (right) => {
+    const { json, usd: cost } = await askClaude({ key, model, system, messages: messagesFor(turns, question, right), schema: ANSWER_SCHEMA, ms: Math.max(0, until - Date.now()) });
+    usd += cost;
+    return { json, wrong: corrections(json, facts, source, extra) };
+  };
   try {
-    return { ...readAnswer(json, facts, quotable(system, extra, messages), question.page), usd };
+    let { json, wrong } = await reply([]);
+    if (wrong.length) {
+      logger.info('The chat got something wrong and was asked again', { points: wrong.length });
+      ({ json, wrong } = await reply(wrong));
+    }
+    const answer = readAnswer(json, facts, source, question.page);
+    // Notes from the school's office come before the website's lists, so with them it may know better.
+    if (wrong.length && !extra) throw new ChatProblem('The AI got the class or the nearest centre wrong twice, so its answer wasn’t shown.');
+    return { ...answer, usd };
   } catch (err) {
-    err.usd = usd;
+    err.usd = (err.usd ?? 0) + usd;
     throw err;
   }
 }

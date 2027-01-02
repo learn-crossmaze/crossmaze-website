@@ -6,11 +6,11 @@
 // testimonials (they name children), drafts, and old fields no page uses (site.hours, a program's timing).
 import { ageRange } from '../scripts/classFinder';
 import { amenityList } from './amenities';
+import { areas } from './areas';
 import { batchLabel, formatDays, openingTimes, formatRange, seatLabels } from './batches';
 import { posts, postUrl } from './blog';
 import { branches, branchPlace, facilities, shortName, whatsappLabel, type Branch } from './branches';
 import { jobs, perks } from './jobs';
-import { mapLocation } from './maps';
 import { approach, daycareHighlights, extracurricular, programs } from './programs';
 import { plain } from './richText';
 import { admissionSteps, coreValues, dayRoutine, faqs, parents, site } from './site';
@@ -29,23 +29,59 @@ const titled = (items: { title: string; text?: string }[]) => list(items.map((it
 const programName = (p: { name: string; alsoCalled?: string }) => (p.alsoCalled ? `${p.name} (also called ${p.alsoCalled})` : p.name);
 
 const schoolYear = (start: number) => `${start}–${String((start + 1) % 100).padStart(2, '0')}`;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** The children who go through the classes together: born from 2 June to the next 1 June. */
+interface BirthRow {
+  /** YYYY-MM-DD */
+  from: string;
+  to: string;
+  /** The class in each school year it fits, by the year it starts in: { 2027: 'Junior KG' }. */
+  classes: Record<number, string>;
+  /** The same in words. */
+  says: string;
+}
 
 /**
- * Who joins which class, as birth dates, for the school year that is running and the next two (the same rule as
- * the class finder: the age on 1 June). Sums with dates are where an AI slips, so it gets the results.
+ * The class for every month of birth, from the school year that is running on. The rule is the class finder's (the age
+ * on 1 June), worked out here because sums with dates are where an AI slips. It reads the rows as text, and the chat's
+ * service looks the class it names up in them (corrections in functions/lib/chat.js).
  */
-function birthDates(today: string) {
+function birthRows(today: string): { rows: BirthRow[]; text: string } {
   const [year, month] = today.split('-').map(Number) as [number, number];
   const running = month >= 6 ? year : year - 1;
   const classes = programs
     .filter((p) => p.slug !== 'day-care')
     .map((p) => ({ name: p.name, range: ageRange(p.ages) }))
     .filter((c): c is { name: string; range: [number, number] } => c.range !== null);
-  return [running, running + 1, running + 2].map(
-    (start) =>
-      `School year ${schoolYear(start)} (starts June ${start}):\n` +
-      list(classes.map(({ name, range: [from, to] }) => `${name}: born 2 June ${start - to} to 1 June ${start - from}`)),
-  );
+  const tooOld = Math.max(...classes.map((c) => c.range[1]));
+  const before = `2 June ${running - tooOld}`;
+  const rows: BirthRow[] = [{ from: '1900-01-01', to: `${running - tooOld}-06-01`, classes: {}, says: 'older than our classes' }];
+  const lines = [`Born before ${before}: older than our classes.`];
+  for (let born = running - tooOld; born <= running; born += 1) {
+    const years = Array.from({ length: tooOld }, (_, i) => born + 1 + i)
+      .filter((start) => start >= running)
+      .flatMap((start) => {
+        const age = start - born - 1;
+        const fit = classes.find(({ range: [from, to] }) => age >= from && age < to);
+        return fit ? [{ start, name: fit.name, age }] : [];
+      });
+    if (!years.length) continue;
+    const says = [
+      years[0]!.start > running && `too young for a class before ${schoolYear(years[0]!.start)}`,
+      ...years.map(({ start, name, age }) => `${name} in ${schoolYear(start)} (aged ${age} on 1 June)`),
+      'after that older than our classes',
+    ]
+      .filter(Boolean)
+      .join(', ');
+    const months = Array.from({ length: 12 }, (_, i) => ({ y: born + (i > 6 ? 1 : 0), m: (i + 5) % 12 }))
+      .filter(({ y, m }) => y < year || (y === year && m < month))
+      .map(({ y, m }, i) => (i === 0 ? `June ${y} (the 2nd or later)` : `${MONTHS[m]} ${y}`));
+    if (!months.length) continue;
+    rows.push({ from: `${born}-06-02`, to: `${born + 1}-06-01`, classes: Object.fromEntries(years.map(({ start, name }) => [start, name])), says });
+    lines.push(`Born in ${months.join(', ')}${months.length === 12 ? ` or on 1 June ${born + 1}` : ''}: ${says}.`);
+  }
+  return { rows, text: list(lines) };
 }
 
 function timings(branch: Branch) {
@@ -70,12 +106,10 @@ function timings(branch: Branch) {
 
 function centre(branch: Branch) {
   const name = shortName(branch);
-  const position = mapLocation(branch.mapQuery).coords;
   return [
     `### ${name}`,
     `id: ${branch.slug}. Full name: ${branch.name}. Area: ${branchPlace(branch)}.`,
     `Address: ${[...branch.address, branch.pincode].filter(Boolean).join(', ')}.`,
-    position && `Map position, only to judge which centre is near: ${position.lat}, ${position.lng}.`,
     `Phone: ${branch.phone || site.phone}.${whatsappLabel(branch) ? ` WhatsApp: ${whatsappLabel(branch)}.` : ''}`,
     ...timings(branch),
     branch.amenities.length > 0 && `Facilities listed for this centre: ${branch.amenities.map((key) => amenityList[key]!.label).join(', ')}.`,
@@ -102,7 +136,7 @@ const pages: (ChatPage & { about: string })[] = [
   { path: '/our-programs', title: 'Our Programs', about: 'the classes and day care, a day at Crossmaze, questions parents ask' },
   ...programs.map((p) => ({ path: `/our-programs#${p.slug}`, title: p.name, about: `${p.name} in detail` })),
   { path: '/our-programs#which-class', title: 'Find the right class', about: 'works out the class from a date of birth' },
-  { path: '/branch', title: 'Our branches', about: 'every centre, with a search for the nearest' },
+  { path: '/branch', title: 'Our branches', about: 'every centre, with the button “Find the nearest centre”, which measures from where the visitor is' },
   ...branches.map((b) => ({ path: `/branch/${b.slug}`, title: shortName(b), about: `${shortName(b)}: timings, photos, map and directions, centre head` })),
   { path: '/about', title: 'About Crossmaze', about: 'the school, its values and how it teaches' },
   { path: '/careers', title: 'Careers', about: 'open jobs and how to apply' },
@@ -115,6 +149,7 @@ const pages: (ChatPage & { about: string })[] = [
 
 /** Everything the chat's service needs from the website; `today` is YYYY-MM-DD in India. */
 export function chatFacts(today: string) {
+  const births = birthRows(today);
   const text = [
     `# ${site.fullName}`,
     `${site.description} ${site.promise}`,
@@ -128,14 +163,18 @@ export function chatFacts(today: string) {
     `# Classes and day care`,
     ...programs.map(program),
 
-    `# Which class, by date of birth`,
-    `Classes go by the child’s age on 1 June, when the school year starts. Day care goes by the child’s age today.`,
-    ...birthDates(today),
+    `# Which class, by month of birth`,
+    `Find the child’s month of birth in this list and read the class off its line; don’t work it out from the age. It goes by the age on 1 June, when the school year starts: a child born on 1 June belongs to the line that ends with that day. Day care goes by the child’s age today.`,
+    births.text,
     `Admissions are open: from November to May for the school year that starts next June, from June to October for the one that is running. The website doesn’t say whether a child can still join the running year after October, or how soon day care can start: the team knows.`,
 
     `# Centres`,
     `Timings and facilities differ from centre to centre.`,
     ...branches.map(centre),
+
+    `# Nearest centre, by area`,
+    `Measured on the map in a straight line from the middle of each area, so say “probably”: for their own address, a visitor’s own map knows better. Two centres on a line are about equally near: name both. A road, phase, gate or metro station without a line of its own counts as the area it is named after (“Haralur Road”: Haralur). Go by this list only, not by what you know about Bengaluru. For an area that isn’t in it, under another spelling either, don’t call any centre near: ask which larger area it is near, or point to the button “Find the nearest centre” on the page Our branches (/branch).`,
+    list(areas.map((a) => `${a.name}${a.also.length ? ` (also ${a.also.join(', ')})` : ''}: ${a.says}`)),
 
     `# Facilities in general`,
     `Go by a centre’s own list above. When it leaves out In-house transport, say that the website doesn’t list it for that centre and that the centre can confirm.`,
@@ -172,6 +211,9 @@ export function chatFacts(today: string) {
 
   return {
     facts: text,
+    births: births.rows,
+    areas,
+    credits: 'Where the areas are: © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright',
     centres: branches.map((b) => ({ slug: b.slug, name: shortName(b), branch: b.name })),
     programs: programs.map((p) => p.name),
     pages: pages.map(({ path, title }): ChatPage => ({ path, title })),
