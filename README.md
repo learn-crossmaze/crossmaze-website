@@ -168,13 +168,14 @@ An **Ask us** button (beside the WhatsApp button; on phones, in the bar at the b
 - It knows **only what the website says**, plus the **Extra facts** typed on the Ask us chat page. Change the website in the admin panel and press Publish, and the chat knows it within five minutes. Nothing has to be taught twice.
 - It answers in the language the parent writes in, in two or three sentences, with buttons to the right page.
 - When it doesn't know, it says so and offers **Call**, **WhatsApp** and **Book a visit** (the enquiry form, with the class and centre it was about already chosen). It can't book, take enquiries or look up a child. Enquiries still come only from the form, and reach Submissions and LITMUS as before.
-- It says it is an AI and can be wrong. Phone numbers, email and web addresses and prices that are in neither the website's facts nor the chat are never shown: such an answer is thrown away.
+- It says it is an AI and can be wrong. Two things an AI slips on are worked out by the website instead: **the class** for every month of birth (the same rule as the class finder) and **the nearest centre** (two, when they are about equally near) for about 170 areas in and around Electronic City and Begur. For an area that isn't in that list it says that it can't tell, and points to **Find the nearest centre**.
+- Every answer is checked before the parent sees it: the class and the nearest centre it looked up against those two lists, and phone numbers, email and web addresses and prices against the website's facts and the chat. When something is wrong, the AI is asked once more with what is right; when it is wrong again, the parent sees the contact buttons instead. (With Extra facts filled in, a class or centre that still differs from the lists is shown: your note may be the reason.) That catches most slips, not every one.
 
 **Admin panel → Ask us chat** (full admins):
 - **On the website:** **Off**, **Only with the private link** (`https://www.crossmaze.in/?chat=try`, to try it on the real site while visitors see nothing) or **On**. The button appears or goes with the next **Publish**; switching the chat off stops its answers within a minute, even before that.
 - **Questions a day** (150 to start with), for the whole school. Every question counts, answered or not. When they are used up, the chat says so and offers the buttons until midnight. Besides that, each visitor can ask 30 questions an hour, and a chat holds 15.
 - **Which AI answers:** Claude Opus 5.6 (the most capable), Claude Sonnet 5.6 (about half the cost) or Claude Haiku 5.5 (the cheapest). **Try it → Ask all three AIs** shows their answers to one question, with the seconds and the cost, side by side.
-- **Extra facts:** things parents ask that the website doesn't say, such as holidays, documents or fees if the school wants them known. The chat tells them to anyone who asks. Write amounts in full (₹45,000, not 45k). They work within a minute, without Publish.
+- **Extra facts:** things parents ask that the website doesn't say, such as holidays, documents or fees if the school wants them known. The chat tells them to anyone who asks. Write amounts in full (₹45,000, not 45k). They work within a minute, without Publish. They come before what the website says, so they can also put the chat right, for example “For families in Hebbagodi, suggest Ananth Nagar.”
 - **What parents asked**, with the answers. **Not answered** shows the questions the chat had no answer to: the best guide to what to add to the website or the Extra facts. Conversations are deleted after 30 days.
 
 **Setting it up, once.** The website has its own key in the school's Anthropic account (LITMUS has another), so the costs stay apart and each can be limited or stopped alone. Both are paid from that account: when its credit, or a monthly limit set for the whole account, is used up, both stop.
@@ -188,7 +189,7 @@ The chat is **On** since it was first published. Until the service and the key a
 
 When the chat has a problem (the key, an empty Anthropic balance, a limit), visitors see the contact buttons instead, and the Ask us chat page says what is wrong.
 
-How it works: each publish writes the website's facts to `/chat-facts.json` (`src/data/chatFacts.ts`, from the same content as the pages). `ask` (`functions/index.js`) checks the limits and sends the facts, the rules (`functions/lib/chat.js`) and the chat so far to Claude (`functions/lib/claude.js`), checks the answer and keeps it in `chats/{id}`. `chatDays/{day}` counts the day's questions and estimates their cost. The browser's part is `src/components/Ask.astro` and `src/scripts/ask.ts`, which loads `ask-panel.ts` when the chat is first opened. Phone numbers and email addresses are taken out of a question before it is sent or kept, where they are recognised, and no name or IP address is kept with a chat. When Opus or Sonnet declines a question by mistake, Anthropic asks another of its AIs by itself (`fallbacks`). What Anthropic may do with the questions is in the privacy policy.
+How it works: each publish writes the website's facts to `/chat-facts.json` (`src/data/chatFacts.ts`, from the same content as the pages), with the two lists: the classes go by each program's **Age group**, the nearest centres by the map positions of the centres and of the areas (`src/data/areas.json`; how to add one is in `areas.ts`). `ask` (`functions/index.js`) checks the limits and sends the facts, the rules (`functions/lib/chat.js`) and the chat so far to Claude (`functions/lib/claude.js`), checks the answer (`corrections` and `readAnswer` in `chat.js`) and keeps it in `chats/{id}`. `chatDays/{day}` counts the day's questions and estimates their cost. The browser's part is `src/components/Ask.astro` and `src/scripts/ask.ts`, which loads `ask-panel.ts` when the chat is first opened. Phone numbers and email addresses are taken out of a question before it is sent or kept, where they are recognised, and no name or IP address is kept with a chat. When Opus or Sonnet declines a question by mistake, Anthropic asks another of its AIs by itself (`fallbacks`). What Anthropic may do with the questions is in the privacy policy.
 
 ### Sharing a job
 
@@ -460,8 +461,8 @@ Requires Node.js 22.23.4 or newer (Astro stops on older versions).
 npm install && npm install --prefix functions
 npm run dev            # http://localhost:4321 (forms fall back to email; /admin needs .env, see below)
 npm run build          # type-check + build to dist/
-npm test               # functions unit tests
-npm run test:rules     # security rules tests, and the chat's switch, limits and privacy (needs Java 25 or newer for the emulators)
+npm test               # functions unit tests, and the chat's two lists
+npm run test:rules     # security rules tests, and the chat's switch, limits, second try and privacy (needs Java 25 or newer for the emulators)
 ```
 
 **Full local copy with the Firebase emulators** (no real data touched):
@@ -573,7 +574,7 @@ On 27 October 2026 the school asked for:
 - [x] **Leaving Wix** (26 October 2026): the domain was removed from Wix the evening of the switch, the old Wix site stays on its free Wix address with search engines turned off (SEO Settings → Hide Site), and its form submissions and contacts remain in its Wix dashboard. Moving the website back to Wix is no longer possible through GoDaddy alone.
 - [ ] **Crossmaze Care app links**: add the app's Google Play and App Store links in admin panel → Site settings → For parents at Crossmaze, so the footer shows them.
 - [ ] **Privacy policy and enquiry sources** (December 2026): the website now remembers in the visitor's browser how they found it (the first page, the site they came from and the campaign tags on the link, nothing that identifies them) and sends it with an enquiry. Decide whether the privacy policy (`src/pages/privacy-policy.md`) should say so.
-- [ ] **Ask us chat** (January 2027): as soon as the key is saved, try the questions parents really ask (admin panel → Ask us chat → Try it), also in Kannada and Hindi, and let someone who reads them check the answers. Read its paragraph in the privacy policy (`src/pages/privacy-policy.md`) too. The website gives no fees, so the chat sends those questions to the centres; put them in its Extra facts if it may answer them.
+- [ ] **Ask us chat** (January 2027): as soon as the key is saved, try the questions parents really ask (admin panel → Ask us chat → Try it), also in Kannada and Hindi, and let someone who reads them check the answers. Look over the nearest centre it gives for each area. Read its paragraph in the privacy policy (`src/pages/privacy-policy.md`) too. The website gives no fees, so the chat sends those questions to the centres; put them in its Extra facts if it may answer them.
 - [ ] **Transport at Ananth Nagar**: its page doesn't list “In-house transport”, while the FAQ says transport runs within 5 km of each centre. Tick it (admin panel → Branches) or reword the FAQ: the chat repeats what the website says.
 - [ ] **Firebase project ID**: `.firebaserc` and the workflow use `crossmaze-website`. If the console shows a different ID, update both.
 
@@ -582,4 +583,5 @@ On 27 October 2026 the school asked for:
 - **Fonts in the job share pictures** (`src/careers/fonts/`): Fredoka Bold and Nunito Bold and ExtraBold, from Google Fonts, under the SIL Open Font License 1.1 (https://openfontlicense.org). Cut down to the Latin letters the pictures use.
 - **Aurora's heading font** (`src/assets/fonts/`): M PLUS Rounded 1c Bold and ExtraBold, from Google Fonts, under the same licence. Only the Latin letters: it is a Japanese font, and Google's list of all its character sets alone (90 KB) would double what that theme downloads.
 
+- **Where the areas of Bengaluru are** (`src/data/areas.json`, for the chat's nearest centres): © OpenStreetMap contributors, under the Open Database License (https://www.openstreetmap.org/copyright). `/chat-facts.json` says so too.
 - **Owl illustration** on the “page not found” page (`src/assets/brand/owl.svg`): “Owl” by anarres, from Openclipart (https://openclipart.org/detail/328460/owl), dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), so no credit is needed on the site. Only editor metadata was removed and a viewBox added.

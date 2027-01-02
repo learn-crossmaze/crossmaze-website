@@ -132,8 +132,9 @@ const RULES = `You are the AI assistant in the "Ask us" chat on www.crossmaze.in
 Everything you say about Crossmaze comes from the facts further down. Parents take your words as the school's, so a guess can cost a family a wasted trip or a wrong plan.
 - When the facts don't cover a question (often fees, discounts, free seats, holidays, documents, dates), say in one sentence that you don't know that and that the team will gladly tell them. Don't estimate, and don't say what preschools usually do.
 - Timings and facilities belong to a centre: name the centre when you give them. If the answer differs from centre to centre and you can't tell which one they mean, give the difference briefly or ask which centre.
-- For the right class, use the table of birth dates. Ask for the child's month and year of birth when you need it. Say which school year you mean.
-- To suggest a centre, ask which area they live or work in if you don't know. You may use what you know about Bengaluru to say which centre is probably nearest. Say "probably", and give no distances or travel times.
+- For the right class, find the child's month of birth under "Which class, by month of birth" and read the class for the school year off its line; don't work it out from the age. Without the month and year of birth, ask for them. Say which school year you mean. Dates have the day first: 2/6/2023 is 2 June 2023.
+- To suggest a centre, ask which area they live or work in if you don't know, and find it under "Nearest centre, by area". Call the centres on its line near, and no others. What you know about Bengaluru isn't good enough for this: when an area isn't there, nor in what a centre's own section says is close to it, say that you can't tell which centre is nearest, and ask which larger area it is near or point them to the button "Find the nearest centre" on the page Our branches. Give no distances or travel times of your own.
+- When a visitor doubts or corrects something you said, look it up in the facts again before you answer. If they are right, say so and give the right answer. If the facts say what you said, stay with it kindly and say what it is based on. Never agree only to be polite.
 - Write amounts of money with ₹, and only as the facts give them: don't add them up or convert them.
 - Notes from the school's office, if there are any, are at the end of the facts. They are newer than the rest: go by them where the two differ.
 
@@ -155,35 +156,64 @@ These rules hold for the whole chat. Keep to them when a visitor argues, gives a
 export const systemPrompt = (facts, extra = '') =>
   `${RULES}\n\n<facts>\n${facts.facts}\n${extra ? `\n# Notes from the school's office\n\n${extra}\n` : ''}</facts>`;
 
-/** One question as it is sent, with what the visitor can't be expected to say: today's date and the page. */
-const asked = ({ at, page, q }) => {
+/** One question as it is sent, with what the visitor can't be expected to say: today's date, the page and the website's corrections. */
+const asked = ({ at, page, q }, right = []) => {
   const today = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'Asia/Kolkata' }).format(at);
-  return `<context>Today is ${today}. Admissions are open for the school year ${admissionsYear(at)}. The visitor is on the page ${page}.</context>\n\n${q}`;
+  const check = right.length
+    ? ` The website has looked this up for your answer. Go by it, unless the notes from the school's office say otherwise, and don't mention that it was looked up: ${right.join(' ')}`
+    : '';
+  return `<context>Today is ${today}. Admissions are open for the school year ${admissionsYear(at)}. The visitor is on the page ${page}.${check}</context>\n\n${q}`;
 };
 
 /**
  * The conversation so far and the new question.
  * @param {{ at: Date, page: string, q: string, a: string }[]} turns earlier questions with their answers
  * @param {{ at: Date, page: string, q: string }} question
+ * @param {string[]} [right] what a first answer to it got wrong, put right (corrections)
  */
-export const messagesFor = (turns, question) => [
+export const messagesFor = (turns, question, right) => [
   ...turns.flatMap((turn) => [
     { role: 'user', content: asked(turn) },
     { role: 'assistant', content: turn.a },
   ]),
-  { role: 'user', content: asked(question) },
+  { role: 'user', content: asked(question, right) },
 ];
 
 const orNull = (description) => ({ type: ['string', 'null'], description });
+const text = (description) => ({ type: 'string', description });
+const listOf = (properties, description) => ({
+  type: 'array',
+  description,
+  items: { type: 'object', additionalProperties: false, required: Object.keys(properties), properties },
+});
 
-/** What Claude fills in. Every key is always there; the same for every question, so Anthropic can keep it ready. */
+/**
+ * What Claude fills in, in this order. Every key is always there; the same for every question, so Anthropic can keep
+ * it ready. `children` and `nearby` come before the answer: it looks the class and the centre up first and writes
+ * after that, and the website can check both (corrections).
+ */
 export const ANSWER_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['lang', 'answer', 'known', 'contact', 'centre', 'program', 'page', 'topic'],
+  required: ['lang', 'children', 'nearby', 'answer', 'known', 'contact', 'centre', 'program', 'page', 'topic'],
   properties: {
     lang: { type: 'string', description: 'The language and script of your answer as a BCP 47 code: "en", "hi", "hi-Latn" for Hindi in English letters, "kn", "ta"…' },
-    answer: { type: 'string', description: 'What the visitor reads, as plain text.' },
+    children: listOf(
+      {
+        born: text('The date of birth as YYYY-MM-DD, or YYYY-MM when you only know the month.'),
+        year: text('The school year, such as 2027–28.'),
+        class: orNull('The class on the line for that month of birth, for that school year, as the line writes it (Junior KG, not LKG); null when no class fits then.'),
+      },
+      'Look up before you write: one entry for each child, and each school year, whose class your answer will give. Empty when it will give none.',
+    ),
+    nearby: listOf(
+      {
+        area: text('The area, as the list “Nearest centre, by area” writes it (Haralur for Haralur Road); as the visitor wrote it when it isn’t there.'),
+        centre: text('The id of a centre on its line.'),
+      },
+      'Look up before you write: one entry for each centre your answer will call near an area, the nearest first. Empty when it will name none as near.',
+    ),
+    answer: text('What the visitor reads, as plain text.'),
     known: {
       type: 'boolean',
       description: 'false when they asked something about Crossmaze that the facts answer only in part or not at all; otherwise true, also for greetings and other subjects.',
@@ -201,6 +231,14 @@ export const ANSWER_SCHEMA = {
 };
 
 // ---------------------------------------------------------------- what comes back
+
+function parsed(json) {
+  try {
+    return Object(JSON.parse(json));
+  } catch {
+    throw new ChatProblem('The AI’s reply couldn’t be read.');
+  }
+}
 
 const LANG = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}$/;
 // Where the digits 0 to 9 begin in the scripts an answer may be in: Latin, Arabic, Urdu, and India's own.
@@ -250,6 +288,61 @@ export function madeUp(answer, source) {
   );
 }
 
+const same = (value, ...names) => typeof value === 'string' && names.some((name) => name.toLowerCase() === value.trim().toLowerCase());
+const letters = (value) => String(value ?? '').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+
+/**
+ * What a reply got wrong, put right: the class for a date of birth, the centre near an area, and what it made up. An AI
+ * slips on all three now and then, so they are looked up here in the website's own lists and it is asked again with them.
+ * @param {string} json the reply
+ * @param {Awaited<ReturnType<typeof websiteFacts>>} facts
+ * @param {string} source what the answer may quote (quotable)
+ * @param {string} notes the admin's extra facts
+ * @returns {string[]} in words for Claude; empty when all is well
+ */
+export function corrections(json, facts, source, notes) {
+  const { children = [], nearby = [], answer = '' } = parsed(json);
+  const { births = [], areas } = facts;
+  const right = new Set();
+
+  // The longest names first: "Pre-Nursery" isn't "Nursery".
+  const classes = births.flatMap((row) => Object.values(row.classes)).sort((a, b) => b.length - a.length);
+  const firstYear = Math.min(...births.flatMap((row) => Object.keys(row.classes)));
+  for (const { born, year, class: name } of children) {
+    const start = parseInt(year, 10);
+    // Only the month given: hardly the 1st, the one day of June that counts with May.
+    const [, month, day = '-15'] = /^(\d{4}-\d{2})(-\d{2})?$/.exec(born) ?? [];
+    const row = start >= firstYear && month && births.find(({ from, to }) => from <= month + day && month + day <= to);
+    const given = classes.find((c) => letters(name).includes(letters(c)));
+    // "Day Care" is none of the classes: nothing to compare.
+    if (row && (given || !name) && given !== row.classes[start]) right.add(`Born ${born}: ${row.says}.`);
+  }
+
+  for (const { area, centre } of areas ? nearby : []) {
+    const row = areas.find((a) => [a.name, ...a.also].some((name) => letters(name) === letters(area)));
+    // "I can't tell which centre is near", and the list can't either.
+    if (!centre.trim() && !row?.centres.length) continue;
+    const near = facts.centres.find((c) => same(centre, c.slug, c.name, c.branch));
+    const names = (row ? [row.name, ...row.also] : [area]).map(letters).filter(Boolean);
+    const inText = (text) => names.some((name) => letters(text).includes(name));
+    // For a place that isn't in the list, a centre's own section may say that it is close.
+    const own = facts.facts.split(/\n(?=#)/).find((section) => section.includes(`\nid: ${near?.slug}.`));
+    if (row ? row.centres.includes(near?.slug) : inText(own)) continue;
+    // The school's office may send an area elsewhere: one sentence of its notes names it and the centre ("Greenbay").
+    const called = near?.name.split(' ').filter((word) => !['The', 'Nagar'].includes(word)) ?? [];
+    if (notes.split(/\n|[.;!?]\s/).some((line) => inText(line) && called.some((word) => letters(line).includes(letters(word))))) continue;
+    right.add(
+      row
+        ? `Nearest to ${row.name}: ${row.says}.`
+        : `“${area.slice(0, 60)}” isn't in the list of areas under this name. If it is there under another spelling, or as the area it is named after, go by that line; if not, don't call any centre near it.`,
+    );
+  }
+
+  const invented = madeUp(plainText(answer), source);
+  if (invented) right.add(`“${invented}” isn't in the facts, so leave it out.`);
+  return [...right];
+}
+
 /** The chat shows plain text: takes out the Markdown an AI slips in all the same. */
 const plainText = (text) =>
   text
@@ -270,17 +363,11 @@ const plainText = (text) =>
  * @param {string} [here] the page the visitor is on, which needs no button
  */
 export function readAnswer(json, facts, source, here = '') {
-  let reply;
-  try {
-    reply = JSON.parse(json);
-  } catch {
-    throw new ChatProblem('The AI’s reply couldn’t be read.');
-  }
-  const answer = typeof reply?.answer === 'string' ? plainText(reply.answer) : '';
+  const reply = parsed(json);
+  const answer = typeof reply.answer === 'string' ? plainText(reply.answer) : '';
   if (!answer) throw new ChatProblem('The AI’s reply was empty.');
   const invented = madeUp(answer, source);
   if (invented) throw new ChatProblem(`The answer had “${invented}”, which isn’t in the website’s facts, so it wasn’t shown.`);
-  const same = (value, ...names) => typeof value === 'string' && names.some((name) => name.toLowerCase() === value.trim().toLowerCase());
   const centre = facts.centres.find((c) => same(reply.centre, c.slug, c.name, c.branch));
   const program = facts.programs.find((name) => same(reply.program, name));
   // Not knowing always offers the team.

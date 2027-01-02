@@ -15,24 +15,34 @@ const listen = (app) =>
     servers.push(server);
   });
 
-const GOOD = { lang: 'en', answer: 'Nursery starts at 9:00 am.', known: true, contact: false, centre: null, program: null, page: null, topic: 'timings' };
-let says; // what the stand-in for Claude answers: some of these fields, or an HTTP status
-let asked;
+const GOOD = { lang: 'en', children: [], nearby: [], answer: 'Nursery starts at 9:00 am.', known: true, contact: false, centre: null, program: null, page: null, topic: 'timings' };
+let says; // what the stand-in for Claude answers: some of these fields, or an HTTP status; a list goes answer by answer
+let asked; // the questions it got
 let website;
 let tryChat;
 
 before(async () => {
   const outside = express().use(express.json({ limit: '1mb' }));
-  outside.get('/facts', (req, res) => res.json({ facts: 'Nursery starts at 9:00 am.', centres: [], programs: [], pages: [] }));
+  outside.get('/facts', (req, res) =>
+    res.json({
+      facts: 'Nursery starts at 9:00 am.',
+      centres: [],
+      programs: [],
+      pages: [],
+      births: [{ from: '2022-06-02', to: '2023-06-01', classes: { 2026: 'Nursery', 2027: 'Junior KG' }, says: 'Nursery in 2026–27, Junior KG in 2027–28' }],
+      areas: [],
+    }),
+  );
   outside.post('/v1/messages', (req, res) => {
-    asked += 1;
-    if (says.status) return res.status(says.status).json({ type: 'error', error: { type: 'authentication_error', message: 'invalid key' } });
+    asked.push(req.body.messages.at(-1).content);
+    const reply = Array.isArray(says) ? says[asked.length - 1] : says;
+    if (reply.status) return res.status(reply.status).json({ type: 'error', error: { type: 'authentication_error', message: 'invalid key' } });
     return res.json({
       type: 'message',
       role: 'assistant',
       model: req.body.model,
       stop_reason: 'end_turn',
-      content: [{ type: 'text', text: JSON.stringify({ ...GOOD, ...says }) }],
+      content: [{ type: 'text', text: JSON.stringify({ ...GOOD, ...reply }) }],
       usage: { input_tokens: 9000, output_tokens: 100 },
     });
   });
@@ -49,7 +59,7 @@ after(() => db.terminate());
 
 beforeEach(async () => {
   says = {};
-  asked = 0;
+  asked = [];
   await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${process.env.GCLOUD_PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
   await db.doc('content/site').set({ chat: { show: 'on' } });
   await db.doc('private/claude').set({ key: 'sk-ant-test' });
@@ -87,7 +97,32 @@ test('asks nothing while it is off or has no key', async () => {
   await db.doc('private/claude').delete();
   mock.timers.tick(31_000);
   assert.equal(await refused('Hi'), '503 off');
-  assert.equal(asked, 0);
+  assert.equal(asked.length, 0);
+});
+
+test('a wrong class isn’t shown: Claude is asked again with the right one', async () => {
+  const gives = (name) => ({ children: [{ born: '2023-05-26', year: '2027–28', class: name }], answer: `${name} fits.` });
+  says = [gives('Nursery'), gives('Junior KG')];
+  const reply = await ask('Born 26 May 2023, which class?');
+  assert.equal(reply.answer, 'Junior KG fits.');
+  assert.doesNotMatch(asked[0], /looked this up/);
+  assert.match(asked[1], /looked this up.*Born 2023-05-26: Nursery in 2026–27, Junior KG in 2027–28\..*<\/context>\n\nBorn 26 May 2023, which class\?$/);
+  const { questions, usd } = await today();
+  assert.equal(questions, 1);
+  assert.ok(Math.abs(usd - (2 * (9000 * 4 + 100 * 20)) / 1e6) < 1e-9, 'both answers are paid for');
+  assert.equal((await db.doc(`chats/${reply.chat}`).get()).data().turns[0].a, 'Junior KG fits.');
+
+  says = gives('Nursery');
+  assert.equal(await refused('Born 26 May 2023, which class?'), '503 busy');
+  assert.equal(asked.length, 4);
+  const now = await today();
+  assert.ok(Math.abs(now.usd - 2 * usd) < 1e-9, 'also when neither can be shown');
+  assert.match(now.error, /class or the nearest centre wrong twice/);
+
+  // The school's office may know better than the website.
+  await db.doc('private/chat').set({ extra: 'In 2027–28, children born in May 2023 may still join Nursery.' });
+  mock.timers.tick(31_000);
+  assert.equal((await ask('Born 26 May 2023, which class?')).answer, 'Nursery fits.');
 });
 
 test('the day’s limit counts every question, answered or not', async () => {
@@ -99,7 +134,8 @@ test('the day’s limit counts every question, answered or not', async () => {
   says = {};
   assert.equal((await ask('Hi')).ok, true);
   assert.equal(await refused('Hi'), '429 limit');
-  assert.equal(asked, 3);
+  // The made-up price was asked about twice.
+  assert.equal(asked.length, 4);
   assert.equal((await today()).questions, 3);
 });
 
@@ -107,7 +143,7 @@ test('one visitor can ask 30 questions an hour', async () => {
   for (let i = 0; i < 30; i += 1) assert.equal((await ask('Hi')).ok, true);
   assert.equal(await refused('Hi'), '429 visitor');
   assert.equal((await ask('Hi', { ip: '49.207.1.2' })).ok, true);
-  assert.equal(asked, 31);
+  assert.equal(asked.length, 31);
 });
 
 test('only full admins can try it out', async () => {
@@ -116,6 +152,6 @@ test('only full admins can try it out', async () => {
   const tryAs = (email) => tryChat.run({ data: { question: 'Hi' }, ...(email && { auth: { uid: 'x', token: { email, email_verified: true } } }) });
   await assert.rejects(tryAs(), { code: 'unauthenticated' });
   for (const other of ['parent@example.com', 'neotown@crossmaze.test']) await assert.rejects(tryAs(other), { code: 'permission-denied' }, other);
-  assert.equal(asked, 0);
+  assert.equal(asked.length, 0);
   assert.equal((await tryAs('admin@crossmaze.test')).results[0].answer, GOOD.answer);
 });

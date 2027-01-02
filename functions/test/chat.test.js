@@ -8,6 +8,7 @@ import {
   chatSettings,
   cleanPage,
   cleanQuestion,
+  corrections,
   dayOf,
   madeUp,
   maskPersonal,
@@ -30,7 +31,7 @@ const facts = {
   ],
 };
 const reply = (fields = {}) =>
-  JSON.stringify({ lang: 'en', answer: 'Yes.', known: true, contact: false, centre: null, program: null, page: null, topic: 'other', ...fields });
+  JSON.stringify({ lang: 'en', children: [], nearby: [], answer: 'Yes.', known: true, contact: false, centre: null, program: null, page: null, topic: 'other', ...fields });
 
 test('tidies a question and refuses empty and long ones', () => {
   assert.deepEqual(cleanQuestion('  Do you \u200b have\r\n\r\n\r\n transport? '), { ok: true, question: 'Do you have\n\ntransport?' });
@@ -92,6 +93,12 @@ test('a chat is sent the same way each time, so Anthropic can reuse what it has 
 test('the form Claude fills in is one Anthropic accepts', () => {
   assert.equal(ANSWER_SCHEMA.additionalProperties, false);
   assert.deepEqual(Object.keys(ANSWER_SCHEMA.properties).sort(), [...ANSWER_SCHEMA.required].sort());
+  // What it looks up comes before the answer, and the service checks it (corrections).
+  assert.deepEqual(Object.keys(ANSWER_SCHEMA.properties).slice(1, 4), ['children', 'nearby', 'answer']);
+  for (const { items } of [ANSWER_SCHEMA.properties.children, ANSWER_SCHEMA.properties.nearby]) {
+    assert.equal(items.additionalProperties, false);
+    assert.deepEqual(items.required, Object.keys(items.properties));
+  }
   // Limits on length and number aren't supported and fail the whole question.
   assert.doesNotMatch(JSON.stringify(ANSWER_SCHEMA), /minLength|maxLength|minimum|maximum|nullable|pattern/);
 });
@@ -119,6 +126,89 @@ test('numbers, addresses and prices must come from the facts or the chat', () =>
   assert.equal(madeUp('See www.crossmaze-fees.com', source), 'www.crossmaze-fees.com');
   for (const price of ['₹6,000', 'K1 ₹6,000', '1. Rs 6000', '6000 rs', '6000/-', '6,000 rupees', '2 lakh', '₹६,०००', '६००० रुपये', 'रु. 6,000', 'ರೂ. 6,000', 'ரூ. 6,000', '6,000 ரூபாய்'])
     assert.notEqual(madeUp(`It costs ${price} here`, source), '', price);
+});
+
+test('looks up the class and the nearest centre an answer gives in the website’s own lists', () => {
+  const lists = {
+    ...facts,
+    facts: '# Centres\n\n### Neotown\nid: crossmaze-neotown. Area: Neotown.\nAddress: beside Smondoville.\n\n### The Hub\nid: crossmaze-the-hub. Area: Begur.',
+    centres: [...facts.centres, { slug: 'crossmaze-the-hub', name: 'The Hub', branch: 'Crossmaze – The Hub' }],
+    births: [
+      { from: '1900-01-01', to: '2022-06-01', classes: {}, says: 'older than our classes' },
+      { from: '2022-06-02', to: '2023-06-01', classes: { 2026: 'Nursery', 2027: 'Junior KG' }, says: 'Nursery in 2026–27, Junior KG in 2027–28' },
+      { from: '2023-06-02', to: '2024-06-01', classes: { 2026: 'Play Group', 2027: 'Nursery' }, says: 'Play Group in 2026–27, Nursery in 2027–28' },
+    ],
+    areas: [
+      { name: 'Hebbagodi', also: ['Hebba Gudi'], centres: ['crossmaze-neotown'], says: 'Neotown' },
+      { name: 'Hosur Road', also: [], centres: [], says: 'a long road, ask which part' },
+    ],
+  };
+  const wrong = (fields, notes = '') => corrections(reply(fields), lists, lists.facts, notes);
+  const born = (date, name, year = '2027–28') => wrong({ children: [{ born: date, year, class: name }] });
+  const near = (area, centre, notes) => wrong({ nearby: [{ area, centre }] }, notes);
+  assert.deepEqual(wrong({}), []);
+
+  // The slip a visitor saw in January 2027: a birthday five days before the limit.
+  assert.deepEqual(born('2023-05-26', 'Nursery'), ['Born 2023-05-26: Nursery in 2026–27, Junior KG in 2027–28.']);
+  assert.deepEqual(born('2023-05-26', 'Junior KG'), []);
+  assert.deepEqual(born('2023-05-26', 'Nursery', '2026-27'), []);
+  assert.equal(born('2023-05-26', 'Junior KG', '2026–27').length, 1);
+  assert.deepEqual(born('2023-06-01', 'Junior KG'), []);
+  assert.equal(born('2023-06-01', 'Nursery').length, 1);
+  assert.deepEqual(born('2023-06-02', 'Nursery'), []);
+  assert.equal(born('2023-06-02', 'Junior KG').length, 1);
+  // With the month alone, June is nearly always after the 1st.
+  assert.deepEqual(born('2023-06', 'nursery'), []);
+  assert.equal(born('2023-06', 'Junior KG').length, 1);
+  assert.deepEqual(born('2020-03-01', null), []);
+  assert.equal(born('2020-03-01', 'Junior KG').length, 1);
+  for (const none of [null, '']) assert.equal(born('2023-05-26', none).length, 1);
+  assert.deepEqual(born('2023-05-26', 'Junior KG (also called LKG)'), []);
+  assert.equal(born('2023-05-26', 'Nursery (3 – 4 years)').length, 1);
+  assert.deepEqual(born('2023-05-26', 'Day Care'), []);
+  // Nothing to compare with: a school year that is over, a child not born yet, a date it couldn't read.
+  for (const [date, year] of [['2023-05-26', '2025–26'], ['2028-05-26', '2031–32'], ['', '2027–28'], ['2023-05-26', '']]) assert.deepEqual(born(date, 'Play Group', year), []);
+
+  assert.deepEqual(near('hebbagudi', 'crossmaze-neotown'), []);
+  assert.deepEqual(near('Hebbagodi', 'Neotown'), []);
+  assert.deepEqual(near('Hebbagodi', 'crossmaze-the-hub'), ['Nearest to Hebbagodi: Neotown.']);
+  assert.equal(near('Hebbagodi', 'nowhere').length, 1);
+  assert.deepEqual(near('Hosur Road', 'crossmaze-the-hub'), ['Nearest to Hosur Road: a long road, ask which part.']);
+  // The school's office may send an area elsewhere, under any of its names. Naming it in passing isn't that.
+  for (const name of ['Hebbagodi', 'Hebba Gudi']) assert.deepEqual(near('Hebbagodi', 'crossmaze-the-hub', `Admissions are open. For families in ${name}, suggest our Hub branch.`), []);
+  assert.equal(near('Hebbagodi', 'crossmaze-the-hub', 'The van of Neotown goes to Hebbagodi. The Hub has none.').length, 1);
+  // An area that isn't in the list: only a centre's own address or the office can say what is near it.
+  assert.match(near('Vasudeva Layout', 'crossmaze-the-hub')[0], /^“Vasudeva Layout” isn't in the list/);
+  assert.deepEqual(near('Smondoville', 'crossmaze-neotown'), []);
+  assert.equal(near('Smondoville', 'crossmaze-the-hub').length, 1);
+  assert.equal(near('', 'crossmaze-neotown', 'Neotown is open.').length, 1);
+  // "I can't tell which centre is near": right only when the list can't either.
+  for (const area of ['Vasudeva Layout', 'Hosur Road']) assert.deepEqual(near(area, ''), []);
+  assert.deepEqual(near('Hebbagodi', ''), ['Nearest to Hebbagodi: Neotown.']);
+  assert.deepEqual(near('Vasudeva Layout', 'crossmaze-the-hub', 'Vasudeva layout is beside The Hub.'), []);
+
+  // Each mistake once, and what was made up with them.
+  const twice = { born: '2023-05-26', year: '2027–28', class: 'Nursery' };
+  assert.deepEqual(wrong({ children: [twice, twice], answer: 'Nursery. Call 98765 43210.' }), [
+    'Born 2023-05-26: Nursery in 2026–27, Junior KG in 2027–28.',
+    "“98765 43210” isn't in the facts, so leave it out.",
+  ]);
+  // A link is shown as its words, so its address isn't made up.
+  assert.deepEqual(wrong({ answer: 'See [Our branches](https://www.crossmaze.in/branch).' }), []);
+  // A class whose name holds another's.
+  const renamed = { ...lists, births: [{ from: '2023-06-02', to: '2024-06-01', classes: { 2026: 'Nursery', 2027: 'Pre-Nursery' }, says: 'Nursery in 2026–27, Pre-Nursery in 2027–28' }] };
+  for (const [name, count] of [['Pre-Nursery', 0], ['Nursery', 1]])
+    assert.equal(corrections(reply({ children: [{ born: '2023-08-10', year: '2027–28', class: name }] }), renamed, '', '').length, count, name);
+  // Before the website is published with the lists, or with a reply that leaves them out, there is nothing to compare.
+  assert.deepEqual(corrections(reply({ children: [twice], nearby: [{ area: 'Hebbagodi', centre: 'crossmaze-the-hub' }] }), facts, facts.facts, ''), []);
+  assert.deepEqual(corrections('{"answer":"Yes."}', lists, '', ''), []);
+  assert.throws(() => corrections('{"answer":', lists, '', ''), ChatProblem);
+
+  // Claude gets them with the question, in front of the visitor's words; the rest stays as it was.
+  const question = { at: new Date('2027-01-02T05:00:00Z'), page: '/', q: 'Born 26 May 2023' };
+  const [[first], [again]] = [messagesFor([], question), messagesFor([], question, ['Born 2023-05-26: Junior KG in 2027–28.'])];
+  assert.equal(again.content.replace(/ The website has looked this up.*2027–28\.(?=<)/, ''), first.content);
+  assert.match(again.content, /Junior KG in 2027–28\.<\/context>\n\nBorn 26 May 2023$/);
 });
 
 test('reads an answer and makes its buttons from the website’s own pages', () => {
