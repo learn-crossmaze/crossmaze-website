@@ -1,0 +1,179 @@
+// What the “Ask us” chat knows about the school: the website's own content as plain text, made with the pages, so
+// every publish updates it. pages/chat-facts.json.ts puts it on the website and the chat's service reads it there
+// (functions/lib/chat.js), adding the “Extra facts” from the admin panel.
+//
+// Only what the pages show goes in. Left out on purpose: the founders while the About page hides them, parents'
+// testimonials (they name children), drafts, and old fields no page uses (site.hours, a program's timing).
+import { ageRange } from '../scripts/classFinder';
+import { amenityList } from './amenities';
+import { batchLabel, formatDays, openingTimes, formatRange, seatLabels } from './batches';
+import { posts, postUrl } from './blog';
+import { branches, branchPlace, facilities, shortName, whatsappLabel, type Branch } from './branches';
+import { jobs, perks } from './jobs';
+import { mapLocation } from './maps';
+import { approach, daycareHighlights, extracurricular, programs } from './programs';
+import { plain } from './richText';
+import { admissionSteps, coreValues, dayRoutine, faqs, parents, site } from './site';
+
+/** A page the chat can point to with a button. */
+export interface ChatPage {
+  path: string;
+  title: string;
+}
+
+const list = (items: (string | false | undefined)[]) => items.filter(Boolean).map((item) => `- ${item}`).join('\n');
+const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
+/** Only the title is required in the admin panel. */
+const titled = (items: { title: string; text?: string }[]) => list(items.map((item) => [item.title, item.text].filter(Boolean).join(': ')));
+
+const programName = (p: { name: string; alsoCalled?: string }) => (p.alsoCalled ? `${p.name} (also called ${p.alsoCalled})` : p.name);
+
+const schoolYear = (start: number) => `${start}–${String((start + 1) % 100).padStart(2, '0')}`;
+
+/**
+ * Who joins which class, as birth dates, for the school year that is running and the next two (the same rule as
+ * the class finder: the age on 1 June). Sums with dates are where an AI slips, so it gets the results.
+ */
+function birthDates(today: string) {
+  const [year, month] = today.split('-').map(Number) as [number, number];
+  const running = month >= 6 ? year : year - 1;
+  const classes = programs
+    .filter((p) => p.slug !== 'day-care')
+    .map((p) => ({ name: p.name, range: ageRange(p.ages) }))
+    .filter((c): c is { name: string; range: [number, number] } => c.range !== null);
+  return [running, running + 1, running + 2].map(
+    (start) =>
+      `School year ${schoolYear(start)} (starts June ${start}):\n` +
+      list(classes.map(({ name, range: [from, to] }) => `${name}: born 2 June ${start - to} to 1 June ${start - from}`)),
+  );
+}
+
+function timings(branch: Branch) {
+  const batches = branch.batches ?? [];
+  const offered = programs.filter((p) => branch.programs.includes(p.slug));
+  const rows = offered.map((p) => {
+    const own = batches.filter((b) => b.program === p.slug);
+    if (!own.length) return `${p.name}: offered here, timings not listed`;
+    const each = own.map((b) => {
+      const days = formatDays(b.days);
+      return [batchLabel(b), days && `(${days})`, b.seats && `[${seatLabels[b.seats]}]`].filter(Boolean).join(' ');
+    });
+    return `${p.name}: ${each.join('; ')}`;
+  });
+  const open = openingTimes(batches).map((t) => `${t.days ? `${t.days} ` : ''}${formatRange(t.from, t.to)}`);
+  return [
+    `Classes and timings:\n${list(rows)}`,
+    open.length > 0 && `Open: ${open.join(', ')}.`,
+    batches.some((b) => !b.days?.length) && 'Where no days are given, the website doesn’t say on which days.',
+  ];
+}
+
+function centre(branch: Branch) {
+  const name = shortName(branch);
+  const position = mapLocation(branch.mapQuery).coords;
+  return [
+    `### ${name}`,
+    `id: ${branch.slug}. Full name: ${branch.name}. Area: ${branchPlace(branch)}.`,
+    `Address: ${[...branch.address, branch.pincode].filter(Boolean).join(', ')}.`,
+    position && `Map position, only to judge which centre is near: ${position.lat}, ${position.lng}.`,
+    `Phone: ${branch.phone || site.phone}.${whatsappLabel(branch) ? ` WhatsApp: ${whatsappLabel(branch)}.` : ''}`,
+    ...timings(branch),
+    branch.amenities.length > 0 && `Facilities listed for this centre: ${branch.amenities.map((key) => amenityList[key]!.label).join(', ')}.`,
+    (branch.carpetArea || branch.capacity) &&
+      `Size: ${[branch.carpetArea, branch.capacity && `room for ${branch.capacity} children`].filter(Boolean).join(', ')}.`,
+    [branch.intro, ...branch.description].filter(Boolean).map(sentence).join(' '),
+    branch.centerHead?.name && `Centre head: ${branch.centerHead.name} (profile on the centre’s page).`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+const program = (p: (typeof programs)[number]) =>
+  [
+    `### ${programName(p)}`,
+    `Age group: ${p.ages}.${p.joining ? ` Who can join: ${p.joining}.` : ''}`,
+    [p.headline, p.summary, ...p.paragraphs].filter(Boolean).map(sentence).join(' '),
+    p.focus.length > 0 && `${p.focusTitle}: ${p.focus.join('; ')}.`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+const pages: (ChatPage & { about: string })[] = [
+  { path: '/our-programs', title: 'Our Programs', about: 'the classes and day care, a day at Crossmaze, questions parents ask' },
+  ...programs.map((p) => ({ path: `/our-programs#${p.slug}`, title: p.name, about: `${p.name} in detail` })),
+  { path: '/our-programs#which-class', title: 'Find the right class', about: 'works out the class from a date of birth' },
+  { path: '/branch', title: 'Our branches', about: 'every centre, with a search for the nearest' },
+  ...branches.map((b) => ({ path: `/branch/${b.slug}`, title: shortName(b), about: `${shortName(b)}: timings, photos, map and directions, centre head` })),
+  { path: '/about', title: 'About Crossmaze', about: 'the school, its values and how it teaches' },
+  { path: '/careers', title: 'Careers', about: 'open jobs and how to apply' },
+  ...jobs.map((j) => ({ path: `/careers/${j.slug}`, title: j.title, about: 'this job in detail, with the application form' })),
+  { path: '/contact', title: 'Contact us', about: 'the enquiry form (also to book a visit), phone numbers and addresses' },
+  ...(posts.length ? [{ path: '/blog', title: 'Blog', about: 'parenting tips, stories and news' }] : []),
+  ...posts.map((p) => ({ path: postUrl(p), title: p.title, about: `blog post: ${plain(p.summary)}` })),
+  { path: '/privacy-policy', title: 'Privacy Policy', about: 'how the school uses personal information' },
+];
+
+/** Everything the chat's service needs from the website; `today` is YYYY-MM-DD in India. */
+export function chatFacts(today: string) {
+  const text = [
+    `# ${site.fullName}`,
+    `${site.description} ${site.promise}`,
+    `Main phone: ${site.phone}. Admissions email: ${site.admissionsEmail}. Parents’ feedback and concerns: ${site.careEmail}. Jobs: ${site.careersEmail}.`,
+    `Main address: ${[...site.address, site.addressPincode].filter(Boolean).join(', ')}.`,
+    `In numbers: ${site.stats.map((s) => `${s.value} ${s.label}`).join(', ')}.`,
+    site.social.length > 0 && `Social pages: ${site.social.map((s) => `${s.label} ${s.href}`).join(', ')}.`,
+    site.founders.length > 0 && `Founders: ${site.founders.map((f) => [f.name, f.role, f.about].filter(Boolean).join(', ')).join('; ')}.`,
+    site.about.map((p) => p.text).join(' '),
+
+    `# Classes and day care`,
+    ...programs.map(program),
+
+    `# Which class, by date of birth`,
+    `Classes go by the child’s age on 1 June, when the school year starts. Day care goes by the child’s age today.`,
+    ...birthDates(today),
+    `Admissions are open: from November to May for the school year that starts next June, from June to October for the one that is running. The website doesn’t say whether a child can still join the running year after October, or how soon day care can start: the team knows.`,
+
+    `# Centres`,
+    `Timings and facilities differ from centre to centre.`,
+    ...branches.map(centre),
+
+    `# Facilities in general`,
+    `Go by a centre’s own list above. When it leaves out In-house transport, say that the website doesn’t list it for that centre and that the centre can confirm.`,
+    titled(facilities),
+    `Day care: ${daycareHighlights.join('; ')}.`,
+    `Activities: ${extracurricular.map((e) => e.label).join(', ')}.`,
+
+    dayRoutine.length > 0 && `# A day at Crossmaze\n${titled(dayRoutine)}`,
+    `# How we teach\n${titled(approach)}`,
+    `# Our values\n${titled(coreValues)}`,
+    admissionSteps.length > 0 && `# How admission works\n${titled(admissionSteps)}`,
+    `The enquiry form (the “Book a visit” button) asks for the parent’s and child’s names, a phone number, the class, the centre and a time to visit; the team then calls back.`,
+    `# Questions parents ask\n${list(faqs.map((f) => `${f.q} ${f.a}`))}`,
+
+    jobs.length > 0 &&
+      `# Jobs: current openings\n${list(jobs.map((j) => `${j.title}: ${[j.qualification && sentence(j.qualification), j.experience && sentence(j.experience), j.timings.length > 0 && `Hours: ${j.timings.join('; ')}.`, j.ageLimit && `Age limit: ${j.ageLimit}.`, j.location && `Where: ${j.location}.`].filter(Boolean).join(' ')}`))}\nPeople apply with the form on the Careers page. Working here:\n${titled(perks)}`,
+
+    `# For parents already at Crossmaze`,
+    [
+      parents.portal && 'The “Parent login” link is at the bottom of every page of the website.',
+      (parents.appAndroid || parents.appIos) && 'The links to the Crossmaze Care app are at the bottom of every page too.',
+      `Feedback and concerns can go to ${site.careEmail}. Questions about one child go to the child’s centre.`,
+    ]
+      .filter(Boolean)
+      .join(' '),
+
+    (site.events ?? []).length > 0 &&
+      `# Notices at the top of the website\nThe dates in brackets are the days the website shows a notice, not the day of the event. Mention a notice only on those days.\n${list(site.events!.map((e) => `${e.title}${e.text ? `: ${e.text}` : ''} (${e.from} to ${e.to})`))}`,
+
+    `# Pages of this website\n${list(pages.map((p) => `${p.path} (${p.title}): ${p.about}`))}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  return {
+    facts: text,
+    centres: branches.map((b) => ({ slug: b.slug, name: shortName(b), branch: b.name })),
+    programs: programs.map((p) => p.name),
+    pages: pages.map(({ path, title }): ChatPage => ({ path, title })),
+  };
+}

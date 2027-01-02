@@ -9,6 +9,9 @@ export default defineConfig({
   // serves them at clean URLs (/about) and redirects trailing slashes away.
   trailingSlash: 'never',
   build: { format: 'file' },
+  // Astro writes the styles for the newest browsers only. Without this line, iPhones before iOS 16.4 and Chrome before 104
+  // skip every @media (max-width: …) and get the computer's layout, and iPhones before iOS 18 get no glass blur.
+  vite: { build: { cssTarget: ['chrome100', 'firefox100', 'safari15'] } },
   // Blog draft previews (/blog/preview/…) are private links, kept out of the sitemap.
   integrations: [react(), sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/blog/preview/') })],
 });

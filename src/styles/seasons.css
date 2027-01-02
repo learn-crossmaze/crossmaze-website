@@ -26,12 +26,12 @@
 }
 
 /* The page behind a pop-up has no scroll bar (global.css): the string stays where it was. */
-body:has(dialog[open]) .season-garland {
+body:has(dialog:modal) .season-garland {
   --gone: var(--scroll-bar, 0px);
 }
 
-/* The open menu covers it, except for its two ends. */
-body.no-scroll .season-garland {
+/* The open menu, and the phones' "Ask us" window, cover it, except for its two ends. */
+body:is(.no-scroll, :has(.ask:modal)) .season-garland {
   visibility: hidden;
 }
 

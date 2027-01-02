@@ -118,10 +118,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       if (e.matches) setOpen(false);
     });
     // A tap beside the open menu closes it, and does nothing else (not one in the list of centres its Call button opens).
+    // The "Ask us" window (.ask) is part of the page, unlike the other pop-ups.
     document.addEventListener(
       'click',
       function (e) {
-        if (!isOpen() || header.contains(e.target) || e.target.closest('dialog')) return;
+        if (!isOpen() || header.contains(e.target) || e.target.closest('dialog:not(.ask)')) return;
         e.preventDefault();
         e.stopPropagation();
         setOpen(false);
@@ -130,7 +131,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     );
     // The keyboard moved on past the menu's last button: out of the way, or it would cover where it went.
     document.addEventListener('focusin', function (e) {
-      if (isOpen() && !header.contains(e.target) && !e.target.closest('dialog')) setOpen(false);
+      if (isOpen() && !header.contains(e.target) && !e.target.closest('dialog:not(.ask)')) setOpen(false);
     });
     // A link to a place on this very page ("Book a visit" on the contact page) loads nothing: show that place.
     header.addEventListener('click', function (e) {
@@ -152,7 +153,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     });
     document.addEventListener('keydown', function (e) {
       // In the list of centres that the menu's Call button opens, Escape closes only that list.
-      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]:not(.ask)')) return;
       if (!isOpen()) {
         if (sub && sub.matches(':hover, :focus-within')) {
           // From one of the centres back to "Branches", which stays in view.

@@ -19,6 +19,11 @@
 //                      about and starts the Claude task that writes it as a hidden draft (lib/blogRequest.js).
 //   blogReview         GET/POST /api/blog-review (Hosting rewrite): the page that link opens, and its
 //                      "Publish this post" button, which unhides the post and starts the deploy.
+//   ask                GET/POST /api/ask (Hosting rewrite): the "Ask us" chat. Answers a visitor's question with
+//                      Claude from the website's own content (lib/chat.js, lib/claude.js) and keeps the chat for
+//                      the admin panel for 30 days.
+//   tryChat            Admin panel → Ask us chat (and the Test on Connections → Claude AI): the same answer for an
+//                      admin's question, also from all three AIs side by side, while the chat is still off.
 import { createHash, randomUUID } from 'node:crypto';
 import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
@@ -34,6 +39,25 @@ import { litmusFailureEmail, testEmail } from './lib/alerts.js';
 import { REVIEW_DAYS, confirmPage, donePage, hashToken, linkState, messagePage, newToken, reviewEmail, validLink, versionOf } from './lib/review.js';
 import { cleanConcept, fireText, mayRequest, startProblem, startWriting } from './lib/blogRequest.js';
 import { deviceOf, validateCall } from './lib/calls.js';
+import {
+  ANSWER_SCHEMA,
+  CHAT_DAYS,
+  CHAT_ID,
+  CHAT_QUESTIONS,
+  ChatProblem,
+  QUESTION_MAX,
+  chatSettings,
+  cleanPage,
+  cleanQuestion,
+  dayOf,
+  messagesFor,
+  quotable,
+  readAnswer,
+  systemPrompt,
+  visitorOf,
+  websiteFacts,
+} from './lib/chat.js';
+import { MODELS, askClaude } from './lib/claude.js';
 import { isSpam, validateSubmission } from './lib/forms.js';
 import { buildPayload, sendToLitmus } from './lib/litmus.js';
 import { sendEmail } from './lib/zeptomail.js';
@@ -59,6 +83,11 @@ const RATE_LIMIT = { max: 8, windowMs: 60 * 60 * 1000 };
 const CALL_RATE_LIMIT = { max: 30, windowMs: 60 * 60 * 1000 };
 const REVIEW_RATE_LIMIT = { max: 20, windowMs: 60 * 60 * 1000 };
 const REVIEW_RETRY_MS = 60 * 60 * 1000;
+const CHAT_RATE_LIMIT = { max: 30, windowMs: 60 * 60 * 1000 };
+// The chat's settings are read again after this long, so switching it off works at once.
+const CHAT_CONFIG_MS = 30 * 1000;
+// How long a visitor waits for an answer: Firebase Hosting hangs up after 60 seconds.
+const CHAT_WAIT_MS = 45 * 1000;
 const MAX_LITMUS_ATTEMPTS = 6;
 // Nobody waits for the background sends (forwardSubmission, retryLitmus), so a slow LITMUS gets longer.
 const BACKGROUND_LITMUS_TIMEOUT_MS = 20 * 1000;
@@ -96,7 +125,7 @@ async function forward(snap, config, timeoutMs) {
   if (result.status === 'failed') {
     logger.warn('LITMUS delivery failed', { id: snap.id, error: result.error });
     // A problem with the email never stops the forwarding (or the retry of the next submission).
-    await alertAdmins(snap, result.error).catch((err) => logger.error('Alert email crashed', { id: snap.id, err }));
+    await alertAdmins(snap, result.error).catch((err) => logger.error('Alert email crashed', err, { id: snap.id }));
   }
   return result.status;
 }
@@ -182,7 +211,7 @@ export const submit = onRequest({ cors: true, memory: '256MiB', timeoutSeconds: 
     files = await storeFiles(ref.id, result.files, result.data);
   } catch (err) {
     // The website then offers to send the application by email instead.
-    logger.error('Saving an uploaded file failed', { id: ref.id, err });
+    logger.error('Saving an uploaded file failed', err, { id: ref.id });
     res.status(500).json({ ok: false, error: 'Could not save the file' });
     return;
   }
@@ -210,7 +239,7 @@ export const forwardSubmission = onDocumentCreated({ document: 'submissions/{id}
     await forward(event.data, await litmusConfig(), BACKGROUND_LITMUS_TIMEOUT_MS);
   } catch (err) {
     // The submission stays "pending"; retryLitmus tries it again.
-    logger.error('Forwarding to LITMUS crashed', { id: event.params.id, err });
+    logger.error('Forwarding to LITMUS crashed', err, { id: event.params.id });
   }
 });
 
@@ -470,7 +499,7 @@ export const blogReview = onRequest({ secrets: [githubToken], memory: '256MiB', 
   try {
     await startDeploy(`email approval (${slug})`);
   } catch (err) {
-    logger.error('Deploy after email approval failed', { slug, err });
+    logger.error('Deploy after email approval failed', err, { slug });
     return sendPage(res, 200, messagePage('failed'));
   }
   return sendPage(res, 200, donePage(outcome.post));
@@ -503,3 +532,180 @@ function safeJson(text) {
     return undefined;
   }
 }
+
+let chatConfigKept = { at: 0, config: undefined };
+
+/** Whether the chat is on, the website's Claude API key and the admin's settings. */
+async function chatConfig({ fresh = false } = {}) {
+  if (!fresh && Date.now() - chatConfigKept.at < CHAT_CONFIG_MS) return chatConfigKept.config;
+  const [site, claude, chat] = await db.getAll(db.doc('content/site'), db.doc('private/claude'), db.doc('private/chat'));
+  const key = claude.get('key');
+  const config = {
+    on: ['on', 'link'].includes(site.get('chat.show')),
+    key: typeof key === 'string' ? key.replace(/\s/g, '') : '',
+    ...chatSettings(chat.data(), MODELS),
+  };
+  chatConfigKept = { at: Date.now(), config };
+  return config;
+}
+
+/** What one day's questions add up to, for the limit and the admin panel. */
+const chatDay = (date) => db.doc(`chatDays/${dayOf(date)}`);
+
+/**
+ * One question, answered by Claude from the website's facts and the admin's extra ones.
+ * @param {Awaited<ReturnType<typeof chatConfig>>} config
+ * @param {{ at: Date, page: string, q: string }} question
+ * @param {{ at: Date, page: string, q: string, a: string }[]} turns the chat so far
+ * @param {Awaited<ReturnType<typeof websiteFacts>>} facts
+ */
+async function answerQuestion({ key, model, extra }, question, turns, facts) {
+  const system = systemPrompt(facts, extra);
+  const messages = messagesFor(turns, question);
+  const { json, usd } = await askClaude({ key, model, system, messages, schema: ANSWER_SCHEMA, ms: CHAT_WAIT_MS });
+  try {
+    return { ...readAnswer(json, facts, quotable(system, extra, messages), question.page), usd };
+  } catch (err) {
+    err.usd = usd;
+    throw err;
+  }
+}
+
+/** Why the chat couldn't answer, for the admin panel. Anything unexpected is for the logs. */
+function chatError(err) {
+  if (err instanceof ChatProblem) return err.message;
+  logger.error('The chat crashed', err);
+  return 'The chat’s code failed. The details are in the function’s logs.';
+}
+
+/** The chat a visitor is in (its id comes back from their browser); none when it is unknown, deleted or full. */
+async function chatSoFar(id) {
+  if (typeof id !== 'string' || !CHAT_ID.test(id)) return undefined;
+  const snap = await db.doc(`chats/${id}`).get();
+  const turns = snap.get('turns');
+  if (!Array.isArray(turns) || !turns.length || turns.length >= CHAT_QUESTIONS) return undefined;
+  return { ref: snap.ref, turns: turns.map(({ at, page, q, a }) => ({ at: at.toDate(), page, q, a })) };
+}
+
+/**
+ * @param {import('firebase-functions/https').Request} req
+ * @param {import('express').Response} res
+ */
+async function answerVisitor(req, res) {
+  const refuse = (status, reason) => void res.status(status).json({ ok: false, reason });
+  const cleaned = cleanQuestion(req.body?.question);
+  if (!cleaned.ok) return refuse(400, cleaned.reason);
+  const config = await chatConfig();
+  if (!config.on || !config.key) return refuse(503, 'off');
+  if (!(await withinRateLimit(`chat:${visitorOf(req.ip)}`, CHAT_RATE_LIMIT))) return refuse(429, 'visitor');
+  const at = new Date();
+  const day = chatDay(at);
+  // Counted before it is asked, so a rush of questions can't run past the day's limit.
+  const counted = await db.runTransaction(async (tx) => {
+    const questions = (await tx.get(day)).get('questions') ?? 0;
+    if (questions >= config.dailyLimit) return false;
+    tx.set(day, { questions: questions + 1 }, { merge: true });
+    return true;
+  });
+  if (!counted) return refuse(429, 'limit');
+
+  const question = { at, page: cleanPage(req.body.page), q: cleaned.question };
+  let chat;
+  let answer;
+  try {
+    const [soFar, facts] = await Promise.all([chatSoFar(req.body.chat), websiteFacts()]);
+    chat = soFar;
+    answer = await answerQuestion(config, question, chat?.turns ?? [], facts);
+  } catch (err) {
+    const error = chatError(err);
+    logger.warn('The chat could not answer', { error });
+    // It still counts towards the day's limit: Anthropic charges for most answers that can't be shown.
+    await day.set({ usd: FieldValue.increment(err.usd ?? 0), error, errorAt: FieldValue.serverTimestamp() }, { merge: true });
+    return refuse(503, 'busy');
+  }
+
+  const ref = chat?.ref ?? db.collection('chats').doc();
+  const { usd, known, contact, lang, centre, program, page, topic, visit } = answer;
+  await Promise.all([
+    ref.set(
+      {
+        ...(!chat && { createdAt: FieldValue.serverTimestamp(), page: question.page, device: deviceOf(req.get('user-agent')) }),
+        updatedAt: FieldValue.serverTimestamp(),
+        expireAt: new Date(at.getTime() + CHAT_DAYS * 24 * 60 * 60 * 1000),
+        questions: FieldValue.increment(1),
+        unanswered: FieldValue.increment(known ? 0 : 1),
+        lang,
+        turns: FieldValue.arrayUnion({
+          ...question,
+          a: answer.answer,
+          known,
+          contact,
+          centre: centre?.slug ?? null,
+          program,
+          link: page?.path ?? null,
+          topic,
+          lang,
+          model: config.model,
+        }),
+      },
+      { merge: true },
+    ),
+    day.set({ usd: FieldValue.increment(usd), okAt: FieldValue.serverTimestamp() }, { merge: true }),
+  ]).catch((err) => logger.error('Saving a chat failed', err));
+  res.json({ ok: true, chat: ref.id, answer: answer.answer, lang, contact, centre, visit, page, left: CHAT_QUESTIONS - (chat?.turns.length ?? 0) - 1 });
+}
+
+export const ask = onRequest({ memory: '512MiB', timeoutSeconds: 60 }, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (req.method === 'GET') {
+      // Sent when a visitor opens the chat. It wakes this function up, too, so the first answer comes sooner.
+      const [config, day] = await Promise.all([chatConfig(), chatDay(new Date()).get(), websiteFacts().catch(() => {}), import('@anthropic-ai/sdk')]);
+      res.json({ ok: true, ready: config.on && Boolean(config.key) && (day.get('questions') ?? 0) < config.dailyLimit });
+    } else if (req.method !== 'POST') {
+      res.set('Allow', 'GET, POST').status(405).json({ ok: false, reason: 'busy' });
+    } else if (!req.is('json')) {
+      // Only JSON, which another website can't make its visitors' browsers send here (there is no CORS).
+      res.status(415).json({ ok: false, reason: 'busy' });
+    } else {
+      await answerVisitor(req, res);
+    }
+  } catch (err) {
+    logger.error('The chat crashed', err);
+    res.status(503).json({ ok: false, reason: 'busy' });
+  }
+});
+
+export const tryChat = onCall({ memory: '512MiB', timeoutSeconds: 60 }, async (request) => {
+  await assertAdmin(db, request);
+  const cleaned = cleanQuestion(request.data?.question);
+  if (!cleaned.ok) throw new HttpsError('invalid-argument', cleaned.reason === 'long' ? `Keep the question under ${QUESTION_MAX} characters.` : 'Type a question first.');
+  // Read now, not from the last half a minute: the admin has often just saved something and wants to see it work.
+  const config = await chatConfig({ fresh: true });
+  if (!config.key) throw new HttpsError('failed-precondition', 'Save the API key first (Connections → Claude AI).');
+  const facts = await websiteFacts({ fresh: true }).catch((err) => {
+    throw new HttpsError('unavailable', chatError(err));
+  });
+  const wanted = Array.isArray(request.data.models) ? Object.keys(MODELS).filter((model) => request.data.models.includes(model)) : [];
+  const question = { at: new Date(), page: '/', q: cleaned.question };
+  const results = await Promise.all(
+    (wanted.length ? wanted : [config.model]).map(async (model) => {
+      const start = Date.now();
+      const took = () => Math.round((Date.now() - start) / 100) / 10;
+      try {
+        const { answer, lang, known, contact, centre, page, usd } = await answerQuestion({ ...config, model }, question, [], facts);
+        return { model, ok: true, answer, lang, known, contact, centre, page, seconds: took(), usd };
+      } catch (err) {
+        return { model, ok: false, error: chatError(err), seconds: took(), usd: err.usd ?? 0 };
+      }
+    }),
+  );
+  await chatDay(question.at).set(
+    {
+      usd: FieldValue.increment(results.reduce((sum, result) => sum + result.usd, 0)),
+      ...(results.some((result) => result.ok) && { okAt: FieldValue.serverTimestamp() }),
+    },
+    { merge: true },
+  );
+  return { results };
+});

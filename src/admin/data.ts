@@ -36,7 +36,11 @@ export function useDoc<T = DocumentData>(db: Firestore, path: string) {
     () =>
       onSnapshot(
         doc(db, path),
-        (snap) => setState({ data: snap.exists() ? (snap.data() as T) : undefined, loading: false }),
+        { includeMetadataChanges: true },
+        (snap) => {
+          // Without a connection, a document that hasn't been read yet looks like one that doesn't exist: wait for the server.
+          if (snap.exists() || !snap.metadata.fromCache) setState({ data: snap.exists() ? (snap.data() as T) : undefined, loading: false });
+        },
         (e) => setState({ loading: false, error: e.message }),
       ),
     [db, path],

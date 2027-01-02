@@ -21,6 +21,7 @@ import { DocEditor } from './components/DocEditor';
 import { Dashboard, PublishButton } from './components/Dashboard';
 import { SubmissionsPage } from './components/Submissions';
 import { CallsPage } from './components/Calls';
+import { ChatPage } from './components/Chat';
 import { ConnectionsPage } from './components/Connections';
 import { GreetingsPage } from './components/Greetings';
 import { AdminsPage } from './components/Admins';
@@ -46,6 +47,7 @@ const NAV: { href: string; icon: string; label: string; group: string; roles?: R
   { href: '#/testimonials', icon: 'Quote', label: 'Testimonials', group: 'Stories' },
   { href: '#/submissions', icon: 'Inbox', label: 'Submissions', group: 'Enquiries' },
   { href: '#/calls', icon: 'Phone', label: 'Calls', group: 'Enquiries' },
+  { href: '#/chat', icon: 'MessagesSquare', label: 'Ask us chat', group: 'Enquiries' },
   { href: '#/connections', icon: 'Plug', label: 'Connections', group: 'Settings' },
   { href: '#/admins', icon: 'UserCog', label: 'Admins', group: 'Settings' },
 ];
@@ -274,6 +276,8 @@ function Shell() {
         return <SubmissionsPage id={id} />;
       case 'calls':
         return <CallsPage />;
+      case 'chat':
+        return <ChatPage />;
       case 'connections':
         return <ConnectionsPage tab={id} />;
       case 'greetings':
