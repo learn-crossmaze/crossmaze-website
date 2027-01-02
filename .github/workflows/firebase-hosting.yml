@@ -51,6 +51,14 @@ jobs:
       - name: Update festival dates
         run: node scripts/festival-dates.mjs
 
+      # The prospectus (/prospectus), made again when something in it changed. A problem with it never stops the website:
+      # the last good copy is used and the admins get an email.
+      - name: Update the prospectus
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        continue-on-error: true
+        timeout-minutes: 8
+        run: node scripts/prospectus.mjs ${{ github.event_name != 'pull_request' && '--publish' || '' }}
+
       - run: npm run build
         env:
           PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}

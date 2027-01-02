@@ -502,7 +502,9 @@ After updating `firebase`, `svgo` or `satori`, take its entry out, run `npm inst
 
 ## Prospectus
 
-`prospectus/` builds the school's 24-page prospectus (one PDF to share, one for the printer) from the live website's words and photos: see [prospectus/README.md](prospectus/README.md).
+Families read the school's 24-page prospectus at `www.crossmaze.in/prospectus`. The enquiry form's thank-you message links to it, and so do LITMUS's emails to new enquiries. It can be read but not downloaded: the website only has pictures of its pages, and search engines are told to skip it.
+
+It follows the website by itself: each **Publish** makes it again when something in it changed (`scripts/prospectus.mjs`), and the full admins get an email with what changed, because printed copies are then out of date. If it can't be updated, the last good version stays online and the email says what needs attention. The emails use **Connections → Email alerts**. Dashboard → **Prospectus** shows its state and has the PDFs, for the school and for the printer. How it is made: [prospectus/README.md](prospectus/README.md).
 
 ## Search (SEO)
 

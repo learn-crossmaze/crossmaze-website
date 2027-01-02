@@ -11,7 +11,7 @@
     "check": "astro check",
     "content:pull": "node scripts/sync-content.mjs",
     "content:seed": "node scripts/sync-content.mjs --seed",
-    "test": "npm --prefix functions test && node --test tests/facts.test.mjs",
+    "test": "npm --prefix functions test && node --test tests/facts.test.mjs tests/prospectus.test.mjs",
     "test:rules": "npx firebase-tools emulators:exec --only firestore,storage --project demo-crossmaze-rules \"node --test --test-concurrency=1 tests/rules.test.mjs tests/chat.test.mjs\""
   },
   "dependencies": {

@@ -41,6 +41,24 @@ export const photos = {
   logo: 'brand/1793037228028-logo-20261026.png',
 };
 
+/** Where each photo is, for the email that says one was taken off the website. */
+export const photoPlaces = {
+  hands: 'The cover photo', circle: 'The Junior KG photo', paint: 'The Nursery photo', friends: 'The Senior KG photo', props: 'The Play Group photo', tunnel: 'The Day Care photo',
+  stageDance: 'The top photo on page 13', stageFloor: 'The right-hand photo on page 13', stageSpeech: 'The bottom photo on page 13', stageGarlands: 'The left-hand photo on page 13', stageJungle: 'The photo on page 21',
+  dream: 'The photo on page 2', kind: 'The photo on page 3', nap: 'The nap room photo on page 14', logo: 'The logo',
+  ...Object.fromEntries([['stars', 'Neotown'], ['neo', 'Neotown'], ['hub', 'The Hub'], ['bay', 'SNN Greenbay'], ['neel', 'Neeladri Nagar'], ['ananth', 'Ananth Nagar']]
+    .flatMap(([start, centre]) => Object.keys(photos).filter((k) => k.startsWith(start)).map((k) => [k, `A photo on ${centre}’s page (${photos[k].split('/').pop()})`]))),
+};
+
+/** Single sentences on the pages. */
+export const lines = {
+  values: 'Our values guide what we do every day: how we teach, how our centres feel and how we work with children, parents and the community.',
+  approach: 'Every child is special. We focus on strengthening essential life skills, building confidence, fostering curiosity, and developing critical thinking, creativity, and problem-solving abilities.',
+  day: 'Every day balances calm, focused Montessori work with play, stories, music and movement.',
+  stage: 'Activities that build physical well-being, creativity and confidence, outside the core curriculum.',
+  safe: 'Every centre is designed around children, with CCTV and a parents’ app that keeps you connected all day.',
+};
+
 export const welcome = {
   statement: 'We don’t simply prepare children for school—we nurture them for life.',
   title: 'Where Little Minds Grow, Big Dreams Begin, and Every Child Shines',
@@ -155,7 +173,7 @@ export const centres = [
     lead: 'Step into a magical world of learning, where spacious, beautifully designed classrooms, vibrant interiors, and thoughtfully planned play areas spark curiosity and imagination.',
     text: 'Carefully designed play zones offer exciting opportunities for physical activity, social development, and imaginative play.',
     batches, amenities: has('montessori', 'indoor', 'outdoor', 'cctv', 'sleep', 'app', 'fire', 'transport'), photos: ['neelGarden', 'neelTree', 'neelMountains', 'neelClass'] },
-  { slug: 'crossmaze-ananth-nagar', name: 'Ananth Nagar', area: 'Ananth Nagar, Electronic City', tone: 'violet', size: '3,000 sq ft', capacity: '144 children', phone: '+91 87225 70895', pin: '560100', at: [12.8360501, 77.6938421],
+  { slug: 'crossmaze-ananth-nagar', name: 'Ananth Nagar', area: 'Ananth Nagar, Electronic City', tone: 'violet', confirmed: ['transport'] /* by the school, 2 January 2027 */, size: '3,000 sq ft', capacity: '144 children', phone: '+91 87225 70895', pin: '560100', at: [12.8360501, 77.6938421],
     address: ['Oleti Homes, 9th Cross Road', 'Ananth Nagar Phase 1, Kammasandra, Electronic City', 'Bengaluru, Karnataka'],
     lead: 'Step into a charming world crafted especially for children, where bright, airy classrooms, colourful surroundings, and thoughtfully curated spaces invite exploration and discovery.',
     text: 'Close to major offices and residential communities such as Concorde Epitome, Daadys Elixir, Prakruthi Solitaire, and Mahendra Aarna.',

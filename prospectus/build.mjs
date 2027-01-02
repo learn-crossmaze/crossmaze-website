@@ -1,22 +1,19 @@
-// Builds the Crossmaze prospectus (24 A4 pages) as PDFs. See README.md in this folder.
-//   node prospectus/build.mjs            both PDFs, in prospectus/out/
-//   node prospectus/build.mjs --check    lists words and facts that are no longer on the website
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+// Builds the Crossmaze prospectus (24 A4 pages). See README.md in this folder.
+//   node prospectus/build.mjs            both PDFs and the pages for the website, in prospectus/out/
+//   node prospectus/build.mjs --check    lists words and facts of content.mjs that are no longer on the website
+// A publish uses make() through scripts/prospectus.mjs, with the words and facts the website has that day.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire, registerHooks } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import * as C from './content.mjs';
+import sharp from 'sharp';
+import * as base from './content.mjs';
 import { circularMaze } from './maze.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const STORAGE = 'https://firebasestorage.googleapis.com/v0/b/crossmaze-website.firebasestorage.app/o/';
-
-if (process.argv.includes('--check')) {
-  await check();
-  process.exit();
-}
+let C = base;
 
 /* ---------- photos, fonts, icons ---------- */
 const get = async (url) => {
@@ -24,29 +21,25 @@ const get = async (url) => {
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return Buffer.from(await res.arrayBuffer());
 };
-mkdirSync(join(here, 'photos'), { recursive: true });
-mkdirSync(join(here, 'out'), { recursive: true });
-for (const path of Object.values(C.photos)) {
-  const file = join(here, 'photos', path.split('/').pop());
-  if (!existsSync(file)) writeFileSync(file, await get(STORAGE + encodeURIComponent(`site/uploads/${path}`) + '?alt=media'));
-}
-const photoFile = (name) => {
-  if (name !== 'cover') return join(here, 'photos', C.photos[name].split('/').pop());
+const jpg = (name) => join(here, 'photos', name);
+const photoFile = (name) => jpg(name === 'cover' ? 'cover.jpg' : C.photos[name].split('/').pop());
+/** Downloads the photos (once) and makes the cover's, and the lighter copies the screen version uses. */
+async function preparePhotos() {
+  mkdirSync(join(here, 'photos'), { recursive: true });
+  await Promise.all(Object.values(C.photos).map(async (path) => {
+    const file = jpg(path.split('/').pop());
+    if (!existsSync(file)) writeFileSync(file, await get(STORAGE + encodeURIComponent(`site/uploads/${path}`) + '?alt=media'));
+  }));
   // The cover's circle needs a little more wall above the raised hands: 170 pixels of the wall's own yellow,
   // which fades into the top of the photo.
-  const out = join(here, 'photos', 'cover.jpg');
-  if (!existsSync(out)) execFileSync('convert', [photoFile('hands'), '-crop', '1700x1530+560+0', '+repage', '-background', '#f1c165', '-gravity', 'south', '-extent', '1700x1700', '-gravity', 'north',
-    '(', '-size', '1700x172', 'xc:#f1c165', '-size', '1700x130', 'gradient:#f1c165-#f1c16500', '-append', ')', '-composite', '-quality', '90', out]);
-  return out;
-};
-let small = false; // the digital PDF uses lighter photos
-const photo = (name) => {
-  const src = photoFile(name);
-  if (!small || src.endsWith('.png')) return pathToFileURL(src).href;
-  const out = join(here, 'photos', `small-${name}.jpg`);
-  if (!existsSync(out) || statSync(out).mtimeMs < statSync(src).mtimeMs) execFileSync('convert', [src, '-resize', '1500x1500>', '-quality', '80', out]);
-  return pathToFileURL(out).href;
-};
+  const fade = '<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1700"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c165"/><stop offset="1" stop-color="#f1c165" stop-opacity="0"/></linearGradient></defs><rect y="169" width="1700" height="150" fill="url(#g)"/></svg>';
+  const wall = await sharp(photoFile('hands')).extract({ left: 560, top: 0, width: 1700, height: 1530 }).extend({ top: 170, background: '#f1c165' }).toBuffer();
+  await sharp(wall).composite([{ input: Buffer.from(fade) }]).jpeg({ quality: 92 }).toFile(photoFile('cover'));
+  await Promise.all([...Object.keys(C.photos).filter((n) => n !== 'logo'), 'cover'].map((name) =>
+    sharp(photoFile(name)).resize(1500, 1500, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80 }).toFile(jpg(`small-${name}.jpg`))));
+}
+let small = false; // lighter photos for the screen
+const photo = (name) => pathToFileURL(small && name !== 'logo' ? jpg(`small-${name}.jpg`) : photoFile(name)).href;
 
 const icon = (name) => readFileSync(require.resolve(`lucide-static/icons/${name}.svg`), 'utf8').replace(/<!--.*?-->/s, '').replace(/\s(width|height)="24"/g, '').trim();
 const QRCode = require('qrcode');
@@ -96,7 +89,7 @@ export async function build() {
     ${box(16, 34.5, 130, `<span class="display" style="font-size:15pt;font-weight:500">Preschool and Day Care, Bengaluru</span>`)}
     ${box(15, 48, 185, `<h1 style="font-size:60pt;line-height:.96">A safe place to<br>grow and learn</h1>`)}
     ${box(15, 263, 180, `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:12mm;padding:4mm 9mm">
-      <span style="font:600 19pt/1.1 Fredoka">Prospectus</span><span style="font:500 12pt/1.3 Fredoka">Ages 2 – 8 &nbsp;·&nbsp; Five centres</span></div>`)}
+      <span style="font:600 19pt/1.1 Fredoka">Prospectus</span><span style="font:500 12pt/1.3 Fredoka">Ages ${DC.ages.replace(' to ', ' – ').replace(' years', '')} &nbsp;·&nbsp; Five centres</span></div>`)}
   `, { folio: false });
 
   /* 2 Statement and contents */
@@ -122,7 +115,7 @@ export async function build() {
   page('green', `
     ${svg(maze({ x: 12, y: 290, core: 20, rings: 6, width: 11, seed: 12, stroke: 2.6, colors: '#fff', opacity: .9 }))}
     ${box(15, 20, 130, `<h2>The foundation of everything we do</h2>`)}
-    ${box(15, 52, 120, `<p class="lead">Our values guide what we do every day: how we teach, how our centres feel and how we work with children, parents and the community.</p>`)}
+    ${box(15, 52, 120, `<p class="lead">${C.lines.values}</p>`)}
     ${doodle('stars', 156, 22, 36, 8)}
     ${box(15, 86, 180, `<div style="display:grid;grid-template-columns:1fr 1fr;gap:7mm">${C.values.map((v, i) => `<div class="glass" style="padding:6.5mm 6.5mm 6mm;min-height:55mm">${iconBead(i, v[0], 15)}<h3 style="margin:3mm 0 1.2mm;font-size:16pt">${v[1]}</h3><p class="muted" style="font-size:10.8pt">${v[2]}</p></div>`).join('')}</div>`)}
   `, { name: 'Our values' });
@@ -134,7 +127,7 @@ export async function build() {
     ${box(15, 24, 88, `<h2>How children learn at Crossmaze</h2>`)}
     ${box(15, 70, 78, `<p class="lead">${C.approach.lead}</p>`)}
     ${box(15, 158, 180, `<div style="display:grid;grid-template-columns:1fr 1fr;gap:9mm 10mm">${C.approach.items.map((v, i) => item([0, 2, 4, 1][i], v, 15)).join('')}</div>`)}
-    ${box(15, 241, 180, `<p class="display" style="font-size:15.5pt;line-height:1.3;font-weight:500">Every child is special. We focus on strengthening essential life skills, building confidence, fostering curiosity, and developing critical thinking, creativity, and problem-solving abilities.</p>`)}
+    ${box(15, 241, 180, `<p class="display" style="font-size:15.5pt;line-height:1.3;font-weight:500">${C.lines.approach}</p>`)}
   `, { name: 'How children learn' });
 
   /* 6 Find your class */
@@ -178,7 +171,7 @@ export async function build() {
   page('sky', `
     ${svg(`<path d="${road}" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="${road}" fill="none" stroke="#169fe0" stroke-width="1.1" stroke-dasharray="0 4" stroke-linecap="round"/>`)}
     ${box(15, 20, 140, `<h2>Busy, happy little days</h2>`)}
-    ${box(15, 36, 140, `<p class="lead">Every day balances calm, focused Montessori work with play, stories, music and movement.</p>`)}
+    ${box(15, 36, 140, `<p class="lead">${C.lines.day}</p>`)}
     ${doodle('alien', 166, 18, 30)}
     ${C.day.map((d, i) => { const [x, y] = dayStops[i]; return box(x - 10, y - 10, 20, iconBead([3, 1, 0, 5, 2, 6][i], d[0], 20)) + box(x + 13, y - 11, 63, `<h3 style="font-size:14.5pt" class="nw">${d[1]}</h3><p style="font-size:10pt;line-height:1.4;margin-top:.6mm">${d[2]}</p>`, 'background:#fff;border-radius:5mm;padding:3mm 4.4mm 3.4mm'); }).join('')}
   `, { name: 'A day at Crossmaze' });
@@ -189,14 +182,14 @@ export async function build() {
     ${pic('stageGarlands', 15, 121, 87, 62, 'background-position:80% 40%')}
     ${pic('stageFloor', 108, 121, 108, 62, 'border-radius:6mm 0 0 6mm;background-position:50% 60%')}
     ${pic('stageSpeech', 108, 189, 108, 84, 'border-radius:6mm 0 0 6mm;background-position:60% 40%')}
-    ${box(15, 194, 86, `<h2>Moments that build confidence</h2><p style="margin:4mm 0">Activities that build physical well-being, creativity and confidence, outside the core curriculum.</p><div class="chips">${C.extras.map(([ic, t]) => `<span class="chip">${icon(ic)}${t}</span>`).join('')}</div>`)}
+    ${box(15, 194, 86, `<h2>Moments that build confidence</h2><p style="margin:4mm 0">${C.lines.stage}</p><div class="chips">${C.extras.map(([ic, t]) => `<span class="chip">${icon(ic)}${t}</span>`).join('')}</div>`)}
   `, { name: 'Life on stage' });
 
   /* 14 Facilities */
   page('coral', `
     ${svg(maze({ x: 200, y: 10, core: 14, rings: 6, width: 10, seed: 15, stroke: 2.6, colors: '#fff', opacity: .9 }))}
     ${box(15, 20, 150, `<h2>Safe, secure and creative</h2>`)}
-    ${box(15, 36, 130, `<p class="lead">Every centre is designed around children, with CCTV and a parents’ app that keeps you connected all day.</p>`)}
+    ${box(15, 36, 130, `<p class="lead">${C.lines.safe}</p>`)}
     ${pic('ananthSlide', 15, 66, 118, 76)}
     ${pic('nap', 138, 66, 57, 76, 'background-position:30% 50%')}
     ${box(15, 154, 180, `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8mm 10mm">${C.facilities.map((v, i) => item(i % 6, v, 13)).join('')}</div>`)}
@@ -284,27 +277,69 @@ export async function build() {
     ${readFileSync(join(here, 'style.css'), 'utf8')}</style></head><body>${pages.join('')}</body></html>`;
 }
 
-/* ---------- PDFs ---------- */
-const { chromium } = require('playwright');
-const browser = await chromium.launch();
-const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
-for (const kind of ['digital', 'print']) {
-  if (only && only !== kind) continue;
-  small = kind === 'digital';
-  const html = (await build()).replace('<body>', `<body class="${kind}">`);
-  const file = join(here, 'out', `${kind}.html`);
-  writeFileSync(file, html);
-  const tab = await browser.newPage();
-  await tab.goto(pathToFileURL(file).href);
-  await tab.evaluate(() => document.fonts.ready);
-  // Anything that spills out of its page, or text boxes that run into each other, is a mistake.
-  for (const line of await tab.evaluate(overlaps)) console.warn(line);
-  const [width, height] = kind === 'print' ? ['216mm', '303mm'] : ['210mm', '297mm'];
-  await tab.pdf({ path: join(here, 'out', `crossmaze-prospectus${kind === 'print' ? '-print' : ''}.pdf`), width, height, printBackground: true, tagged: true, outline: false });
-  await tab.close();
+/* ---------- PDFs and pages ---------- */
+/**
+ * Makes the prospectus in `out`: crossmaze-prospectus.pdf, crossmaze-prospectus-print.pdf and, for the website,
+ * web/<page>.webp and web/<page>-s.webp with each page's name, words and links in web/pages.json.
+ * Returns what doesn't fit on its page: when there is anything, the result shouldn't be used.
+ */
+export async function make(content = base, out = join(here, 'out')) {
+  C = content;
+  await preparePhotos();
+  mkdirSync(join(out, 'web'), { recursive: true });
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  const wrong = new Set();
+  try {
+    for (const kind of ['digital', 'print']) {
+      small = kind === 'digital';
+      writeFileSync(join(out, `${kind}.html`), (await build()).replace('<body>', `<body class="${kind}">`));
+    }
+    await Promise.all(['digital', 'print'].map(async (kind) => {
+      const file = join(out, `${kind}.html`);
+      const tab = await browser.newPage({ deviceScaleFactor: 1.75 });
+      await tab.goto(pathToFileURL(file).href);
+      await tab.evaluate(() => document.fonts.ready);
+      // Anything that spills out of its page, or text boxes that run into each other, is a mistake.
+      for (const line of await tab.evaluate(overlaps)) wrong.add(line);
+      const [width, height] = kind === 'print' ? ['216mm', '303mm'] : ['210mm', '297mm'];
+      await tab.pdf({ path: join(out, `crossmaze-prospectus${kind === 'print' ? '-print' : ''}.pdf`), width, height, printBackground: true, tagged: true, outline: false });
+      if (kind === 'digital') writeFileSync(join(out, 'web', 'pages.json'), JSON.stringify(await webPages(tab, join(out, 'web'))));
+      await tab.close();
+    }));
+  } finally {
+    await browser.close();
+  }
+  return [...wrong];
 }
-await browser.close();
-console.log(`Saved in ${join(here, 'out')}`);
+
+/** Saves each page as a picture in two sizes. Links: [address or #p<page>, label, left, top, width, height in %]. */
+async function webPages(tab, dir) {
+  const list = [];
+  const saving = [];
+  for (const [i, el] of (await tab.$$('.page')).entries()) {
+    const png = await el.screenshot();
+    saving.push(sharp(png).resize(1390).webp({ quality: 84 }).toFile(join(dir, `${i + 1}.webp`)),
+      sharp(png).resize(780).webp({ quality: 80 }).toFile(join(dir, `${i + 1}-s.webp`)));
+    list.push(await el.evaluate((page) => {
+      const p = page.getBoundingClientRect();
+      const pc = (n, of) => Number(((n / of) * 100).toFixed(2));
+      const words = (el) => el.innerText.replace(/\s+/g, ' ').trim();
+      return {
+        name: words(page.querySelector('h1, h2, .display')),
+        text: words(page),
+        links: [...page.querySelectorAll('a[href]')].map((a) => {
+          const range = document.createRange(); range.selectNodeContents(a);
+          const r = range.getBoundingClientRect();
+          return [a.getAttribute('href'), words(a), pc(r.left - p.left, p.width), pc(r.top - p.top, p.height), pc(r.width, p.width), pc(r.height, p.height)];
+        }),
+      };
+    }));
+  }
+  await Promise.all(saving);
+  list[0].name = 'Cover';
+  return list;
+}
 
 function overlaps() {
   const out = [];
@@ -328,6 +363,7 @@ function overlaps() {
 
 /* ---------- is it all still on the website? ---------- */
 async function check() {
+  C = base;
   const paths = ['/', '/about', '/our-programs', '/contact', ...C.centres.map((c) => `/branch/${c.slug}`)];
   const plain = (s) => s.replace(/<(script|style)\b.*?<\/\1>/gs, ' ').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const web = Object.fromEntries(await Promise.all(paths.map(async (p) => [p, plain(await (await fetch(C.SITE + p)).text())])));
@@ -335,11 +371,19 @@ async function check() {
   let missing = 0;
   const look = (value, where, text) => {
     if (Array.isArray(value)) return value.forEach((v, i) => look(v, `${where}[${i}]`, text));
-    if (value && typeof value === 'object') return Object.entries(value).forEach(([k, v]) => /^(id|slug|tone|photos?|at|years)$/.test(k) || look(v, `${where}.${k}`, text));
+    if (value && typeof value === 'object') return Object.entries(value).forEach(([k, v]) => /^(id|slug|tone|photos?|at|years|confirmed)$/.test(k) || look(v, `${where}.${k}`, text));
     if (typeof value !== 'string' || (where.endsWith('[0]') && /^[a-z]+(-[a-z0-9]+)*$/.test(value))) return; // an icon's name
     for (const part of value.split(/(?<=[.!?])\s+(?=[A-Z])/)) if (!part.split(/ \(|\)/).every((bit) => text.includes(plain(bit)))) { missing++; console.log(`${where}: ${part}`); }
   };
-  for (const [name, value] of Object.entries(C)) if (!['SITE', 'photos', 'centres'].includes(name)) look(value, name, all);
+  for (const [name, value] of Object.entries(C)) if (!['SITE', 'photos', 'photoPlaces', 'centres'].includes(name)) look(value, name, all);
   for (const c of C.centres) look(c, c.name, web[`/branch/${c.slug}`]);
   console.log(missing ? `\n${missing} not found on the website: update content.mjs.` : 'Everything is on the website.');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--check')) await check();
+  else {
+    for (const line of await make()) console.warn(line);
+    console.log(`Saved in ${join(here, 'out')}`);
+  }
 }
