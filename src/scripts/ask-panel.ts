@@ -206,6 +206,7 @@ const ownPath = (path: unknown): path is string => typeof path === 'string' && /
 
 /** Sends a question and shows the answer. `again`: it is on screen already. */
 async function ask(question: string, again = false) {
+  note?.remove();
   if (!again) add({ text: question, mine: true });
   const writing = copy('writing');
   log.append(writing);
@@ -222,6 +223,7 @@ async function ask(question: string, again = false) {
   if (waiting !== asking) return;
   waiting = undefined;
   writing.remove();
+  resting = reply?.reason === 'limit' || reply?.reason === 'off';
 
   let answer: HTMLElement;
   if (reply?.ok && reply.answer) {
@@ -240,7 +242,6 @@ async function ask(question: string, again = false) {
   } else {
     const problem = PROBLEMS[reply?.reason ?? ''];
     answer = add({ text: problem ?? SORRY, again: !problem, contact: true, centre: here });
-    resting = reply?.reason === 'limit' || reply?.reason === 'off';
     // For when they may ask again.
     if (reply?.reason === 'visitor') field.value ||= question;
   }
@@ -272,13 +273,29 @@ async function check() {
   const reply = await call(8);
   if (waiting || typeof reply?.ready !== 'boolean') return;
   resting = !reply.ready;
+  const wasOff = field.disabled;
+  // The last answer may have said so already.
+  const said = [RESTING, PROBLEMS.limit].includes(talk.bubbles.at(-1)?.text ?? '');
+  if (resting && !said && !note?.isConnected) {
+    const fresh = (note = draw({ text: RESTING, contact: true, centre: here }));
+    // It comes where the suggestions were: not for a tap that was meant for them.
+    fresh.style.pointerEvents = 'none';
+    setTimeout(() => (fresh.style.pointerEvents = ''), 500);
+    reveal(fresh);
+  }
   if (!resting) {
     note?.remove();
-  } else if (!note?.isConnected && ![RESTING, PROBLEMS.limit].includes(talk.bubbles.at(-1)?.text ?? '')) {
-    note = draw({ text: RESTING, contact: true, centre: here });
-    reveal(note);
+    // The question it couldn't take then is asked now.
+    if (said) {
+      talk.bubbles.pop();
+      log.lastElementChild!.remove();
+    }
   }
   settle();
+  if (resting) return;
+  // Opened while the field was off, the window has the cursor on its cross: a space would close it.
+  if (wasOff && document.activeElement?.matches('[data-ask-close]') && !keyboardPops()) field.focus({ preventScroll: true });
+  if (dialog.open) catchUp();
 }
 
 // ---------- The window
@@ -338,7 +355,8 @@ dialog.addEventListener('click', (event) => {
     void ask(talk.bubbles.at(-1)!.text, true);
     cursor();
   } else if (target.closest('[data-ask-restart]')) {
-    show({ bubbles: [], draft: '' });
+    // A chat can be full by the time the next question is typed: it goes along into the new one.
+    show({ bubbles: [], draft: talk.full ? field.value : '' });
     void check();
     cursor();
   } else if (link) {
