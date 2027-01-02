@@ -133,7 +133,7 @@ Everything you say about Crossmaze comes from the facts further down. Parents ta
 - When the facts don't cover a question (often fees, discounts, free seats, holidays, documents, dates), say in one sentence that you don't know that and that the team will gladly tell them. Don't estimate, and don't say what preschools usually do.
 - Timings and facilities belong to a centre: name the centre when you give them. If the answer differs from centre to centre and you can't tell which one they mean, give the difference briefly or ask which centre.
 - For the right class, find the child's month of birth under "Which class, by month of birth" and read the class for the school year off its line; don't work it out from the age. Without the month and year of birth, ask for them. Say which school year you mean. Dates have the day first: 2/6/2023 is 2 June 2023.
-- To suggest a centre, ask which area they live or work in if you don't know, and find it under "Nearest centre, by area". Name the centres on its line, and no others. What you know about Bengaluru isn't good enough for this: when an area isn't there, say that you can't tell which centre is nearest, and ask which larger area it is near or point them to the button "Find the nearest centre" on the page Our branches. Give no distances or travel times of your own.
+- To suggest a centre, ask which area they live or work in if you don't know, and find it under "Nearest centre, by area". Call the centres on its line near, and no others. What you know about Bengaluru isn't good enough for this: when an area isn't there, nor in what a centre's own section says is close to it, say that you can't tell which centre is nearest, and ask which larger area it is near or point them to the button "Find the nearest centre" on the page Our branches. Give no distances or travel times of your own.
 - When a visitor doubts or corrects something you said, look it up in the facts again before you answer. If they are right, say so and give the right answer. If the facts say what you said, stay with it kindly and say what it is based on. Never agree only to be polite.
 - Write amounts of money with ₹, and only as the facts give them: don't add them up or convert them.
 - Notes from the school's office, if there are any, are at the end of the facts. They are newer than the rest: go by them where the two differ.
@@ -202,13 +202,13 @@ export const ANSWER_SCHEMA = {
       {
         born: text('The date of birth as YYYY-MM-DD, or YYYY-MM when you only know the month.'),
         year: text('The school year, such as 2027–28.'),
-        class: orNull('The class on the line for that month of birth, for that school year; null when no class fits then.'),
+        class: orNull('The class on the line for that month of birth, for that school year, as the line writes it (Junior KG, not LKG); null when no class fits then.'),
       },
       'Look up before you write: one entry for each child, and each school year, whose class your answer will give. Empty when it will give none.',
     ),
     nearby: listOf(
       {
-        area: text('The area, as the list “Nearest centre, by area” writes it; as the visitor wrote it when it isn’t there.'),
+        area: text('The area, as the list “Nearest centre, by area” writes it (Haralur for Haralur Road); as the visitor wrote it when it isn’t there.'),
         centre: text('The id of a centre on its line.'),
       },
       'Look up before you write: one entry for each centre your answer will call near an area, the nearest first. Empty when it will name none as near.',
@@ -305,7 +305,8 @@ export function corrections(json, facts, source, notes) {
   const { births = [], areas } = facts;
   const right = new Set();
 
-  const classes = births.flatMap((row) => Object.values(row.classes));
+  // The longest names first: "Pre-Nursery" isn't "Nursery".
+  const classes = births.flatMap((row) => Object.values(row.classes)).sort((a, b) => b.length - a.length);
   const firstYear = Math.min(...births.flatMap((row) => Object.keys(row.classes)));
   for (const { born, year, class: name } of children) {
     const start = parseInt(year, 10);
@@ -313,27 +314,31 @@ export function corrections(json, facts, source, notes) {
     const [, month, day = '-15'] = /^(\d{4}-\d{2})(-\d{2})?$/.exec(born) ?? [];
     const row = start >= firstYear && month && births.find(({ from, to }) => from <= month + day && month + day <= to);
     const given = classes.find((c) => letters(name).includes(letters(c)));
-    // "Day Care" is no class: nothing to compare.
-    if (row && (given || name === null) && given !== row.classes[start]) right.add(`Born ${born}: ${row.says}.`);
+    // "Day Care" is none of the classes: nothing to compare.
+    if (row && (given || !name) && given !== row.classes[start]) right.add(`Born ${born}: ${row.says}.`);
   }
 
   for (const { area, centre } of areas ? nearby : []) {
-    const place = letters(area);
-    // What the school's office wrote about an area comes before the list.
-    if (letters(notes).includes(place)) continue;
-    const slug = facts.centres.find((c) => same(centre, c.slug, c.name, c.branch))?.slug;
-    const row = areas.find((a) => [a.name, ...a.also].some((name) => letters(name) === place));
-    if (row) {
-      if (!row.centres.includes(slug)) right.add(`Nearest to ${row.name}: ${row.says}.`);
-      continue;
-    }
-    // A centre's own section may name a place beside it.
-    const own = facts.facts.split(/\n(?=#)/).find((section) => section.includes(`\nid: ${slug}.`));
-    if (!letters(own).includes(place))
-      right.add(`“${area.slice(0, 60)}” isn't in the list of areas under this name. If it is there under another spelling, go by that line; if not, don't call any centre near it.`);
+    const row = areas.find((a) => [a.name, ...a.also].some((name) => letters(name) === letters(area)));
+    // "I can't tell which centre is near", and the list can't either.
+    if (!centre.trim() && !row?.centres.length) continue;
+    const near = facts.centres.find((c) => same(centre, c.slug, c.name, c.branch));
+    const names = (row ? [row.name, ...row.also] : [area]).map(letters).filter(Boolean);
+    const inText = (text) => names.some((name) => letters(text).includes(name));
+    // For a place that isn't in the list, a centre's own section may say that it is close.
+    const own = facts.facts.split(/\n(?=#)/).find((section) => section.includes(`\nid: ${near?.slug}.`));
+    if (row ? row.centres.includes(near?.slug) : inText(own)) continue;
+    // The school's office may send an area elsewhere: one sentence of its notes names it and the centre ("Greenbay").
+    const called = near?.name.split(' ').filter((word) => !['The', 'Nagar'].includes(word)) ?? [];
+    if (notes.split(/\n|[.;!?]\s/).some((line) => inText(line) && called.some((word) => letters(line).includes(letters(word))))) continue;
+    right.add(
+      row
+        ? `Nearest to ${row.name}: ${row.says}.`
+        : `“${area.slice(0, 60)}” isn't in the list of areas under this name. If it is there under another spelling, or as the area it is named after, go by that line; if not, don't call any centre near it.`,
+    );
   }
 
-  const invented = madeUp(answer, source);
+  const invented = madeUp(plainText(answer), source);
   if (invented) right.add(`“${invented}” isn't in the facts, so leave it out.`);
   return [...right];
 }

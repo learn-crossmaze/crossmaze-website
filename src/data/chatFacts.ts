@@ -2,9 +2,10 @@
 // every publish updates it. pages/chat-facts.json.ts puts it on the website and the chat's service reads it there
 // (functions/lib/chat.js), adding the “Extra facts” from the admin panel.
 //
-// Only what the pages show goes in. Left out on purpose: the founders while the About page hides them, parents'
+// Only what the pages show goes in, and two lists worked out from it that are on no page: the class by month of birth
+// and the nearest centre by area. Left out on purpose: the founders while the About page hides them, parents'
 // testimonials (they name children), drafts, and old fields no page uses (site.hours, a program's timing).
-import { ageRange } from '../scripts/classFinder';
+import { ageRange, findClass } from '../scripts/classFinder';
 import { amenityList } from './amenities';
 import { areas } from './areas';
 import { batchLabel, formatDays, openingTimes, formatRange, seatLabels } from './batches';
@@ -43,18 +44,18 @@ interface BirthRow {
 }
 
 /**
- * The class for every month of birth, from the school year that is running on. The rule is the class finder's (the age
- * on 1 June), worked out here because sums with dates are where an AI slips. It reads the rows as text, and the chat's
- * service looks the class it names up in them (corrections in functions/lib/chat.js).
+ * The class for every month of birth, from the school year that is running on, as the class finder gives it (the age on
+ * 1 June): sums with dates are where an AI slips. It reads the rows as text, and the chat's service looks the class it
+ * names up in them (corrections in functions/lib/chat.js).
  */
 function birthRows(today: string): { rows: BirthRow[]; text: string } {
   const [year, month] = today.split('-').map(Number) as [number, number];
   const running = month >= 6 ? year : year - 1;
-  const classes = programs
-    .filter((p) => p.slug !== 'day-care')
-    .map((p) => ({ name: p.name, range: ageRange(p.ages) }))
-    .filter((c): c is { name: string; range: [number, number] } => c.range !== null);
-  const tooOld = Math.max(...classes.map((c) => c.range[1]));
+  const classes = programs.filter((p) => p.slug !== 'day-care');
+  // An age group that isn't two numbers of years ("18 months – 3 years") can't be worked out.
+  const unread = classes.filter((p) => !ageRange(p.ages)).map((p) => `${p.name} (${p.ages})`);
+  const tooOld = Math.max(0, ...classes.map((p) => ageRange(p.ages)?.[1] ?? 0));
+  if (!tooOld) return { rows: [], text: 'The list is empty just now: say that the team will tell them the class.' };
   const before = `2 June ${running - tooOld}`;
   const rows: BirthRow[] = [{ from: '1900-01-01', to: `${running - tooOld}-06-01`, classes: {}, says: 'older than our classes' }];
   const lines = [`Born before ${before}: older than our classes.`];
@@ -62,9 +63,8 @@ function birthRows(today: string): { rows: BirthRow[]; text: string } {
     const years = Array.from({ length: tooOld }, (_, i) => born + 1 + i)
       .filter((start) => start >= running)
       .flatMap((start) => {
-        const age = start - born - 1;
-        const fit = classes.find(({ range: [from, to] }) => age >= from && age < to);
-        return fit ? [{ start, name: fit.name, age }] : [];
+        const { fit, age } = findClass(`${born}-06-02`, programs, `${start}-06-01`);
+        return fit ? [{ start, name: fit.name, age: age.years }] : [];
       });
     if (!years.length) continue;
     const says = [
@@ -81,6 +81,7 @@ function birthRows(today: string): { rows: BirthRow[]; text: string } {
     rows.push({ from: `${born}-06-02`, to: `${born + 1}-06-01`, classes: Object.fromEntries(years.map(({ start, name }) => [start, name])), says });
     lines.push(`Born in ${months.join(', ')}${months.length === 12 ? ` or on 1 June ${born + 1}` : ''}: ${says}.`);
   }
+  if (unread.length) lines.push(`Not in this list, so a child may fit there too: ${unread.join(', ')}. The team can tell.`);
   return { rows, text: list(lines) };
 }
 
@@ -173,7 +174,7 @@ export function chatFacts(today: string) {
     ...branches.map(centre),
 
     `# Nearest centre, by area`,
-    `Measured on the map in a straight line from the middle of each area, so say “probably”: for their own address, a visitor’s own map knows better. Two centres on a line are about equally near: name both. A road, phase, gate or metro station without a line of its own counts as the area it is named after (“Haralur Road”: Haralur). Go by this list only, not by what you know about Bengaluru. For an area that isn’t in it, under another spelling either, don’t call any centre near: ask which larger area it is near, or point to the button “Find the nearest centre” on the page Our branches (/branch).`,
+    `Measured on the map in a straight line from the middle of each area, so say “probably”: for their own address, a visitor’s own map knows better. Two centres on a line are about equally near: name both. A road, phase, gate or metro station without a line of its own counts as the area it is named after (“Haralur Road”: Haralur). Go by this list and by what a centre’s own section says is close to it, not by what you know about Bengaluru. For an area that is in neither, under another spelling either, don’t call any centre near: ask which larger area it is near, or point to the button “Find the nearest centre” on the page Our branches (/branch).`,
     list(areas.map((a) => `${a.name}${a.also.length ? ` (also ${a.also.join(', ')})` : ''}: ${a.says}`)),
 
     `# Facilities in general`,

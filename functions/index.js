@@ -554,9 +554,9 @@ async function chatConfig({ fresh = false } = {}) {
 const chatDay = (date) => db.doc(`chatDays/${dayOf(date)}`);
 
 /**
- * One question, answered by Claude from the website's facts and the admin's extra ones. An answer that differs from the
- * website's own lists (the class for a date of birth, the centre near an area) or makes something up is never shown:
- * Claude is asked once more, with what is right.
+ * One question, answered by Claude from the website's facts and the admin's extra ones. When an answer differs from the
+ * website's own lists (the class for a date of birth, the centre near an area) or makes something up, Claude is asked
+ * once more, with what is right; an answer that is wrong again isn't shown, unless the extra facts may be the reason.
  * @param {Awaited<ReturnType<typeof chatConfig>>} config
  * @param {{ at: Date, page: string, q: string }} question
  * @param {{ at: Date, page: string, q: string, a: string }[]} turns the chat so far

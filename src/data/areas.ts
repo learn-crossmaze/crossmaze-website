@@ -1,8 +1,9 @@
 // The areas the “Ask us” chat can name a nearest centre for. areas.json only says where each area is; which centre is
-// near is worked out here with every publish from the centres' own map positions (admin panel → Branches), so a new or
-// moved centre needs no change. To add an area: its name, other names (`also`; spaces, dots and capitals make no other
-// name) and the position of its middle on OpenStreetMap; a long road goes without one, and the chat asks which part. Leave
-// out names that two parts of Bengaluru share.
+// near is worked out here with every publish from the centres' own map positions (admin panel → Branches → Google Maps
+// location), so a new or moved centre needs nothing but its exact pin there. To add an area: its name, other names
+// (`also`; spaces, dots and capitals make no other name) and the position of its middle on OpenStreetMap; a long road
+// goes without one, and the chat asks which part. Leave out a name that another part of Bengaluru has too, unless that
+// one is far from every centre.
 // Positions © OpenStreetMap contributors, ODbL (README, Credits).
 import { kmBetween } from '../scripts/distance';
 import list from './areas.json';
@@ -23,7 +24,7 @@ const and = (names: string[]) => [names.slice(0, -1).join(', '), names.at(-1)].f
 
 /**
  * The nearest centre to each area, with a second one when it is about as near. Distances are in a straight line, as in
- * NearestCentre.astro; in January 2027 the nearest by road was one of those named for all but two of the 173 areas. An
+ * NearestCentre.astro; in January 2027 the nearest by road was one of those named for all but two of the 172 areas. An
  * area that a centre has in its own address gets that centre first; when several centres do (Electronic City), all of them.
  */
 export const areas: Area[] = (list as { name: string; also?: string[]; lat?: number; lng?: number }[]).flatMap(({ name, also = [], lat, lng }) => {
@@ -31,8 +32,10 @@ export const areas: Area[] = (list as { name: string; also?: string[]; lat?: num
   const near = branches
     .map((b) => {
       const at = mapLocation(b.mapQuery).coords;
-      const here = [branchPlace(b), ...b.address].some((part) => letters(part).includes(letters(name)));
-      return { slug: b.slug, name: shortName(b), here, km: at ? kmBetween({ lat, lng }, at) : here ? 0 : Infinity };
+      const km = at && kmBetween({ lat, lng }, at);
+      // "Hosur Road" and "Anekal Taluk" in an address don't put a centre in the towns of Hosur and Anekal.
+      const here = (km ?? 0) < 5 && [branchPlace(b), ...b.address].some((part) => letters(part).includes(letters(name)));
+      return { slug: b.slug, name: shortName(b), here, km: km ?? (here ? 0 : Infinity) };
     })
     .filter((c) => c.km < Infinity)
     .sort((a, b) => Number(b.here) - Number(a.here) || a.km - b.km);

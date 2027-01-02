@@ -100,7 +100,7 @@ test('asks nothing while it is off or has no key', async () => {
   assert.equal(asked.length, 0);
 });
 
-test('a wrong class is never shown: Claude is asked again with the right one', async () => {
+test('a wrong class isn’t shown: Claude is asked again with the right one', async () => {
   const gives = (name) => ({ children: [{ born: '2023-05-26', year: '2027–28', class: name }], answer: `${name} fits.` });
   says = [gives('Nursery'), gives('Junior KG')];
   const reply = await ask('Born 26 May 2023, which class?');
@@ -109,13 +109,14 @@ test('a wrong class is never shown: Claude is asked again with the right one', a
   assert.match(asked[1], /looked this up.*Born 2023-05-26: Nursery in 2026–27, Junior KG in 2027–28\..*<\/context>\n\nBorn 26 May 2023, which class\?$/);
   const { questions, usd } = await today();
   assert.equal(questions, 1);
+  assert.ok(Math.abs(usd - (2 * (9000 * 4 + 100 * 20)) / 1e6) < 1e-9, 'both answers are paid for');
   assert.equal((await db.doc(`chats/${reply.chat}`).get()).data().turns[0].a, 'Junior KG fits.');
 
   says = gives('Nursery');
   assert.equal(await refused('Born 26 May 2023, which class?'), '503 busy');
   assert.equal(asked.length, 4);
   const now = await today();
-  assert.ok(Math.abs(now.usd - 2 * usd) < 1e-9, 'both answers are paid for');
+  assert.ok(Math.abs(now.usd - 2 * usd) < 1e-9, 'also when neither can be shown');
   assert.match(now.error, /class or the nearest centre wrong twice/);
 
   // The school's office may know better than the website.
