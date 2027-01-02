@@ -56,7 +56,7 @@ interface ChatDay {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_CHATS = 500;
 const NO_RULES =
-  'What parents asked needs the latest database rules. Run “npx firebase-tools deploy --only firestore,storage,functions” (README, step 3), then reload this page.';
+  'What parents asked needs the latest database rules. Run the three commands of step 3 in the README, then reload this page.';
 
 /** The last 30 days' conversations, newest first, and the last month of days, oldest first; both follow along live. */
 function useActivity(db: Firestore) {

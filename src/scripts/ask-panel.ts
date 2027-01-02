@@ -73,8 +73,12 @@ const keyboardPops = () => phone.matches || matchMedia('(pointer: coarse)').matc
 let talk: Talk = { bubbles: [], draft: '' };
 /** The question being answered, if any. */
 let waiting: object | undefined;
+/** This page has asked the service whether the chat is open. */
+let checked = false;
 /** The service has said that it takes no questions for now. */
 let resting = false;
+/** Says so when nothing was asked. It isn't part of the conversation: every page asks for itself. */
+let note: HTMLElement | undefined;
 
 // ---------- Kept for the visit
 
@@ -170,6 +174,8 @@ function reveal(bubble: HTMLElement) {
 function show(other: Talk) {
   talk = other;
   waiting = undefined;
+  // Whether the chat still rests is asked anew (check).
+  if (resting) checked = resting = false;
   while (log.children.length > 1) log.lastElementChild!.remove();
   talk.bubbles.forEach(draw);
   field.value = talk.draft;
@@ -256,16 +262,22 @@ function catchUp() {
   if (last?.mine && !waiting) void ask(last.text, true);
 }
 
-let checked = false;
-/** Once per page: is the chat open? (This also wakes the service up, so the first answer comes sooner.) */
+/**
+ * Is the chat open? Asked once per page, and every time the window is opened while the chat rests. (This also wakes the
+ * service up, so the first answer comes sooner.)
+ */
 async function check() {
-  if (checked) return;
+  if (checked && !resting) return;
   checked = true;
   const reply = await call(8);
-  if (reply?.ready !== false || waiting || resting) return;
-  resting = true;
-  const said = [RESTING, PROBLEMS.limit].includes(talk.bubbles.at(-1)?.text ?? '');
-  if (!said) reveal(add({ text: RESTING, contact: true, centre: here }));
+  if (waiting || typeof reply?.ready !== 'boolean') return;
+  resting = !reply.ready;
+  if (!resting) {
+    note?.remove();
+  } else if (!note?.isConnected && ![RESTING, PROBLEMS.limit].includes(talk.bubbles.at(-1)?.text ?? '')) {
+    note = draw({ text: RESTING, contact: true, centre: here });
+    reveal(note);
+  }
   settle();
 }
 
@@ -326,8 +338,8 @@ dialog.addEventListener('click', (event) => {
     void ask(talk.bubbles.at(-1)!.text, true);
     cursor();
   } else if (target.closest('[data-ask-restart]')) {
-    resting = false;
     show({ bubbles: [], draft: '' });
+    void check();
     cursor();
   } else if (link) {
     // Out of the way of the form it leads to; on phones, of every place on this page. (WhatsApp opens the list of centres.)
@@ -394,7 +406,9 @@ addEventListener('pageshow', (event) => {
   const last = event.persisted && kept();
   if (!last) return;
   show(last);
-  if (dialog.open) catchUp();
+  if (!dialog.open) return;
+  catchUp();
+  void check();
 });
 
 show(kept() ?? talk);

@@ -129,7 +129,7 @@ function BranchAdmins({ admins }: { admins: string[] }) {
       {error ? (
         <ErrorBox>
           {error.includes('permission')
-            ? 'Branch admins need the latest database rules. Run “npx firebase-tools deploy --only firestore,storage,functions” (README, step 3), then reload this page.'
+            ? 'Branch admins need the latest database rules. Run the three commands of step 3 in the README, then reload this page.'
             : errorText(error)}
         </ErrorBox>
       ) : loading ? (

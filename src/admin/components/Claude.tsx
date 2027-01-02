@@ -32,7 +32,7 @@ export async function tryChat(services: FirebaseServices, question: string, mode
   } catch (e) {
     // No words of its own: the service took too long, or isn't there yet (the browser only sees a failed request).
     if (/^functions\/(internal|not-found|deadline-exceeded)$/.test((e as { code?: string }).code ?? ''))
-      throw new Error('The chat’s service didn’t answer. Try again in a minute. If it has never worked, whoever looks after the website can switch it on (README, “Ask us chat”).');
+      throw new Error('The chat’s service didn’t answer. Try again in a minute. If it has never worked, its functions still have to be deployed (README, “Ask us chat”, step 1).');
     throw e;
   }
 }

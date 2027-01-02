@@ -4,6 +4,8 @@ title: Privacy Policy
 description: How Crossmaze Education India Private Limited collects, uses and protects information on www.crossmaze.in.
 ---
 
+Effective date: 2 January 2027
+
 ## Introduction
 
 Welcome to Crossmaze Education India Private Limited.

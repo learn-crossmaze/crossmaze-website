@@ -4,7 +4,7 @@ The website for **Crossmaze Preschool and Day Care**, Bengaluru (www.crossmaze.i
 
 - **Website:** a fast static site built with [Astro](https://astro.build), hosted on Firebase Hosting.
 - **Admin panel:** staff sign in with their email and password to edit branches, programs, the logo, contact details, jobs, testimonials and page text, upload photos, and press **Publish**.
-- **“Ask us” chat:** an AI (Claude, from Anthropic) answers visitors' questions from the website's own content, in their language, and sends them to the centres for the rest. It is off until the school switches it on (see [Ask us chat](#ask-us-chat)).
+- **“Ask us” chat:** an AI (Claude, from Anthropic) answers visitors' questions from the website's own content, in their language, and sends them to the centres for the rest. Until its service and key are set up, its window says that it is resting and offers Call, WhatsApp and Book a visit (see [Ask us chat](#ask-us-chat)).
 - **Forms → LITMUS:** every admission enquiry and job application is saved in Firebase (so nothing is lost), the visitor is thanked straight away, and it is then forwarded to LITMUS. If LITMUS can't take one, the full admins get an email with its details.
 
 ```
@@ -184,7 +184,7 @@ An **Ask us** button (beside the WhatsApp button; on phones, in the bar at the b
 3. Admin panel → **Connections → Claude AI**: paste the key, **Save**, then **Test**.
 4. Try it straight away, on your phone and under **Ask us chat → Try it**, with the questions parents really ask, in every language you care about, and choose which AI answers.
 
-The chat is **On** since it was first published. Until the service and the key are there, its window says that it is resting and offers the contact buttons; from then on it answers every visitor. To try something on the real site without visitors, choose **Only with the private link** and press **Publish**.
+The chat is **On** since it was first published. Until the service and the key are there, its window says that it is resting and offers the contact buttons; from then on it answers every visitor. To check the answers before visitors get them, choose **Off** before you save the key, use **Try it** (it works while the chat is off), then choose **On**; the button stays on the website as long as nobody presses Publish in between.
 
 When the chat has a problem (the key, an empty Anthropic balance, a limit), visitors see the contact buttons instead, and the Ask us chat page says what is wrong.
 
@@ -573,7 +573,7 @@ On 27 October 2026 the school asked for:
 - [x] **Leaving Wix** (26 October 2026): the domain was removed from Wix the evening of the switch, the old Wix site stays on its free Wix address with search engines turned off (SEO Settings → Hide Site), and its form submissions and contacts remain in its Wix dashboard. Moving the website back to Wix is no longer possible through GoDaddy alone.
 - [ ] **Crossmaze Care app links**: add the app's Google Play and App Store links in admin panel → Site settings → For parents at Crossmaze, so the footer shows them.
 - [ ] **Privacy policy and enquiry sources** (December 2026): the website now remembers in the visitor's browser how they found it (the first page, the site they came from and the campaign tags on the link, nothing that identifies them) and sends it with an enquiry. Decide whether the privacy policy (`src/pages/privacy-policy.md`) should say so.
-- [ ] **Ask us chat** (January 2027): before every visitor sees it, try the questions parents really ask (admin panel → Ask us chat → Try it), also in Kannada and Hindi, and let someone who reads them check the answers. Read its paragraph in the privacy policy (`src/pages/privacy-policy.md`) too. The website gives no fees, so the chat sends those questions to the centres; put them in its Extra facts if it may answer them.
+- [ ] **Ask us chat** (January 2027): as soon as the key is saved, try the questions parents really ask (admin panel → Ask us chat → Try it), also in Kannada and Hindi, and let someone who reads them check the answers. Read its paragraph in the privacy policy (`src/pages/privacy-policy.md`) too. The website gives no fees, so the chat sends those questions to the centres; put them in its Extra facts if it may answer them.
 - [ ] **Transport at Ananth Nagar**: its page doesn't list “In-house transport”, while the FAQ says transport runs within 5 km of each centre. Tick it (admin panel → Branches) or reword the FAQ: the chat repeats what the website says.
 - [ ] **Firebase project ID**: `.firebaserc` and the workflow use `crossmaze-website`. If the console shows a different ID, update both.
 
