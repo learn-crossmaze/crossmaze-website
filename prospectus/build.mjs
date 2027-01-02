@@ -100,7 +100,7 @@ export async function build() {
     ${box(16, 34.5, 130, `<span class="display" style="font-size:15pt;font-weight:500">Preschool and Day Care, Bengaluru</span>`)}
     ${box(15, 48, 185, `<h1 style="font-size:60pt;line-height:.96">A safe place to<br>grow and learn</h1>`)}
     ${box(15, 263, 180, `<div style="display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:12mm;padding:4mm 9mm">
-      <span style="font:600 19pt/1.1 Fredoka">Prospectus ${YEAR}</span><span style="font:500 12pt/1.3 Fredoka">Ages 2 – 8 &nbsp;·&nbsp; Five centres</span></div>`)}
+      <span style="font:600 19pt/1.1 Fredoka">Prospectus</span><span style="font:500 12pt/1.3 Fredoka">Ages 2 – 8 &nbsp;·&nbsp; Five centres</span></div>`)}
   `, { folio: false });
 
   /* 2 Statement and contents */
@@ -264,17 +264,16 @@ export async function build() {
   /* 23 Admissions */
   page('sun', `
     ${doodle('comet', 162, 16, 34)}
-    ${box(15, 20, 150, `<h2>Admissions are open for ${YEAR}</h2>`)}
-    ${box(15, 47, 150, `<p class="lead">From your first question to your child’s first day, we are with you at every step.</p>`)}
-    ${box(15, 71, 180, `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm">${C.steps.map(([ic, t, x], i) => `<div class="glass" style="padding:6mm">${`<div style="display:flex;align-items:center;gap:4mm">${bead([0, 1, 2, 5][i], i + 1, 14)}<h3 style="font-size:15pt">${t}</h3></div>`}<p class="muted" style="margin-top:2.6mm">${x}</p></div>`).join('')}</div>`)}
-    ${box(15, 160, 180, `<div style="display:flex;gap:9mm;align-items:center"><div style="flex:1"><h3 style="font-size:17pt;margin-bottom:2mm">Call the centre nearest you</h3><table>${C.centres.map((c) => `<tr><td><b>${c.name}</b></td><td style="text-align:right"><b>${tel(c.phone)}</b></td></tr>`).join('')}</table><p style="margin-top:3mm">Or write to <a class="strong" href="mailto:${C.contact.email}">${C.contact.email}</a></p></div><a href="${C.SITE}/contact?utm_source=prospectus&utm_medium=pdf" style="width:52mm;text-align:center;font:600 12pt/1.3 Fredoka;color:var(--navy)">${await qr('/contact')}<span style="display:block;margin-top:2.5mm">Scan to send an enquiry</span></a></div>`, 'padding:7mm 8mm', 'glass')}
-    ${box(15, 247, 180, `<h3 style="font-size:15pt">Our visit</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8mm">${['Centre', 'Date', 'Time'].map((t) => `<div style="border-bottom:.35mm solid var(--navy);height:9mm;display:flex;align-items:flex-end;padding-bottom:1mm;font-weight:700">${t}</div>`).join('')}</div><div style="border-bottom:.35mm solid var(--navy);height:10mm;display:flex;align-items:flex-end;padding-bottom:1mm;font-weight:700">Questions to ask</div>`)}
+    ${box(15, 20, 150, `<h2>Admissions are open</h2>`)}
+    ${box(15, 36, 150, `<p class="lead">From your first question to your child’s first day, we are with you at every step.</p>`)}
+    ${box(15, 61, 180, `<div style="display:grid;grid-template-columns:1fr 1fr;gap:7mm">${C.steps.map(([ic, t, x], i) => `<div class="glass" style="padding:8mm 8mm;min-height:47mm">${`<div style="display:flex;align-items:center;gap:4mm">${bead([0, 1, 2, 5][i], i + 1, 16)}<h3 style="font-size:17pt">${t}</h3></div>`}<p class="muted" style="margin-top:3.4mm;font-size:11.5pt">${x}</p></div>`).join('')}</div>`)}
+    ${box(15, 184, 180, `<div style="display:flex;gap:9mm;align-items:center"><div style="flex:1"><h3 style="font-size:17pt;margin-bottom:2mm">Call the centre nearest you</h3><table style="font-size:11.5pt">${C.centres.map((c) => `<tr><td><b>${c.name}</b></td><td style="text-align:right"><b>${tel(c.phone)}</b></td></tr>`).join('')}</table><p style="margin-top:3mm">Or write to <a class="strong" href="mailto:${C.contact.email}">${C.contact.email}</a></p></div><a href="${C.SITE}/contact?utm_source=prospectus&utm_medium=pdf" style="width:56mm;text-align:center;font:600 12pt/1.3 Fredoka;color:var(--navy)">${await qr('/contact')}<span style="display:block;margin-top:2.5mm">Scan to send an enquiry</span></a></div>`, 'padding:7mm 8mm', 'glass')}
   `, { name: 'Admissions' });
 
   /* 24 Back cover: the maze to solve */
   page('sky', `
     <div class="bg" style="background:linear-gradient(175deg,#3bb4ee,#169fe0 50%,#0d7fc4)"></div>
-    ${box(15, 18, 180, `<h2 style="color:#fff;text-align:center">Can you find the way<br>to the stars?</h2><p style="color:#fff;text-align:center;font-weight:700;font-size:12pt;margin-top:2mm">Start at the rocket and follow the path with your finger or a crayon.</p>`)}
+    ${box(15, 18, 180, `<h2 style="color:#fff;text-align:center">Can you find the way<br>to the stars?</h2><p style="color:#fff;text-align:center;font-weight:700;font-size:12pt;margin-top:2mm">Start at the rocket and follow the path with your finger.</p>`)}
     ${svg(`<circle cx="105" cy="146" r="78" fill="#fff"/>` + maze({ x: 105, y: 146, core: 16, rings: 6, width: 9.8, seed: 12, entry: 215, stroke: 2.2, colors: BEADS }))}
     ${doodle('stars', 93, 134, 24)}
     ${doodle('rocket', 14, 72, 32, 80)}
