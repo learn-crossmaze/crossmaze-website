@@ -186,8 +186,9 @@ async function call(seconds: number, init?: RequestInit): Promise<Reply | undefi
   const stop = new AbortController();
   setTimeout(() => stop.abort(), seconds * 1000);
   try {
-    const reply = await fetch('/api/ask', { ...init, signal: stop.signal });
-    // The website can be published before its functions are: then there is no service yet.
+    const reply = await fetch('/api/ask', { ...init, signal: stop.signal, cache: 'no-store' });
+    // The website can be published before its functions are: then there is no service yet. (Firebase Hosting lets
+    // browsers keep that answer for ten minutes, hence no-store: the chat opens as soon as the service is there.)
     return reply.status === 404 ? { ok: false, ready: false, reason: 'off' } : await reply.json();
   } catch {
     return undefined;
