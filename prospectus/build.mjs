@@ -82,11 +82,7 @@ const page = (tone, inner, { folio = true, name = '' } = {}) => {
   pages.push(`<section class="page t-${tone}" id="p${n}"><div class="sheet"><div class="bg"></div>${inner}${folio ? `<div class="folio ${side}"><b>${n}</b>${name}</div>` : ''}</div></section>`);
 };
 
-/* ---------- the school year ---------- */
-const today = new Date(Date.now() + 5.5 * 3600e3);
-const start = today.getUTCFullYear() + (today.getUTCMonth() >= 10 ? 1 : 0); // from November, next June's year (as on the website)
-const YEAR = `${start}–${String((start + 1) % 100).padStart(2, '0')}`;
-
+/* ---------- the pages ---------- */
 export async function build() {
   pages.length = 0;
   const { welcome: W, programs: P, daycare: DC } = C;
@@ -149,7 +145,7 @@ export async function build() {
     ${box(15, 50, 150, `<p class="lead">Classes go by your child’s age on 1 June, when the school year starts.</p>`)}
     ${doodle('planet', 168, 22, 28)}
     ${P.map((p, i) => { const [x, y] = stops[i]; return `<a href="#p${7 + i}">${box(x - 13, y - 13, 26, `<span class="bead b${[3, 2, 0, 1][i]}" style="width:26mm;height:26mm;border-width:1.6mm;font-size:23pt">${p.years}+</span>`)}${box(x + 15, y - 6.5, 50, `<h3 style="font-size:16pt;background:#fff;border-radius:8mm;padding:1mm 4mm;display:inline-block" class="nw">${p.name}</h3>`)}</a>`; }).join('')}
-    ${box(15, 212, 180, `<table style="font-size:11pt"><tr><th>Class for ${YEAR}</th><th>Age requirement</th></tr>${P.map((p, i) => `<tr><td><b>${p.name}${p.also ? ` (${p.also})` : ''}</b></td><td>${p.joining}</td></tr>`).join('')}<tr><td><b>${DC.name}</b></td><td>${DC.joining}</td></tr></table>`, 'padding:3mm 5mm', 'glass')}
+    ${box(15, 212, 180, `<table style="font-size:11pt"><tr><th>Class</th><th>Age requirement</th></tr>${P.map((p, i) => `<tr><td><b>${p.name}${p.also ? ` (${p.also})` : ''}</b></td><td>${p.joining}</td></tr>`).join('')}<tr><td><b>${DC.name}</b></td><td>${DC.joining}</td></tr></table>`, 'padding:3mm 5mm', 'glass')}
   `, { name: 'Find your child’s class' });
 
   /* 7–10 Programs */
@@ -278,11 +274,11 @@ export async function build() {
     ${doodle('stars', 93, 134, 24)}
     ${doodle('rocket', 14, 72, 32, 80)}
     <img class="abs" src="${photo('logo')}" style="left:45mm;top:236mm;width:120mm">
-    ${box(15, 257, 180, `<p style="color:#fff;text-align:center;font:500 13pt/1.45 Fredoka">Preschool and Day Care, Bengaluru<br><a href="${C.SITE}/?utm_source=prospectus&utm_medium=pdf">www.crossmaze.in</a> &nbsp;·&nbsp; ${tel(C.contact.phone)} &nbsp;·&nbsp; ${C.contact.email}</p><p style="color:#fff;text-align:center;font-size:8.6pt;margin-top:2.4mm">© ${today.getUTCFullYear()} ${C.contact.legal} Facts as on www.crossmaze.in, ${today.toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })}.</p>`)}
+    ${box(15, 257, 180, `<p style="color:#fff;text-align:center;font:500 13pt/1.45 Fredoka">Preschool and Day Care, Bengaluru<br><a href="${C.SITE}/?utm_source=prospectus&utm_medium=pdf">www.crossmaze.in</a> &nbsp;·&nbsp; ${tel(C.contact.phone)} &nbsp;·&nbsp; ${C.contact.email}</p><p style="color:#fff;text-align:center;font-size:8.6pt;margin-top:2.4mm">© ${C.contact.legal}</p>`)}
   `, { folio: false });
 
   const font = (pkg, file) => pathToFileURL(require.resolve(`@fontsource-variable/${pkg}/files/${file}`)).href;
-  return `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><title>Crossmaze Preschool and Day Care: Prospectus ${YEAR}</title><style>
+  return `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><title>Crossmaze Preschool and Day Care: Prospectus</title><style>
     @font-face{font-family:Fredoka;font-weight:300 700;src:url(${font('fredoka', 'fredoka-latin-wght-normal.woff2')})}
     @font-face{font-family:Nunito;font-weight:200 1000;src:url(${font('nunito', 'nunito-latin-wght-normal.woff2')})}
     ${readFileSync(join(here, 'style.css'), 'utf8')}</style></head><body>${pages.join('')}</body></html>`;
@@ -304,7 +300,7 @@ for (const kind of ['digital', 'print']) {
   // Anything that spills out of its page, or text boxes that run into each other, is a mistake.
   for (const line of await tab.evaluate(overlaps)) console.warn(line);
   const [width, height] = kind === 'print' ? ['216mm', '303mm'] : ['210mm', '297mm'];
-  await tab.pdf({ path: join(here, 'out', `crossmaze-prospectus-${YEAR.replace('–', '-')}${kind === 'print' ? '-print' : ''}.pdf`), width, height, printBackground: true, tagged: true, outline: false });
+  await tab.pdf({ path: join(here, 'out', `crossmaze-prospectus${kind === 'print' ? '-print' : ''}.pdf`), width, height, printBackground: true, tagged: true, outline: false });
   await tab.close();
 }
 await browser.close();
