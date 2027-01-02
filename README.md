@@ -182,7 +182,9 @@ An **Ask us** button (beside the WhatsApp button; on phones, in the bar at the b
 1. Deploy the database rules and functions ([step 3](#3-deploy-the-database-rules-and-functions) below), then press **Publish** once.
 2. In the [Claude Console](https://platform.claude.com) (as an admin of the school's Anthropic organization): **Settings → Workspaces → Create workspace**, named “Crossmaze website”; **Spend limits → Workspace limits** → that workspace → **Set limit** beside Monthly spend limit; **API keys → Create key** (if it first offers other ways to connect: **Somewhere else**) with that workspace as its scope and **Never** as its expiry. The key is shown once.
 3. Admin panel → **Connections → Claude AI**: paste the key, **Save**, then **Test**.
-4. **Ask us chat → Try it** with the questions parents really ask, in every language you care about. Then choose **Only with the private link** and try it on your phone (no Publish needed). When you are happy with it, choose **On** and press **Publish**.
+4. Try it straight away, on your phone and under **Ask us chat → Try it**, with the questions parents really ask, in every language you care about, and choose which AI answers.
+
+The chat is **On** since it was first published. Until the service and the key are there, its window says that it is resting and offers the contact buttons; from then on it answers every visitor. To try something on the real site without visitors, choose **Only with the private link** and press **Publish**.
 
 When the chat has a problem (the key, an empty Anthropic balance, a limit), visitors see the contact buttons instead, and the Ask us chat page says what is wrong.
 

@@ -186,7 +186,9 @@ async function call(seconds: number, init?: RequestInit): Promise<Reply | undefi
   const stop = new AbortController();
   setTimeout(() => stop.abort(), seconds * 1000);
   try {
-    return await (await fetch('/api/ask', { ...init, signal: stop.signal })).json();
+    const reply = await fetch('/api/ask', { ...init, signal: stop.signal });
+    // The website can be published before its functions are: then there is no service yet.
+    return reply.status === 404 ? { ok: false, ready: false, reason: 'off' } : await reply.json();
   } catch {
     return undefined;
   }

@@ -166,7 +166,7 @@
   },
   "events": [],
   "chat": {
-    "show": "off"
+    "show": "on"
   },
   "parents": {
     "portal": "https://parent.crossmaze.in/",
